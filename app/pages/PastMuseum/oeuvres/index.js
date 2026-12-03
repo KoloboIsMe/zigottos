@@ -4,5 +4,8 @@
 import htcDream from "./htc-dream/index.js";
 import blockchain from "./blockchain/index.js";
 import minecraft from "./minecraft/index.js";
+import raspberryPi from "./raspberry-pi/index.js";
+import react from "./react/index.js";
+import docker from "./docker/index.js";
 
-export const OEUVRES = [htcDream, blockchain, minecraft];
+export const OEUVRES = [htcDream, blockchain, minecraft, raspberryPi, react, docker];
