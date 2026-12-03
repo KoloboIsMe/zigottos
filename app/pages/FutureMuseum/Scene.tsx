@@ -11,7 +11,14 @@ import {
 } from "./MuseumStructure";
 import { PEDESTAL_COLLIDERS, Pedestals } from "./Pedestals";
 import { PlayerController } from "./PlayerController";
-import type { AABB, InteractableData, PedestalId } from "./types";
+import { RoomSigns } from "./RoomSigns";
+import type {
+  AABB,
+  InteractableData,
+  PedestalId,
+  RoomSignId,
+  RoomSignsState,
+} from "./types";
 
 const ALL_COLLIDERS: AABB[] = [...MUSEUM_COLLIDERS, ...PEDESTAL_COLLIDERS];
 
@@ -21,6 +28,8 @@ interface SceneProps {
   onInteract?: (target: InteractableData, object: THREE.Object3D) => void;
   onRegisterLockTrigger: (trigger: (() => void) | null) => void;
   exhibits?: Partial<Record<PedestalId, ReactNode>>;
+  roomSigns: RoomSignsState;
+  onEditSign: (signId: RoomSignId) => void;
 }
 
 export function Scene({
@@ -29,6 +38,8 @@ export function Scene({
   onInteract,
   onRegisterLockTrigger,
   exhibits,
+  roomSigns,
+  onEditSign,
 }: SceneProps) {
   const theme = useMemo(() => createNeonThemeMaterials(), []);
 
@@ -59,8 +70,11 @@ export function Scene({
       {/* Giant procedural central museum */}
       <MuseumStructure theme={theme} />
 
-      {/* 3 brutalist exhibit pedestals (West Gallery, Apex Sanctum, East Gallery) */}
+      {/* 6 brutalist exhibit pedestals (2 each in West Gallery, Apex Sanctum, East Gallery) */}
       <Pedestals theme={theme} exhibits={exhibits} />
+
+      {/* 3 customizable doorway signs announcing the Left, Back, and Right rooms */}
+      <RoomSigns theme={theme} signs={roomSigns} onEditSign={onEditSign} />
 
       {/* First-person camera, WASD/ZQSD + jump physics, AABB collisions & raycaster */}
       <PlayerController

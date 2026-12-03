@@ -13,6 +13,7 @@ const PEDESTAL_COLLIDER_HEIGHT = 3.5;
 function createPedestalAnchor(
   id: PedestalId,
   roomId: PedestalAnchor["roomId"],
+  slot: 1 | 2,
   label: string,
   x: number,
   z: number,
@@ -21,6 +22,7 @@ function createPedestalAnchor(
   return {
     id,
     roomId,
+    slot,
     label,
     position: [x, 0, z],
     mountPoint: [x, PEDESTAL_TOP_Y, z],
@@ -31,34 +33,69 @@ function createPedestalAnchor(
 }
 
 /**
- * In-memory registry of the 3 museum exhibit pedestals (Left, Back, and Right rooms).
+ * In-memory registry of all 6 museum exhibit pedestals (2 per room: Left, Back, Right).
  * Use `mountPoint` to rest a 3D object flush on the pedestal top deck, or `hoverAnchor`
  * to suspend a floating/rotating exhibit above it.
  */
 export const MUSEUM_PEDESTALS: readonly PedestalAnchor[] = [
+  // Left Room — West Gallery (X: -28.8..-12.8, Z: -8.2..+8.2), facing East (+X)
   createPedestalAnchor(
-    "pedestal-left",
+    "pedestal-left-1",
     "west-gallery",
-    "West Gallery Pedestal",
-    -20.8,
-    0,
-    Math.PI / 2 // Faces East (+X) toward the Central Atrium doorway
+    1,
+    "West Gallery Pedestal I",
+    -21.2,
+    -3.6,
+    Math.PI / 2
   ),
   createPedestalAnchor(
-    "pedestal-back",
+    "pedestal-left-2",
+    "west-gallery",
+    2,
+    "West Gallery Pedestal II",
+    -21.2,
+    3.6,
+    Math.PI / 2
+  ),
+
+  // Back Room — Apex Sanctum (X: -8.5..+8.5, Z: -44.4..-30.4), facing South (+Z)
+  createPedestalAnchor(
+    "pedestal-back-1",
     "apex-sanctum",
-    "Apex Sanctum Pedestal",
-    0,
-    -37.4,
-    0 // Faces South (+Z) toward the entrance axis
+    1,
+    "Apex Sanctum Pedestal I",
+    -3.8,
+    -37.8,
+    0
   ),
   createPedestalAnchor(
-    "pedestal-right",
+    "pedestal-back-2",
+    "apex-sanctum",
+    2,
+    "Apex Sanctum Pedestal II",
+    3.8,
+    -37.8,
+    0
+  ),
+
+  // Right Room — East Gallery (X: +12.8..+28.8, Z: -8.2..+8.2), facing West (-X)
+  createPedestalAnchor(
+    "pedestal-right-1",
     "east-gallery",
-    "East Gallery Pedestal",
-    20.8,
-    0,
-    -Math.PI / 2 // Faces West (-X) toward the Central Atrium doorway
+    1,
+    "East Gallery Pedestal I",
+    21.2,
+    -3.6,
+    -Math.PI / 2
+  ),
+  createPedestalAnchor(
+    "pedestal-right-2",
+    "east-gallery",
+    2,
+    "East Gallery Pedestal II",
+    21.2,
+    3.6,
+    -Math.PI / 2
   ),
 ] as const;
 
@@ -66,18 +103,21 @@ export const MUSEUM_PEDESTALS: readonly PedestalAnchor[] = [
  * Direct O(1) lookup table for pedestal anchor coordinates by PedestalId.
  */
 export const MUSEUM_PEDESTAL_MAP: Readonly<Record<PedestalId, PedestalAnchor>> = {
-  "pedestal-left": MUSEUM_PEDESTALS[0],
-  "pedestal-back": MUSEUM_PEDESTALS[1],
-  "pedestal-right": MUSEUM_PEDESTALS[2],
+  "pedestal-left-1": MUSEUM_PEDESTALS[0],
+  "pedestal-left-2": MUSEUM_PEDESTALS[1],
+  "pedestal-back-1": MUSEUM_PEDESTALS[2],
+  "pedestal-back-2": MUSEUM_PEDESTALS[3],
+  "pedestal-right-1": MUSEUM_PEDESTALS[4],
+  "pedestal-right-2": MUSEUM_PEDESTALS[5],
 };
 
 /**
- * Helper to look up a pedestal's stored anchor by room ID.
+ * Helper to look up all pedestal anchors inside a given room.
  */
-export function getPedestalByRoom(
+export function getPedestalsByRoom(
   roomId: PedestalAnchor["roomId"]
-): PedestalAnchor | undefined {
-  return MUSEUM_PEDESTALS.find((p) => p.roomId === roomId);
+): PedestalAnchor[] {
+  return MUSEUM_PEDESTALS.filter((p) => p.roomId === roomId);
 }
 
 /**
@@ -119,7 +159,7 @@ function preparePiece(
 }
 
 /**
- * Procedurally builds and merges all 3 brutalist octagonal pedestals into
+ * Procedurally builds and merges all 6 brutalist octagonal pedestals into
  * 1 solid matte-black geometry and 1 glowing neon edge geometry (2 draw calls total).
  */
 function buildPedestalGeometries(): {
@@ -142,7 +182,6 @@ function buildPedestalGeometries(): {
 
   for (const pedestal of MUSEUM_PEDESTALS) {
     const [px, , pz] = pedestal.position;
-    // Rotate by PI/8 so flat octagonal faces align with cardinal room axes
     euler.set(0, Math.PI / 8, 0);
     quat.setFromEuler(euler);
 
@@ -169,7 +208,10 @@ function buildPedestalGeometries(): {
     // Subtle inset mount-zone perimeter frame slightly proud of the top deck (Y: 1.15 -> 1.18)
     pos.set(px, 1.165, pz);
     mat.compose(pos, quat, scale);
-    addPiece(new THREE.CylinderGeometry(PEDESTAL_TOP_RADIUS, PEDESTAL_TOP_RADIUS, 0.03, 8, 1, true), 12);
+    addPiece(
+      new THREE.CylinderGeometry(PEDESTAL_TOP_RADIUS, PEDESTAL_TOP_RADIUS, 0.03, 8, 1, true),
+      12
+    );
   }
 
   const mergedSolid = mergeGeometries(solidPieces, false);

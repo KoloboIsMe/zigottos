@@ -14,15 +14,29 @@ interface PlayerControllerProps {
   onRegisterLockTrigger: (trigger: (() => void) | null) => void;
 }
 
-const EYE_HEIGHT = 1.7;
+const STAND_EYE_HEIGHT = 1.7;
+const CROUCH_EYE_HEIGHT = 1.12;
 const PLAYER_HEIGHT = 1.85;
 const PLAYER_RADIUS = 0.45;
-const MOVE_SPEED = 9.0;
-const ACCEL = 16.0;
-const DAMPING = 12.0;
-const JUMP_VELOCITY = 8.0;
-const GRAVITY = 22.0;
-const INTERACT_DISTANCE = 5.5;
+
+const WALK_SPEED = 8.2;
+const SPRINT_SPEED = 14.2;
+const CROUCH_SPEED = 4.4;
+
+const GROUND_ACCEL = 18.0;
+const GROUND_FRICTION = 14.0;
+const AIR_ACCEL = 5.5;
+const AIR_DRAG = 1.2;
+
+const JUMP_VELOCITY = 8.2;
+const GRAVITY = 23.0;
+const COYOTE_TIME = 0.12;
+const JUMP_BUFFER_TIME = 0.12;
+
+const BASE_FOV = 72;
+const SPRINT_FOV = 79;
+const MAX_SUBSTEP_DIST = 0.25;
+const INTERACT_DISTANCE = 14.0;
 
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 const SCREEN_CENTER = new THREE.Vector2(0, 0);
@@ -57,6 +71,13 @@ function overlapsAABB(
   );
 }
 
+function isTypingTarget(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el) return false;
+  const tag = el.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || el.isContentEditable;
+}
+
 export function PlayerController({
   spawnPoint,
   colliders,
@@ -70,8 +91,20 @@ export function PlayerController({
 
   const isLockedRef = useRef(false);
   const pressedKeysRef = useRef<Set<string>>(new Set());
+  const pressedCodesRef = useRef<Set<string>>(new Set());
+
+  // True physical position (feet at Y = 0) kept separate from camera headbob/crouch
+  const playerPosRef = useRef(new THREE.Vector3(spawnPoint[0], 0, spawnPoint[2]));
   const velocityRef = useRef(new THREE.Vector3());
   const isGroundedRef = useRef(true);
+  const timeSinceGroundedRef = useRef(0);
+  const jumpBufferRef = useRef(0);
+
+  // Fluid camera feel state
+  const currentEyeHeightRef = useRef(STAND_EYE_HEIGHT);
+  const bobPhaseRef = useRef(0);
+  const bobOffsetYRef = useRef(0);
+  const landingDipRef = useRef(0);
 
   // Reusable scratch vectors to avoid per-frame GC allocations
   const forwardRef = useRef(new THREE.Vector3());
@@ -84,10 +117,16 @@ export function PlayerController({
 
   // Set initial spawn position & look directly at the museum entrance
   useEffect(() => {
-    camera.position.set(spawnPoint[0], spawnPoint[1], spawnPoint[2]);
+    playerPosRef.current.set(spawnPoint[0], 0, spawnPoint[2]);
+    camera.position.set(spawnPoint[0], STAND_EYE_HEIGHT, spawnPoint[2]);
     camera.lookAt(0, 4.2, 0);
     velocityRef.current.set(0, 0, 0);
     isGroundedRef.current = true;
+    timeSinceGroundedRef.current = 0;
+    jumpBufferRef.current = 0;
+    currentEyeHeightRef.current = STAND_EYE_HEIGHT;
+    bobOffsetYRef.current = 0;
+    landingDipRef.current = 0;
   }, [camera, spawnPoint]);
 
   // Expose pointer-lock trigger to the HUD overlay & clean up PointerLock on unmount
@@ -104,21 +143,23 @@ export function PlayerController({
     };
   }, [onRegisterLockTrigger]);
 
-  // Keyboard & left-click listeners (WASD, ZQSD, Arrows, Space, E, Left Click)
+  // Keyboard & left-click listeners (WASD, ZQSD, Arrows, Shift sprint, C crouch, Space jump, E interact)
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (isTypingTarget(event.target)) return;
+
       const key = event.key.toLowerCase();
       pressedKeysRef.current.add(key);
+      pressedCodesRef.current.add(event.code);
 
       if (!isLockedRef.current) return;
 
       if (event.code === "Space") {
         event.preventDefault();
-        if (isGroundedRef.current) {
-          velocityRef.current.y = JUMP_VELOCITY;
-          isGroundedRef.current = false;
+        if (!event.repeat) {
+          jumpBufferRef.current = JUMP_BUFFER_TIME;
         }
-      } else if (event.code === "KeyE") {
+      } else if (event.code === "KeyE" && !event.repeat) {
         const hovered = hoveredRef.current;
         if (hovered) {
           hovered.data.onInteract?.(hovered.object);
@@ -129,6 +170,7 @@ export function PlayerController({
 
     const handleKeyUp = (event: KeyboardEvent) => {
       pressedKeysRef.current.delete(event.key.toLowerCase());
+      pressedCodesRef.current.delete(event.code);
     };
 
     const handleMouseDown = (event: MouseEvent) => {
@@ -142,6 +184,7 @@ export function PlayerController({
 
     const handleBlur = () => {
       pressedKeysRef.current.clear();
+      pressedCodesRef.current.clear();
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -161,12 +204,20 @@ export function PlayerController({
     // Clamp delta to prevent large physics jumps after tab switching
     const delta = Math.min(rawDelta, 0.05);
     const vel = velocityRef.current;
+    const pos = playerPosRef.current;
 
-    // 1. Horizontal input (WASD + ZQSD + Arrow keys)
     const keys = pressedKeysRef.current;
+    const codes = pressedCodesRef.current;
     const wishDir = wishDirRef.current;
     wishDir.set(0, 0, 0);
 
+    const isCrouching = isLockedRef.current && codes.has("KeyC");
+    const wantsSprint =
+      isLockedRef.current &&
+      (codes.has("ShiftLeft") || codes.has("ShiftRight")) &&
+      !isCrouching;
+
+    // 1. Horizontal input (WASD + ZQSD + Arrow keys)
     if (isLockedRef.current) {
       const moveForward =
         (keys.has("w") || keys.has("z") || keys.has("arrowup") ? 1 : 0) -
@@ -197,64 +248,173 @@ export function PlayerController({
       }
     }
 
-    const targetVx = wishDir.x * MOVE_SPEED;
-    const targetVz = wishDir.z * MOVE_SPEED;
-    const blend = 1 - Math.exp(-(wishDir.lengthSq() > 0 ? ACCEL : DAMPING) * delta);
+    const hasInput = wishDir.lengthSq() > 0;
+    const targetSpeed = isCrouching
+      ? CROUCH_SPEED
+      : wantsSprint
+        ? SPRINT_SPEED
+        : WALK_SPEED;
 
-    vel.x = THREE.MathUtils.lerp(vel.x, targetVx, blend);
-    vel.z = THREE.MathUtils.lerp(vel.z, targetVz, blend);
+    // 2. Ground vs. Air fluid velocity integration
+    if (isGroundedRef.current) {
+      const targetVx = wishDir.x * targetSpeed;
+      const targetVz = wishDir.z * targetSpeed;
+      const rate = hasInput ? GROUND_ACCEL : GROUND_FRICTION;
+      const blend = 1 - Math.exp(-rate * delta);
+      vel.x = THREE.MathUtils.lerp(vel.x, targetVx, blend);
+      vel.z = THREE.MathUtils.lerp(vel.z, targetVz, blend);
+      if (!hasInput && vel.x * vel.x + vel.z * vel.z < 1e-4) {
+        vel.x = 0;
+        vel.z = 0;
+      }
+    } else {
+      // Preserve air momentum while allowing responsive mid-air steering
+      if (hasInput) {
+        const airBlend = 1 - Math.exp(-AIR_ACCEL * delta);
+        const currentHorizSpeed = Math.hypot(vel.x, vel.z);
+        const airTargetSpeed = Math.max(targetSpeed, currentHorizSpeed);
+        vel.x = THREE.MathUtils.lerp(vel.x, wishDir.x * airTargetSpeed, airBlend);
+        vel.z = THREE.MathUtils.lerp(vel.z, wishDir.z * airTargetSpeed, airBlend);
+      } else {
+        const drag = Math.exp(-AIR_DRAG * delta);
+        vel.x *= drag;
+        vel.z *= drag;
+      }
+    }
 
-    // 2. Gravity
+    // 3. Coyote time & buffered jumping
+    if (isGroundedRef.current) {
+      timeSinceGroundedRef.current = 0;
+    } else {
+      timeSinceGroundedRef.current += delta;
+    }
+
+    if (jumpBufferRef.current > 0) {
+      jumpBufferRef.current = Math.max(0, jumpBufferRef.current - delta);
+      if (timeSinceGroundedRef.current <= COYOTE_TIME) {
+        vel.y = JUMP_VELOCITY;
+        isGroundedRef.current = false;
+        timeSinceGroundedRef.current = COYOTE_TIME + 1;
+        jumpBufferRef.current = 0;
+      }
+    }
+
+    // 4. Gravity
     vel.y -= GRAVITY * delta;
 
-    // 3. Axis-separated AABB collision resolution (smooth wall sliding)
-    let x = camera.position.x;
-    let feetY = camera.position.y - EYE_HEIGHT;
-    let z = camera.position.z;
+    // 5. Sub-stepped axis-separated AABB collision resolution (smooth wall sliding even while sprinting)
+    const totalDx = vel.x * delta;
+    const totalDz = vel.z * delta;
+    const horizDist = Math.hypot(totalDx, totalDz);
+    const steps = Math.max(1, Math.ceil(horizDist / MAX_SUBSTEP_DIST));
+    const stepDx = totalDx / steps;
+    const stepDz = totalDz / steps;
 
-    // Resolve X axis
-    const nextX = x + vel.x * delta;
-    let blockedX = false;
-    for (let i = 0; i < colliders.length; i++) {
-      if (overlapsAABB(nextX, feetY, z, colliders[i])) {
-        blockedX = true;
-        break;
+    for (let s = 0; s < steps; s++) {
+      // Resolve X axis
+      const nextX = pos.x + stepDx;
+      let blockedX = false;
+      for (let i = 0; i < colliders.length; i++) {
+        if (overlapsAABB(nextX, pos.y, pos.z, colliders[i])) {
+          blockedX = true;
+          break;
+        }
+      }
+      if (!blockedX) {
+        pos.x = nextX;
+      } else {
+        vel.x = 0;
+      }
+
+      // Resolve Z axis
+      const nextZ = pos.z + stepDz;
+      let blockedZ = false;
+      for (let i = 0; i < colliders.length; i++) {
+        if (overlapsAABB(pos.x, pos.y, nextZ, colliders[i])) {
+          blockedZ = true;
+          break;
+        }
+      }
+      if (!blockedZ) {
+        pos.z = nextZ;
+      } else {
+        vel.z = 0;
       }
     }
-    if (!blockedX) {
-      x = nextX;
-    } else {
-      vel.x = 0;
-    }
 
-    // Resolve Z axis
-    const nextZ = z + vel.z * delta;
-    let blockedZ = false;
-    for (let i = 0; i < colliders.length; i++) {
-      if (overlapsAABB(x, feetY, nextZ, colliders[i])) {
-        blockedZ = true;
-        break;
-      }
-    }
-    if (!blockedZ) {
-      z = nextZ;
-    } else {
-      vel.z = 0;
-    }
+    // Resolve Y axis (ground floor at Y = 0) + landing compression spring
+    const wasGrounded = isGroundedRef.current;
+    const prevVy = vel.y;
+    pos.y += vel.y * delta;
 
-    // Resolve Y axis (ground floor at Y = 0)
-    feetY += vel.y * delta;
-    if (feetY <= 0) {
-      feetY = 0;
+    if (pos.y <= 0) {
+      pos.y = 0;
       vel.y = 0;
       isGroundedRef.current = true;
+      if (!wasGrounded && prevVy < -2.5) {
+        landingDipRef.current = -Math.min(0.18, Math.abs(prevVy) * 0.015);
+      }
     } else {
       isGroundedRef.current = false;
     }
 
-    camera.position.set(x, feetY + EYE_HEIGHT, z);
+    // 6. Smooth crouch eye height, subtle speed-scaled headbob & landing spring recovery
+    const targetEyeHeight = isCrouching ? CROUCH_EYE_HEIGHT : STAND_EYE_HEIGHT;
+    currentEyeHeightRef.current = THREE.MathUtils.lerp(
+      currentEyeHeightRef.current,
+      targetEyeHeight,
+      1 - Math.exp(-12 * delta)
+    );
 
-    // 4. Center-screen Raycaster for future interactive exhibits
+    const horizSpeed = Math.hypot(vel.x, vel.z);
+    const isActivelySprinting = wantsSprint && horizSpeed > WALK_SPEED + 1.0;
+
+    if (isGroundedRef.current && horizSpeed > 0.35) {
+      const bobFreq = isActivelySprinting ? 12.2 : isCrouching ? 6.4 : 9.0;
+      bobPhaseRef.current += delta * bobFreq;
+      const speedFactor = Math.min(1, horizSpeed / SPRINT_SPEED);
+      const bobAmp = (isActivelySprinting ? 0.052 : 0.032) * speedFactor;
+      const targetBob = Math.sin(bobPhaseRef.current) * bobAmp;
+      bobOffsetYRef.current = THREE.MathUtils.lerp(
+        bobOffsetYRef.current,
+        targetBob,
+        1 - Math.exp(-16 * delta)
+      );
+    } else {
+      bobOffsetYRef.current = THREE.MathUtils.lerp(
+        bobOffsetYRef.current,
+        0,
+        1 - Math.exp(-10 * delta)
+      );
+    }
+
+    landingDipRef.current = THREE.MathUtils.lerp(
+      landingDipRef.current,
+      0,
+      1 - Math.exp(-14 * delta)
+    );
+
+    camera.position.set(
+      pos.x,
+      pos.y + currentEyeHeightRef.current + bobOffsetYRef.current + landingDipRef.current,
+      pos.z
+    );
+
+    // 7. Dynamic sprint FOV kick
+    if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
+      const persp = camera as THREE.PerspectiveCamera;
+      const sprintBlend = isActivelySprinting
+        ? Math.min(1, (horizSpeed - WALK_SPEED) / (SPRINT_SPEED - WALK_SPEED))
+        : 0;
+      const targetFov = BASE_FOV + (SPRINT_FOV - BASE_FOV) * sprintBlend;
+      const nextFov = THREE.MathUtils.lerp(persp.fov, targetFov, 1 - Math.exp(-8 * delta));
+      if (Math.abs(nextFov - persp.fov) > 0.01) {
+        persp.fov = nextFov;
+        persp.updateProjectionMatrix();
+      }
+    }
+
+    // 8. Center-screen Raycaster for doorway signs & future interactive exhibits
     if (isLockedRef.current) {
       const raycaster = raycasterRef.current;
       raycaster.setFromCamera(SCREEN_CENTER, camera);
@@ -263,7 +423,6 @@ export function PlayerController({
       let nextHovered: { data: InteractableData; object: THREE.Object3D } | null = null;
       for (let i = 0; i < hits.length; i++) {
         const hit = hits[i];
-        // Skip non-mesh line segments so edges don't block exhibit raycasts
         if (hit.object.type === "LineSegments" || hit.object.type === "Line") {
           continue;
         }
@@ -298,6 +457,7 @@ export function PlayerController({
       onUnlock={() => {
         isLockedRef.current = false;
         pressedKeysRef.current.clear();
+        pressedCodesRef.current.clear();
         onLockChange(false);
       }}
     />
