@@ -1,0 +1,251 @@
+/* Styles communs à toutes les salles.
+   Les couleurs et la police viennent des données de la salle (variables CSS),
+   donc ce fichier ne change pas quand on ajoute une salle. */
+
+body {
+  margin: 0;
+}
+.salle *,
+.salle *::before,
+.salle *::after {
+  box-sizing: border-box;
+}
+
+.salle {
+  /* Tailles qui s'adaptent à l'écran (téléphone → grand écran) */
+  --fleche: clamp(38px, 9vw, 52px);
+  --ecart: clamp(8px, 3vw, 32px);
+  position: relative;
+  min-height: 100vh;
+  color: var(--texte);
+  font-family: Georgia, "Times New Roman", serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(16px, 4vw, 28px) clamp(10px, 3vw, 16px) 40px;
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------- Décor (arrière-plan en couches) ---------- */
+.decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.decor-mur {
+  position: absolute;
+  inset: 0;
+  background: var(--mur);
+}
+.decor-lambris {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 120px;
+  height: 80px;
+  background: var(--lambris);
+  border-top: 3px solid color-mix(in srgb, var(--lambris), white 15%);
+}
+.decor-sol {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+}
+.decor-sol-parquet {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 28px, #412402 28px 30px),
+    repeating-linear-gradient(to right, transparent 0 139px, #412402 139px 141px),
+    #6b3e0a;
+}
+.decor-sol-marbre {
+  background:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25% 75%, rgba(255, 255, 255, 0.06) 75%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25% 75%, rgba(255, 255, 255, 0.06) 75%),
+    #8f8a80;
+  background-size: 80px 80px;
+  background-position: 0 0, 40px 40px;
+}
+.decor-sol-beton {
+  background: #9a9891;
+}
+.decor-element {
+  position: absolute;
+  bottom: 60px;
+}
+.decor-gauche {
+  left: 4vw;
+}
+.decor-droite {
+  right: 4vw;
+}
+
+/* ---------- Plaque de la salle ---------- */
+.salle-plaque {
+  text-align: center;
+  max-width: 100%;
+  padding: 10px clamp(12px, 5vw, 40px);
+  border-top: 1px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+}
+.salle-plaque p {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-size: clamp(11px, 2.8vw, 13px);
+  letter-spacing: clamp(2px, 0.8vw, 4px);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.salle-plaque h1 {
+  margin: 4px 0 0;
+  font-family: var(--police-titre);
+  font-size: clamp(22px, 6vw, 30px);
+  font-weight: normal;
+  letter-spacing: 1px;
+  overflow-wrap: break-word;
+}
+.salle-vide {
+  margin-top: 80px;
+  font-style: italic;
+}
+
+/* ---------- Œuvre ---------- */
+.salle-scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ecart);
+  max-width: 100%;
+  margin-top: clamp(14px, 3vw, 24px);
+  touch-action: pan-y; /* le glissement horizontal sert à changer d'œuvre */
+}
+.salle-oeuvre {
+  margin: 0;
+  /* Assez grande pour être lue, jamais plus large que l'écran
+     (moins les deux flèches) ni plus haute que la fenêtre. */
+  width: min(380px, calc(100vw - 2 * var(--fleche) - 2 * var(--ecart) - 24px), 54vh);
+  min-width: 0;
+  animation: salle-apparition 0.5s ease;
+}
+.salle-oeuvre svg {
+  display: block;
+}
+.salle-fleche {
+  width: var(--fleche);
+  height: var(--fleche);
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--texte);
+  font-size: calc(var(--fleche) * 0.42);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.salle-fleche:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mur), white 10%);
+}
+.salle-fleche:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ---------- Cartel ---------- */
+.cartel {
+  width: 100%;
+  max-width: 580px;
+  margin-top: 22px;
+  background: var(--cartel-fond);
+  color: var(--cartel-texte);
+  padding: clamp(14px, 3.5vw, 18px) clamp(14px, 4vw, 26px);
+  line-height: 1.6;
+  font-size: clamp(14px, 3.6vw, 16px);
+}
+.cartel h2 {
+  margin: 2px 0 0;
+  font-size: clamp(19px, 5vw, 24px);
+  font-weight: normal;
+}
+.cartel h2 span {
+  color: #8a7a5a;
+  font-style: italic;
+  font-size: 18px;
+}
+.cartel-genre {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #8a5a1a;
+}
+.cartel-technique {
+  margin: 0;
+  font-style: italic;
+  color: #6a5a3a;
+}
+.cartel-savez {
+  border-top: 1px solid #d3d1c7;
+  padding-top: 10px;
+}
+.cartel-lieu {
+  margin-bottom: 0;
+  font-size: 13px;
+  color: #8a7a5a;
+}
+
+/* ---------- Navigation ---------- */
+.salle-points {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.salle-points button {
+  /* zone de toucher plus large que le losange dessiné */
+  width: 12px;
+  height: 12px;
+  margin: 4px;
+  transform: rotate(45deg);
+  border: 1px solid var(--accent);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.salle-points button.actif {
+  background: var(--accent);
+}
+.salle button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@keyframes salle-apparition {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .salle-oeuvre {
+    animation: none;
+  }
+}
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 640px) {
+  /* Le mobilier du décor gênerait la lecture du cartel */
+  .decor-element {
+    display: none;
+  }
+  .decor-lambris {
+    bottom: 80px;
+    height: 50px;
+  }
+  .decor-sol {
+    height: 80px;
+  }
+}
