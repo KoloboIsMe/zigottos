@@ -53,6 +53,13 @@ un identifiant en double, ou une année hors de la période de la salle.
 
 ## Conventions des dessins
 
+- Chaque œuvre doit ressembler à un **objet qu'on mettrait dans un musée** :
+  papier, laiton, bois, fonte, cire, marbre… Pas d'écran, de tableau noir
+  façon interface ni d'élément « numérique » : l'idée moderne est traduite
+  en objet ancien (une machine à écrire, un coffre, une fiche dans un cadre).
+- Le trait marquant de l'objet reste visible sur le dessin lui-même, pas
+  seulement dans le cartel (ex. : « Trop dangereux pour être publié »
+  sur le socle de GPT-2).
 - Les matières partagées viennent de la patine de la salle :
   `url(#patine)` (salles anciennes) ou `url(#s4-patine)`, `url(#s4-laiton)`,
   `url(#s4-marbre)`… (salles Belle Époque).

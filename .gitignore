@@ -5,3 +5,7 @@
 # React Router
 /.react-router/
 /build/
+
+.idea
+build
+node_modules

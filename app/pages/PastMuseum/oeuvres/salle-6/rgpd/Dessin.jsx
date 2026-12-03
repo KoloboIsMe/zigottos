@@ -74,25 +74,26 @@ function Serrure({ x, droit }) {
   );
 }
 
-// Enveloppe cachetée, inclinée de « angle » degrés autour de son centre
-function Enveloppe({ x, y, l, h, angle, cachet }) {
+// Enveloppe cachetée, vue de dos : rabat fermé et cachet de cire
+function Enveloppe({ x, y, l, h, cachet }) {
   const cx = x + l / 2;
+  const pointe = y + h * 0.55;
   return (
-    <g transform={`rotate(${angle} ${cx} ${y + h / 2})`}>
-      <rect x={x} y={y} width={l} height={h} fill="#EFE4C8" stroke="#8A7A5A" strokeWidth="0.7" />
-      <path d={`M${x} ${y} L${cx} ${y + h * 0.58} L${x + l} ${y}`} fill="#E4D5B0" stroke="#8A7A5A" strokeWidth="0.7" />
-      <circle cx={cx} cy={y + h * 0.58} r="4.2" fill={cachet} />
-      <circle cx={cx} cy={y + h * 0.58} r="2.6" fill="none" stroke="#000" strokeOpacity="0.25" strokeWidth="0.6" />
+    <g strokeLinejoin="round">
+      <rect x={x} y={y} width={l} height={h} rx="0.8" fill="#EFE4C8" stroke="#8A7A5A" strokeWidth="0.7" />
+      <path d={`M${x} ${y} L${cx} ${pointe} L${x + l} ${y} Z`} fill="#E4D5B0" stroke="#8A7A5A" strokeWidth="0.7" />
+      <circle cx={cx} cy={pointe} r="4.4" fill={cachet} />
+      <circle cx={cx} cy={pointe} r="2.7" fill="none" stroke="#000" strokeOpacity="0.25" strokeWidth="0.6" />
     </g>
   );
 }
 
-// Le contenu du coffre : deux enveloppes, nos données
+// Le contenu du coffre : deux enveloppes debout, nos données
 function Donnees() {
   return (
     <g>
-      <Enveloppe x={66} y={150} l={50} h={32} angle={-9} cachet="#8E2A2A" />
-      <Enveloppe x={118} y={148} l={54} h={34} angle={7} cachet="#2A4C94" />
+      <Enveloppe x={72} y={162} l={46} h={32} cachet="#8E2A2A" />
+      <Enveloppe x={122} y={160} l={48} h={34} cachet="#2F5A3A" />
     </g>
   );
 }
@@ -130,16 +131,16 @@ export default function CoffreRGPD() {
         {/* Couvercle ouvert : doublure peinte aux douze étoiles */}
         <polygon points="56,86 184,86 186,92 54,92" fill={FER} />
         <polygon points="54,92 186,92 194,176 46,176" fill="url(#rgpd-doublure)" />
-        <polygon points="60,98 180,98 187,170 53,170" fill="none" stroke={OR} strokeWidth="0.8" />
-        <Etoiles cx={120} cy={130} r={22} taille={3.2} />
-        <text x="120" y="134.5" textAnchor="middle" fontSize="11" letterSpacing="1.5" fontFamily={SERIF} fill={OR}>
+        <polygon points="68,99 172,99 178,169 62,169" fill="none" stroke={OR} strokeWidth="0.8" />
+        <Etoiles cx={120} cy={124} r={20} taille={3} />
+        <text x="120" y="127.5" textAnchor="middle" fontSize="8.6" letterSpacing="1" fontFamily={SERIF} fill={OR}>
           RGPD
         </text>
-        <text x="120" y="164" textAnchor="middle" fontSize="6" letterSpacing="2.5" fontFamily={SERIF} fill={OR}>
+        <text x="120" y="153" textAnchor="middle" fontSize="6" letterSpacing="2.5" fontFamily={SERIF} fill={OR}>
           MMXVIII
         </text>
         {/* Pentures de fer du couvercle */}
-        <path d="M62 92 L56 176 M178 92 L184 176" stroke={FER} strokeWidth="5" />
+        <path d="M56.5 92 L48.5 176 M183.5 92 L191.5 176" stroke={FER} strokeWidth="5" />
 
         {/* Intérieur du coffre, puis nos données */}
         <polygon points="46,176 194,176 204,190 36,190" fill="#1A120A" />

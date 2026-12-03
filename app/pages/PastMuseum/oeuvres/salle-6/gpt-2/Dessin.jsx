@@ -2,11 +2,12 @@ export const VIEWBOX = "0 0 240 330";
 
 // Œuvre : GPT-2 (2019), le modèle de langage « trop dangereux pour être
 // publié », présenté comme une machine à écrire ancienne, « La Prédictive »,
-// qui tape toute seule. Au-dessus du papier, son tableau « Mot suivant ? »
+// qui tape toute seule. Au-dessus du papier, sa fiche « Mot suivant ? »
 // montre comment elle écrit : pour chaque mot, elle calcule les suites les
 // plus probables, choisit, puis tape le mot lettre par lettre.
-// Les deux premières lignes ont été écrites par un humain ; la suite, en
-// rouge, est prédite par la machine.
+// Sur le socle, le cartel rappelle son surnom. Les deux premières lignes
+// ont été écrites par un humain ; la suite, en rouge, est prédite par la
+// machine.
 // Le cadre <svg>, le titre et les métadonnées sont ajoutés par <Oeuvre />.
 
 const SERIF = "Georgia, 'Times New Roman', serif";
@@ -69,26 +70,39 @@ const ANIMATION = `
   }
 `;
 
-// Le tableau « Mot suivant ? » d'une étape : trois lignes, la première choisie
+// La fiche « Mot suivant ? » d'une étape : trois suites, la première
+// entourée à l'encre rouge quand la machine la choisit
 function Tableau({ k }) {
   const lignes = ETAPES[k];
+  const [choisi] = lignes[0];
+  const rx = (choisi.length * 7 * 0.6) / 2 + 4;
   return (
     <g className={`pred-tableau-${k}`}>
-      <rect className={`pred-choix-${k}`} x="61" y="32" width="118" height="11" rx="1.5" fill={ROUGE} fillOpacity="0.25" stroke="#E0573A" strokeWidth="0.8" />
       {lignes.map(([mot, p], i) => {
-        const y = 40 + i * 12;
+        const y = 41 + i * 11;
         return (
           <g key={mot}>
-            <text x="65" y={y} fontSize="7" fontFamily={MACHINE} fill="#F4ECD6">
+            <text x="74" y={y} fontSize="7" fontFamily={MACHINE} fill={ENCRE}>
               {mot}
             </text>
-            <rect x="120" y={y - 5} width={p * 0.4} height="5" fill="#D9B25C" />
-            <text x="176" y={y} textAnchor="end" fontSize="6.5" fontFamily={MACHINE} fill="#D9B25C">
+            <rect x="122" y={y - 3.6} width={p * 0.28} height="3" fill="#8A6A2E" />
+            <text x="168" y={y} textAnchor="end" fontSize="6.2" fontFamily={MACHINE} fill={ENCRE}>
               {p} %
             </text>
           </g>
         );
       })}
+      <ellipse
+        className={`pred-choix-${k}`}
+        cx={74 + rx - 4}
+        cy="38.6"
+        rx={rx}
+        ry="5.4"
+        transform={`rotate(-4 ${74 + rx - 4} 38.6)`}
+        fill="none"
+        stroke={ROUGE}
+        strokeWidth="0.9"
+      />
     </g>
   );
 }
@@ -148,7 +162,7 @@ export default function MachinePredictive() {
         {/* Projecteur */}
         <polygon points="108,0 132,0 222,300 18,300" fill="url(#s4-lumiere)" />
 
-        {/* Socle de marbre, plaque et fiche technique de la machine */}
+        {/* Socle de marbre, plaque et cartel */}
         <ellipse cx="120" cy="266" rx="96" ry="5" fill="#000" opacity="0.3" filter="url(#s4-flou)" />
         <rect x="30" y="262" width="180" height="8" fill="url(#s4-marbre)" />
         <rect x="30" y="268" width="180" height="2" fill="#000" opacity="0.12" />
@@ -157,21 +171,19 @@ export default function MachinePredictive() {
         <text x="120" y="289.5" textAnchor="middle" fontSize="7" letterSpacing="1.5" fontFamily={SERIF} fill="#3A2A1A">
           OPENAI · MMXIX
         </text>
-        <rect x="66" y="300" width="108" height="20" rx="1.5" fill="#1A1A1A" stroke="#C9CCC6" strokeWidth="0.8" />
-        <rect x="68.5" y="302.5" width="103" height="15" rx="1" fill="none" stroke="#D9B25C" strokeWidth="0.4" />
-        <g fontFamily={SERIF} textAnchor="middle" fill="#D9B25C">
-          <text x="120" y="309.5" fontSize="7" fontWeight="bold" letterSpacing="1">1,5 MILLIARD</text>
-          <text x="120" y="316" fontSize="5.8" letterSpacing="1.5">DE PARAMÈTRES</text>
-        </g>
-
-        {/* Tableau « Mot suivant ? », monté sur le chariot */}
-        <path d="M60 72 L38 178 M180 72 L202 178" stroke="url(#s4-laiton)" strokeWidth="1.6" />
-        <rect x="54" y="12" width="132" height="62" rx="3" fill="url(#s4-laiton)" stroke="#6A4E1E" strokeWidth="0.6" />
-        <rect x="58" y="16" width="124" height="54" rx="1.5" fill="#1A1612" />
-        <text x="120" y="25" textAnchor="middle" fontSize="6" letterSpacing="1.5" fontFamily={SERIF} fill="#D9B25C">
-          MOT SUIVANT ?
+        <rect x="50" y="300" width="140" height="12" rx="1.5" fill="#F4ECD6" stroke={ROUGE} strokeWidth="0.9" />
+        <text x="120" y="308.5" textAnchor="middle" fontSize="6.4" fontWeight="bold" letterSpacing="0.4" fontFamily={SERIF} fill={ROUGE}>
+          Trop dangereux pour être publié
         </text>
-        <path d="M66 27.5 H174" stroke="#D9B25C" strokeWidth="0.4" opacity="0.6" />
+
+        {/* Fiche « Mot suivant ? » dans son cadre de laiton, sur une tige du chariot */}
+        <rect x="118.8" y="70" width="2.4" height="14" fill="url(#s4-laiton)" />
+        <rect x="62" y="16" width="116" height="56" rx="2" fill="url(#s4-laiton)" stroke="#6A4E1E" strokeWidth="0.6" />
+        <rect x="65" y="19" width="110" height="50" fill="url(#s4-papier)" stroke="#B8A57E" strokeWidth="0.4" />
+        <text x="120" y="27.5" textAnchor="middle" fontSize="6.2" fontStyle="italic" letterSpacing="0.6" fontFamily={SERIF} fill={ENCRE}>
+          Mot suivant ?
+        </text>
+        <path d="M74 30.5 H166" stroke={ENCRE} strokeWidth="0.35" opacity="0.6" />
 
         {/* La feuille, glissée dans le rouleau */}
         <rect x="56" y="82" width="128" height="100" fill="url(#s4-papier)" stroke="#B8A57E" strokeWidth="0.5" />
@@ -193,7 +205,7 @@ export default function MachinePredictive() {
         <circle cx="80" cy="172" r="2.2" fill="#1A1A1A" />
         <circle cx="160" cy="172" r="2.2" fill="#1A1A1A" />
 
-        {/* Rouleau, molettes et levier de retour du chariot */}
+        {/* Rouleau et molettes */}
         <rect x="34" y="176" width="172" height="14" rx="7" fill="url(#pred-rouleau)" />
         {[28, 212].map((x) => (
           <g key={x}>
@@ -201,8 +213,6 @@ export default function MachinePredictive() {
             <circle cx={x} cy="183" r="3" fill="#C9CCC6" />
           </g>
         ))}
-        <path d="M30 176 Q22 166 12 162" stroke="#C9CCC6" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-        <circle cx="12" cy="162" r="2.4" fill="#C9CCC6" />
 
         {/* Corps en fonte émaillée noire, filet doré et nom de la machine */}
         <path d="M40 196 H200 L214 262 H26 Z" fill="url(#pred-email)" />
@@ -223,7 +233,7 @@ export default function MachinePredictive() {
         <Clavier />
       </g>
 
-      {/* Le tableau change à chaque mot (hors patine, pour rester net) */}
+      {/* La fiche change à chaque mot (hors patine, pour rester nette) */}
       {ETAPES.map((_, k) => (
         <Tableau key={k} k={k} />
       ))}
