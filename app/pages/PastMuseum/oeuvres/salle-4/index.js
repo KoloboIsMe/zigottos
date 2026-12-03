@@ -1,4 +1,4 @@
-// Salle 4 : La grande bascule (2012 – 2013).
+// Salle 4 : La grande bascule (2012 - 2013).
 // Pour ajouter une œuvre à cette salle : créer son dossier ici
 // (index.js + Dessin.jsx), puis l'importer ci-dessous.
 import raspberryPi from "./raspberry-pi/index.js";

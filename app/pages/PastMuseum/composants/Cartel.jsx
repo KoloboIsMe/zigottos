@@ -18,7 +18,7 @@ export default function Cartel({ oeuvre }) {
         </p>
       )}
       <p className="cartel-lieu">
-        Salle {salle.numero} · {salle.titre} — {libelleEpoque(epoque)}
+        Salle {salle.numero} · {salle.titre} - {libelleEpoque(epoque)}
       </p>
     </article>
   );

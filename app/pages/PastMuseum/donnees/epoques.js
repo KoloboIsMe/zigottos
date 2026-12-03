@@ -24,8 +24,8 @@ export const EPOQUES = {
   },
 };
 
-// « Passé (2006 – 2019) »
+// « Passé (2006 - 2019) »
 
 export function libelleEpoque(epoque) {
-  return `${epoque.nom} (${epoque.debut} – ${epoque.fin})`;
+  return `${epoque.nom} (${epoque.debut} - ${epoque.fin})`;
 }

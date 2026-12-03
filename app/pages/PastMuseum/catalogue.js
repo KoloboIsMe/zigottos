@@ -8,7 +8,7 @@ import { SALLES } from "./donnees/salles.js";
 import { OEUVRES } from "./oeuvres/index.js";
 
 const sallesParId = new Map(
-  SALLES.map((s) => [s.id, { ...s, epoque: EPOQUES[s.epoque], periode: `${s.debut} – ${s.fin}` }])
+  SALLES.map((s) => [s.id, { ...s, epoque: EPOQUES[s.epoque], periode: `${s.debut} - ${s.fin}` }])
 );
 
 const oeuvresCompletes = OEUVRES.map((fiche) => {
@@ -16,7 +16,7 @@ const oeuvresCompletes = OEUVRES.map((fiche) => {
   return { ...fiche, salle, epoque: salle?.epoque };
 });
 
-// ---------- Vérifications (en développement seulement) ----------
+// - Vérifications (en développement seulement) -
 // Elles préviennent dans la console si une fiche est incomplète ou mal rangée :
 // indispensable quand le musée grandit.
 const CHAMPS_OBLIGATOIRES = ["id", "nom", "annee", "salle", "description", "presentation", "dessin"];
@@ -37,7 +37,7 @@ if (import.meta.env?.DEV ?? process.env.NODE_ENV !== "production") {
   }
 }
 
-// ---------- Accès aux données ----------
+// - Accès aux données -
 export const toutesLesOeuvres = () => oeuvresCompletes;
 export const getOeuvre = (id) => oeuvresCompletes.find((o) => o.id === id);
 export const toutesLesSalles = () => [...sallesParId.values()];
@@ -56,7 +56,7 @@ export const rechercher = (texte) => {
   );
 };
 
-// ---------- Format standard (schema.org) ----------
+// - Format standard (schema.org) -
 // Les mêmes données dans un format que comprennent les moteurs de recherche
 // et d'autres logiciels. <Oeuvre /> l'intègre dans chaque image.
 export function versJsonLd(o) {

@@ -28,7 +28,7 @@ body {
   isolation: isolate;
 }
 
-/* ---------- Décor (arrière-plan en couches) ---------- */
+/* - Décor (arrière-plan en couches) - */
 .decor {
   position: absolute;
   inset: 0;
@@ -83,7 +83,7 @@ body {
   right: 4vw;
 }
 
-/* ---------- Plaque de la salle ---------- */
+/* - Plaque de la salle - */
 .salle-plaque {
   text-align: center;
   max-width: 100%;
@@ -112,7 +112,7 @@ body {
   font-style: italic;
 }
 
-/* ---------- Œuvre ---------- */
+/* - Œuvre - */
 .salle-scene {
   display: flex;
   align-items: center;
@@ -152,7 +152,7 @@ body {
   cursor: default;
 }
 
-/* ---------- Cartel ---------- */
+/* - Cartel - */
 .cartel {
   width: 100%;
   max-width: 580px;
@@ -200,7 +200,7 @@ body {
   color: #8a7a5a;
 }
 
-/* ---------- Navigation ---------- */
+/* - Navigation - */
 .salle-points {
   display: flex;
   flex-wrap: wrap;
@@ -239,7 +239,7 @@ body {
   }
 }
 
-/* ---------- Petits écrans ---------- */
+/* - Petits écrans - */
 @media (max-width: 640px) {
   /* Le mobilier du décor gênerait la lecture du cartel */
   .decor-element {
