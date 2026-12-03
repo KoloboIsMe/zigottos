@@ -163,6 +163,10 @@ body {
   line-height: 1.6;
   font-size: clamp(14px, 3.6vw, 16px);
 }
+/* Espacement explicite : ne dépend pas du reset CSS de l'application (Tailwind) */
+.cartel p {
+  margin: 0.7em 0;
+}
 .cartel h2 {
   margin: 2px 0 0;
   font-size: clamp(19px, 5vw, 24px);
