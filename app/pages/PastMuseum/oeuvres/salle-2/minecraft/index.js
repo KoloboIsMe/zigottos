@@ -14,7 +14,7 @@ export default {
   },
 
   description:
-    "Un monde fait uniquement de blocs, où les joueurs creusent, récoltent et construisent ce qu'ils veulent. Créé par Markus Persson, le jeu sort en première version publique en 2009, sans scénario ni but imposé.",
+    "Un monde fait uniquement de blocs, où les joueurs creusent, récoltent et construisent ce qu'ils veulent. Créé par Markus Persson, le jeu sort en première version publique en 2009, sans scénario ni but imposé : sa seule règle tient dans la devise tissée sous le paysage, « Construis ton monde ».",
   leSaviezVous: "Il deviendra l'un des jeux vidéo les plus vendus de l'histoire.",
   motsCles: ["jeu vidéo", "blocs", "construction", "Markus Persson"],
 

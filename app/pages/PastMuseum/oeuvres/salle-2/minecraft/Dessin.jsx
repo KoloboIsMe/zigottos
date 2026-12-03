@@ -9,7 +9,7 @@ const OCRE = "#C9A35B";
 const PASTEL = "#2F4A6A"; // bleu de pastel, teinture médiévale
 const LAINE = "#E8DCC0";
 
-// --- Le paysage : 20 × 21 points de laine ---
+// - Le paysage : 20 × 21 points de laine -
 const COLS = 20;
 const ROWS = 21;
 const SOL = [13,13,12,12,11,11,12,12,13,13,13,12,11,10,10,10,11,12,13,13];
@@ -110,12 +110,12 @@ export default function TapisserieMinecraft() {
           MINECRAFT
         </text>
 
-        {/* Bande bleue avec la légende latine : « Ici, une terre faite de cubes » */}
+        {/* Bande bleue avec la devise du jeu */}
         <rect x="40" y="240" width="160" height="28" fill={PASTEL} />
         <polygon points={losange(47)} fill={OCRE} />
         <polygon points={losange(193)} fill={OCRE} />
-        <text x="120" y="258" textAnchor="middle" fontSize="11" letterSpacing="0.3" fill={OCRE} fontFamily="Georgia, serif">
-          HIC TERRA EX CUBIS
+        <text x="120" y="258" textAnchor="middle" fontSize="9" letterSpacing="0.5" fill={OCRE} fontFamily="Georgia, serif">
+          CONSTRUIS TON MONDE
         </text>
 
         {/* Usure : trame, soleil, taches, trous de mites */}
