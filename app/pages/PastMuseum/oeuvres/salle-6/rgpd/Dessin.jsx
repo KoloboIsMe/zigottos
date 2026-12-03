@@ -2,10 +2,9 @@ export const VIEWBOX = "0 0 240 330";
 
 // Œuvre : le RGPD (2018), présenté comme un coffre de la Renaissance en bois
 // cerclé de fer. Son couvercle ouvert est peint aux douze étoiles de l'Union
-// européenne ; à l'intérieur, nos données : lettres, photo, empreinte digitale,
-// carte d'identité. Le coffre a trois serrures, et chaque clé porte l'un de
-// nos droits : l'accès, la rectification, l'oubli. De temps en temps, la clé
-// de l'oubli tourne… et la photo disparaît du coffre.
+// européenne ; à l'intérieur, deux enveloppes cachetées : nos données.
+// Le coffre a trois serrures, et chaque clé porte l'un de nos droits :
+// l'accès, la rectification, l'oubli. Le cartel du socle résume le règlement.
 // Le cadre <svg>, le titre et les métadonnées sont ajoutés par <Oeuvre />.
 
 const SERIF = "Georgia, 'Times New Roman', serif";
@@ -15,17 +14,10 @@ const OR = "#D9B25C";
 const SERRURES = [
   { x: 72, droit: "Accès" },
   { x: 120, droit: "Rectification" },
-  { x: 168, droit: "Oubli", oubli: true },
+  { x: 168, droit: "Oubli" },
 ];
 const Y_SERRURE = 226;
 
-const ANIMATION = `
-  .rgpd-cle { transform-box: view-box; transform-origin: 168px ${Y_SERRURE}px; animation: rgpd-tourne 8s ease-in-out infinite; }
-  @keyframes rgpd-tourne { 0%, 20%, 80%, 100% { transform: rotate(0deg); } 30%, 70% { transform: rotate(90deg); } }
-  .rgpd-photo { animation: rgpd-oubli 8s ease-in-out infinite; }
-  @keyframes rgpd-oubli { 0%, 30%, 85%, 100% { opacity: 1; } 40%, 75% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .rgpd-cle, .rgpd-photo { animation: none; } }
-`;
 
 function Etoiles({ cx, cy, r, taille }) {
   return (
@@ -56,7 +48,7 @@ function Rivets({ points }) {
 }
 
 // Serrure : écusson de fer, trou de serrure, et la clé avec son étiquette
-function Serrure({ x, droit, oubli }) {
+function Serrure({ x, droit }) {
   const y = Y_SERRURE;
   return (
     <g>
@@ -66,7 +58,7 @@ function Serrure({ x, droit, oubli }) {
       <path d={`M${x - 1.2} ${y} L${x + 1.2} ${y} L${x + 1.8} ${y + 5} L${x - 1.8} ${y + 5} Z`} fill="#0E0E0E" />
 
       {/* La clé (son anneau, vu de face) et le fil de l'étiquette */}
-      <g className={oubli ? "rgpd-cle" : undefined}>
+      <g>
         <path d={`M${x} ${y} V${y + 9}`} stroke="url(#s4-laiton)" strokeWidth="2" />
         <circle cx={x} cy={y + 14} r="5" fill="none" stroke="url(#s4-laiton)" strokeWidth="2.2" />
         <circle cx={x - 3.2} cy={y + 17} r="1.6" fill="none" stroke="url(#s4-laiton)" strokeWidth="1.2" />
@@ -82,44 +74,25 @@ function Serrure({ x, droit, oubli }) {
   );
 }
 
-// Le contenu du coffre : nos données
+// Enveloppe cachetée, inclinée de « angle » degrés autour de son centre
+function Enveloppe({ x, y, l, h, angle, cachet }) {
+  const cx = x + l / 2;
+  return (
+    <g transform={`rotate(${angle} ${cx} ${y + h / 2})`}>
+      <rect x={x} y={y} width={l} height={h} fill="#EFE4C8" stroke="#8A7A5A" strokeWidth="0.7" />
+      <path d={`M${x} ${y} L${cx} ${y + h * 0.58} L${x + l} ${y}`} fill="#E4D5B0" stroke="#8A7A5A" strokeWidth="0.7" />
+      <circle cx={cx} cy={y + h * 0.58} r="4.2" fill={cachet} />
+      <circle cx={cx} cy={y + h * 0.58} r="2.6" fill="none" stroke="#000" strokeOpacity="0.25" strokeWidth="0.6" />
+    </g>
+  );
+}
+
+// Le contenu du coffre : deux enveloppes, nos données
 function Donnees() {
   return (
     <g>
-      {/* Lettre cachetée */}
-      <g transform="rotate(-10 78 162)">
-        <rect x="58" y="150" width="40" height="26" fill="#EFE4C8" stroke="#8A7A5A" strokeWidth="0.6" />
-        <path d="M58 150 L78 165 L98 150" fill="none" stroke="#8A7A5A" strokeWidth="0.6" />
-        <circle cx="78" cy="165" r="3" fill="#8E2A2A" />
-      </g>
-
-      {/* Carte d'identité */}
-      <g transform="rotate(-6 182 170)">
-        <rect x="170" y="160" width="26" height="17" rx="1.5" fill="#BFD3E6" stroke="#5A7A9A" strokeWidth="0.6" />
-        <rect x="173" y="163" width="7" height="9" fill="#8AA6C2" />
-        <path d="M183 165 H193 M183 168.5 H191 M183 172 H192" stroke="#5A7A9A" strokeWidth="0.7" />
-      </g>
-
-      {/* Fiche d'empreinte digitale */}
-      <g transform="rotate(8 156 164)">
-        <rect x="141" y="149" width="30" height="30" fill="#F4ECD6" stroke="#8A7A5A" strokeWidth="0.6" />
-        <g fill="none" stroke="#3A2A1A" strokeWidth="0.55">
-          {[3, 5.5, 8, 10.5].map((r) => (
-            <ellipse key={r} cx="156" cy="166" rx={r * 0.75} ry={r} />
-          ))}
-        </g>
-      </g>
-
-      {/* Photo : la donnée que l'on peut faire oublier (son emplacement reste en pointillé) */}
-      <g transform="rotate(4 119 162)">
-        <rect x="105" y="144" width="28" height="34" fill="none" stroke="#C9B98A" strokeWidth="0.7" strokeDasharray="2 2" />
-        <g className="rgpd-photo">
-          <rect x="105" y="144" width="28" height="34" fill="#F8F4EA" stroke="#8A7A5A" strokeWidth="0.6" />
-          <rect x="108" y="147" width="22" height="24" fill="#8A9AA8" />
-          <circle cx="119" cy="156" r="4.5" fill="#4A5A68" />
-          <path d="M110 171 Q119 158 128 171 Z" fill="#4A5A68" />
-        </g>
-      </g>
+      <Enveloppe x={66} y={150} l={50} h={32} angle={-9} cachet="#8E2A2A" />
+      <Enveloppe x={118} y={148} l={54} h={34} angle={7} cachet="#2A4C94" />
     </g>
   );
 }
@@ -127,7 +100,6 @@ function Donnees() {
 export default function CoffreRGPD() {
   return (
     <>
-      <style>{ANIMATION}</style>
       <defs>
         <linearGradient id="rgpd-doublure" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#2A4C94" />
@@ -147,6 +119,12 @@ export default function CoffreRGPD() {
         <rect x="54" y="300" width="132" height="14" rx="1.5" fill="url(#s4-laiton)" stroke="#6A4E1E" strokeWidth="0.5" />
         <text x="120" y="310" textAnchor="middle" fontSize="6.8" letterSpacing="1" fontFamily={SERIF} fill="#3A2A1A">
           RÈGLEMENT (UE) 2016/679
+        </text>
+
+        {/* Cartel : l'idée centrale du règlement */}
+        <rect x="48" y="317" width="144" height="12" rx="1.5" fill="#F4ECD6" stroke="#8A6A2E" strokeWidth="0.6" />
+        <text x="120" y="325.5" textAnchor="middle" fontSize="6.4" fontStyle="italic" fontFamily={SERIF} fill="#3A2A1A">
+          « Vos données vous appartiennent »
         </text>
 
         {/* Couvercle ouvert : doublure peinte aux douze étoiles */}

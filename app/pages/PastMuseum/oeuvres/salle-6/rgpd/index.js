@@ -15,7 +15,7 @@ export default {
   },
 
   description:
-    "Le Règlement général sur la protection des données s'applique dans toute l'Union européenne depuis le 25 mai 2018. Il dit que nos données personnelles nous appartiennent, comme un trésor dans un coffre : un site doit demander notre accord avant de s'en servir. Les trois clés sont trois de nos droits : voir ce qu'une entreprise sait de nous (l'accès), corriger ce qui est faux (la rectification) et faire effacer nos données (le « droit à l'oubli »). Regardez la clé de l'oubli tourner.",
+    "Le Règlement général sur la protection des données s'applique dans toute l'Union européenne depuis le 25 mai 2018. Il dit que nos données personnelles nous appartiennent, comme les lettres gardées dans ce coffre : une entreprise doit demander notre accord avant de s'en servir. Les trois clés sont trois de nos droits : voir ce qu'une entreprise sait de nous (l'accès), corriger ce qui est faux (la rectification) et faire effacer nos données (le « droit à l'oubli »).",
   leSaviezVous: "Une entreprise qui ne le respecte pas risque une amende allant jusqu'à 20 millions d'euros ou 4 % de son chiffre d'affaires mondial.",
   motsCles: ["données personnelles", "vie privée", "Union européenne", "cookies", "loi"],
 
