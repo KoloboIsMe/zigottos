@@ -1,3 +1,4 @@
+import type { PrimitiveShapeId } from "./PrimitiveExhibits";
 import type { PedestalId, RoomSignId } from "./types";
 
 export interface ExhibitMetadata {
@@ -12,6 +13,8 @@ export interface ExhibitMetadata {
   modelUrl: string;
   /** Optional scale multiplier applied after auto-fitting the model above the pedestal (default 1.0) */
   modelScale?: number;
+  /** Primitive stand-in rendered while no .glb model is available (falls back to the neon cube otherwise) */
+  primitive?: PrimitiveShapeId;
   /** Short intro sentence displayed at the top of the popup */
   tagline: string;
   /** Placeholder paragraphs — replace with your final curatorial texts later */
@@ -40,6 +43,7 @@ export const MUSEUM_EXHIBITS: readonly ExhibitMetadata[] = [
     title: "Overboard Magnétique",
     category: "Mobilité urbaine",
     modelUrl: `${MODEL_BASE_PATH}/overboard-magnetique.glb`,
+    primitive: "overboard",
     tagline: "Mobilité personnelle par lévitation magnétique à haute efficacité.",
     description: [
       "[Placeholder] Description de l'Overboard Magnétique à rédiger ultérieurement. Cet objet présente une vision de la micro-mobilité sans friction reposant sur la supraconductivité et le guidage électromagnétique.",
@@ -60,6 +64,7 @@ export const MUSEUM_EXHIBITS: readonly ExhibitMetadata[] = [
     title: "IA Tâches ménagères",
     category: "Robotique domestique",
     modelUrl: `${MODEL_BASE_PATH}/ia-taches-menageres.glb`,
+    primitive: "household-robot",
     tagline: "Assistant autonome dédié à l'entretien et à l'organisation du foyer.",
     description: [
       "[Placeholder] Description de l'IA Tâches ménagères à rédiger ultérieurement. Cet objet illustre l'intégration d'intelligences artificielles incarnées capables d'assister les tâches quotidiennes domestiques.",

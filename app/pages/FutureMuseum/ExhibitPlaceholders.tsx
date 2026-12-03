@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { ExhibitMetadata } from "./exhibitsData";
 import { MUSEUM_EXHIBITS } from "./exhibitsData";
 import type { NeonThemeMaterials } from "./neonTheme";
+import { PrimitiveExhibit } from "./PrimitiveExhibits";
 import type { InteractableData, PedestalId } from "./types";
 
 const CUBE_SIZE = 1.08;
@@ -355,7 +356,7 @@ function ExhibitSlot({
   }, [textMaterial, labelTexture]);
 
   useFrame(({ clock }, rawDelta) => {
-    if (loadedModel) return;
+    if (loadedModel || exhibit.primitive) return;
 
     const delta = Math.min(rawDelta, 0.05);
     const t = clock.getElapsedTime();
@@ -388,6 +389,17 @@ function ExhibitSlot({
         modelHeight={loadedModel.height}
         phaseOffset={phaseOffset}
         theme={theme}
+        interactable={interactable}
+      />
+    );
+  }
+
+  if (exhibit.primitive) {
+    return (
+      <PrimitiveExhibit
+        shape={exhibit.primitive}
+        theme={theme}
+        phaseOffset={phaseOffset}
         interactable={interactable}
       />
     );
