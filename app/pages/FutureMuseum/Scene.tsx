@@ -12,6 +12,8 @@ import {
 import { PEDESTAL_COLLIDERS, Pedestals } from "./Pedestals";
 import { PlayerController } from "./PlayerController";
 import { RoomSigns } from "./RoomSigns";
+import { useExhibitPlaceholders } from "./ExhibitPlaceholders";
+import type { ExhibitMetadata } from "./exhibitsData";
 import type {
   AABB,
   InteractableData,
@@ -30,6 +32,7 @@ interface SceneProps {
   exhibits?: Partial<Record<PedestalId, ReactNode>>;
   roomSigns: RoomSignsState;
   onEditSign: (signId: RoomSignId) => void;
+  onSelectExhibit: (exhibit: ExhibitMetadata) => void;
 }
 
 export function Scene({
@@ -40,8 +43,14 @@ export function Scene({
   exhibits,
   roomSigns,
   onEditSign,
+  onSelectExhibit,
 }: SceneProps) {
   const theme = useMemo(() => createNeonThemeMaterials(), []);
+  const placeholderExhibits = useExhibitPlaceholders(theme, onSelectExhibit);
+  const mountedExhibits = useMemo(
+    () => ({ ...placeholderExhibits, ...exhibits }),
+    [placeholderExhibits, exhibits]
+  );
 
   useEffect(() => {
     return () => {
@@ -70,8 +79,8 @@ export function Scene({
       {/* Giant procedural central museum */}
       <MuseumStructure theme={theme} />
 
-      {/* 6 brutalist exhibit pedestals (2 each in West Gallery, Apex Sanctum, East Gallery) */}
-      <Pedestals theme={theme} exhibits={exhibits} />
+      {/* 6 brutalist exhibit pedestals (2 each in Futur proche, Futur lointain, Futur moyen) */}
+      <Pedestals theme={theme} exhibits={mountedExhibits} />
 
       {/* 3 customizable doorway signs announcing the Left, Back, and Right rooms */}
       <RoomSigns theme={theme} signs={roomSigns} onEditSign={onEditSign} />

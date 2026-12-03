@@ -10,6 +10,7 @@ import {
   saveRoomSigns,
 } from "./RoomSigns";
 import { Scene } from "./Scene";
+import type { ExhibitMetadata } from "./exhibitsData";
 import type { InteractableData, RoomSignId, RoomSignsState } from "./types";
 
 export function FutureMuseumPage() {
@@ -18,6 +19,7 @@ export function FutureMuseumPage() {
   const [hoveredTarget, setHoveredTarget] = useState<InteractableData | null>(null);
   const [roomSigns, setRoomSigns] = useState<RoomSignsState>(DEFAULT_ROOM_SIGNS);
   const [editingSignId, setEditingSignId] = useState<RoomSignId | null>(null);
+  const [selectedExhibit, setSelectedExhibit] = useState<ExhibitMetadata | null>(null);
 
   const lockTriggerRef = useRef<(() => void) | null>(null);
 
@@ -32,17 +34,18 @@ export function FutureMuseumPage() {
     };
   }, []);
 
-  // Allow Esc to close the sign editor cleanly
+  // Allow Esc to close open modals cleanly
   useEffect(() => {
-    if (!editingSignId) return;
+    if (!editingSignId && !selectedExhibit) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setEditingSignId(null);
+        setSelectedExhibit(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [editingSignId]);
+  }, [editingSignId, selectedExhibit]);
 
   const handleRegisterLockTrigger = useCallback((trigger: (() => void) | null) => {
     lockTriggerRef.current = trigger;
@@ -60,14 +63,23 @@ export function FutureMuseumPage() {
   }, []);
 
   const handleInteract = useCallback((_target: InteractableData, _object: THREE.Object3D) => {
-    // Extensible hook for future museum exhibits
+    // Individual interactables dispatch via their own `onInteract` handler
   }, []);
 
   const handleEditSign = useCallback((signId: RoomSignId) => {
     if (typeof document !== "undefined" && document.pointerLockElement) {
       document.exitPointerLock();
     }
+    setSelectedExhibit(null);
     setEditingSignId(signId);
+  }, []);
+
+  const handleSelectExhibit = useCallback((exhibit: ExhibitMetadata) => {
+    if (typeof document !== "undefined" && document.pointerLockElement) {
+      document.exitPointerLock();
+    }
+    setEditingSignId(null);
+    setSelectedExhibit(exhibit);
   }, []);
 
   const handleSignFieldChange = useCallback(
@@ -92,13 +104,20 @@ export function FutureMuseumPage() {
     saveRoomSigns(DEFAULT_ROOM_SIGNS);
   }, []);
 
+  const hasOpenModal = editingSignId !== null || selectedExhibit !== null;
+
   const handleOverlayClick = useCallback(() => {
-    if (editingSignId) return;
+    if (hasOpenModal) return;
     lockTriggerRef.current?.();
-  }, [editingSignId]);
+  }, [hasOpenModal]);
 
   const handleDoneEditing = useCallback(() => {
     setEditingSignId(null);
+    lockTriggerRef.current?.();
+  }, []);
+
+  const handleResumeFromExhibit = useCallback(() => {
+    setSelectedExhibit(null);
     lockTriggerRef.current?.();
   }, []);
 
@@ -132,6 +151,7 @@ export function FutureMuseumPage() {
             onRegisterLockTrigger={handleRegisterLockTrigger}
             roomSigns={roomSigns}
             onEditSign={handleEditSign}
+            onSelectExhibit={handleSelectExhibit}
           />
         </Canvas>
       )}
@@ -149,12 +169,91 @@ export function FutureMuseumPage() {
         </div>
       )}
 
-      {/* Extensible Interaction Prompt (doorway signs & future exhibits) */}
+      {/* Extensible Interaction Prompt (exhibits & doorway signs) */}
       {isLocked && hoveredTarget && (
         <div className="pointer-events-none fixed bottom-12 left-1/2 z-10 -translate-x-1/2">
           <div className="border border-white/20 bg-black/75 px-4 py-1.5 text-xs tracking-[0.2em] uppercase text-white/90 backdrop-blur-xs">
             [E] {hoveredTarget.actionHint ?? hoveredTarget.label}
           </div>
+        </div>
+      )}
+
+      {/* Exhibit Description Popup Modal */}
+      {!isLocked && selectedExhibit && (
+        <div
+          className="fixed inset-0 z-30 flex items-center justify-center bg-black/75 px-4 backdrop-blur-xs"
+          onClick={() => setSelectedExhibit(null)}
+        >
+          <article
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="exhibit-modal-title"
+            className="w-full max-w-xl border border-white/20 bg-black/92 p-6 shadow-[0_0_48px_rgba(0,0,0,0.95)] sm:p-7 select-text"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+              <div>
+                <p className="text-[10px] tracking-[0.35em] uppercase text-cyan-300/80">
+                  {selectedExhibit.roomName} · {selectedExhibit.horizon}
+                </p>
+                <h2
+                  id="exhibit-modal-title"
+                  className="mt-1.5 text-xl font-light tracking-[0.18em] uppercase text-white sm:text-2xl"
+                >
+                  {selectedExhibit.title}
+                </h2>
+                <p className="mt-1 text-xs tracking-[0.12em] uppercase text-white/45">
+                  {selectedExhibit.category}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedExhibit(null)}
+                className="cursor-pointer border border-white/15 px-3 py-1 text-[10px] tracking-[0.2em] uppercase text-white/60 transition-colors hover:border-white/45 hover:text-white"
+              >
+                Fermer
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <p className="text-sm font-medium tracking-[0.03em] text-white/90">
+                {selectedExhibit.tagline}
+              </p>
+
+              <div className="space-y-3 text-sm leading-relaxed text-white/65">
+                {selectedExhibit.description.map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+
+            {/* Technical metadata strip */}
+            <div className="mt-6 grid grid-cols-1 gap-2 border-t border-white/10 pt-4 sm:grid-cols-3">
+              {selectedExhibit.specs.map((spec) => (
+                <div
+                  key={spec.label}
+                  className="border border-white/10 bg-white/[0.02] px-3 py-2"
+                >
+                  <p className="text-[9px] tracking-[0.25em] uppercase text-white/40">
+                    {spec.label}
+                  </p>
+                  <p className="mt-0.5 text-xs tracking-[0.06em] text-white/85">
+                    {spec.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={handleResumeFromExhibit}
+                className="cursor-pointer border border-white/30 bg-white/5 px-5 py-2 text-[11px] tracking-[0.25em] uppercase text-white transition-colors hover:border-cyan-300/70 hover:bg-cyan-400/10"
+              >
+                Reprendre l&apos;exploration
+              </button>
+            </div>
+          </article>
         </div>
       )}
 
@@ -171,7 +270,7 @@ export function FutureMuseumPage() {
             <div className="mb-5 flex items-center justify-between gap-4">
               <div>
                 <p className="text-[10px] tracking-[0.35em] uppercase text-white/45">
-                  Doorway Signage
+                  Panneaux des salles
                 </p>
                 <h2 className="mt-1 text-base font-light tracking-[0.22em] uppercase text-white">
                   {activeSignPlacement.roomLabel}
@@ -182,7 +281,7 @@ export function FutureMuseumPage() {
                 onClick={() => setEditingSignId(null)}
                 className="cursor-pointer border border-white/15 px-2.5 py-1 text-[10px] tracking-[0.2em] uppercase text-white/60 transition-colors hover:border-white/40 hover:text-white"
               >
-                Close
+                Fermer
               </button>
             </div>
 
@@ -202,10 +301,10 @@ export function FutureMuseumPage() {
                     }`}
                   >
                     {item.id === "left"
-                      ? "Left Room"
+                      ? "Futur proche"
                       : item.id === "back"
-                        ? "Back Room"
-                        : "Right Room"}
+                        ? "Futur lointain"
+                        : "Futur moyen"}
                   </button>
                 );
               })}
@@ -223,7 +322,7 @@ export function FutureMuseumPage() {
                   htmlFor="sign-title-input"
                   className="mb-1.5 block text-[10px] tracking-[0.25em] uppercase text-white/55"
                 >
-                  Title
+                  Titre
                 </label>
                 <input
                   id="sign-title-input"
@@ -233,7 +332,7 @@ export function FutureMuseumPage() {
                   onChange={(e) =>
                     handleSignFieldChange(editingSignId, "title", e.target.value)
                   }
-                  placeholder="Announce room theme..."
+                  placeholder="Annoncer le thème de la salle..."
                   autoFocus
                   className="w-full border border-white/20 bg-black px-3.5 py-2.5 text-sm tracking-[0.1em] text-white placeholder-white/25 outline-none transition-colors focus:border-cyan-400/70"
                 />
@@ -244,7 +343,7 @@ export function FutureMuseumPage() {
                   htmlFor="sign-subtitle-input"
                   className="mb-1.5 block text-[10px] tracking-[0.25em] uppercase text-white/55"
                 >
-                  Subtitle / Description (Optional)
+                  Sous-titre / Description (Optionnel)
                 </label>
                 <input
                   id="sign-subtitle-input"
@@ -254,7 +353,7 @@ export function FutureMuseumPage() {
                   onChange={(e) =>
                     handleSignFieldChange(editingSignId, "subtitle", e.target.value)
                   }
-                  placeholder="Short description of upcoming exhibits..."
+                  placeholder="Courte description du contenu de la salle..."
                   className="w-full border border-white/20 bg-black px-3.5 py-2.5 text-sm tracking-[0.06em] text-white placeholder-white/25 outline-none transition-colors focus:border-cyan-400/70"
                 />
               </div>
@@ -265,13 +364,13 @@ export function FutureMuseumPage() {
                   onClick={handleResetSigns}
                   className="cursor-pointer text-[10px] tracking-[0.2em] uppercase text-white/40 transition-colors hover:text-white/80"
                 >
-                  Reset Defaults
+                  Réinitialiser
                 </button>
                 <button
                   type="submit"
                   className="cursor-pointer border border-white/30 bg-white/5 px-5 py-2 text-[11px] tracking-[0.25em] uppercase text-white transition-colors hover:border-cyan-300/70 hover:bg-cyan-400/10"
                 >
-                  Done &amp; Explore
+                  Valider &amp; Explorer
                 </button>
               </div>
             </form>
@@ -280,7 +379,7 @@ export function FutureMuseumPage() {
       )}
 
       {/* Semi-Transparent Start / Pause Overlay */}
-      {!isLocked && !editingSignId && (
+      {!isLocked && !hasOpenModal && (
         <div
           role="button"
           tabIndex={0}
@@ -316,7 +415,7 @@ export function FutureMuseumPage() {
                 }}
                 className="cursor-pointer border border-white/15 bg-black/45 px-5 py-2.5 text-xs tracking-[0.25em] uppercase text-white/65 transition-colors hover:border-cyan-300/60 hover:text-white"
               >
-                Edit Room Signs
+                Modifier les panneaux
               </button>
             </div>
 
@@ -325,7 +424,7 @@ export function FutureMuseumPage() {
               <span>Shift · Sprint</span>
               <span>C · Crouch</span>
               <span>Space · Jump</span>
-              <span>E · Interact / Edit Sign</span>
+              <span>E / Clic · Interagir</span>
               <span>Esc · Pause</span>
             </div>
           </div>

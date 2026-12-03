@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { NeonThemeMaterials } from "./neonTheme";
 import type { InteractableData, RoomSignContent, RoomSignId, RoomSignsState } from "./types";
 
-export const ROOM_SIGN_STORAGE_KEY = "zigottos:future-museum:room-signs:v1";
+export const ROOM_SIGN_STORAGE_KEY = "zigottos:future-museum:room-signs:v2";
 
 /**
  * Default text shown on the 3 room doorway signs.
@@ -12,16 +12,16 @@ export const ROOM_SIGN_STORAGE_KEY = "zigottos:future-museum:room-signs:v1";
  */
 export const DEFAULT_ROOM_SIGNS: RoomSignsState = {
   left: {
-    title: "WEST GALLERY",
-    subtitle: "WING I — COMING SOON",
+    title: "FUTUR PROCHE",
+    subtitle: "HORIZON 2030 — 2050",
   },
   back: {
-    title: "APEX SANCTUM",
-    subtitle: "WING II — COMING SOON",
+    title: "FUTUR LOINTAIN",
+    subtitle: "HORIZON 2100+",
   },
   right: {
-    title: "EAST GALLERY",
-    subtitle: "WING III — COMING SOON",
+    title: "FUTUR MOYEN",
+    subtitle: "HORIZON 2050 — 2100",
   },
 };
 
@@ -34,26 +34,26 @@ export interface RoomSignPlacement {
 
 /**
  * World-space mounting positions directly above the doorways to the 3 pedestal rooms:
- * - Left room (West Gallery)
- * - Back room (Apex Sanctum)
- * - Right room (East Gallery)
+ * - Left room (Futur proche / West Gallery)
+ * - Back room (Futur lointain / Apex Sanctum)
+ * - Right room (Futur moyen / East Gallery)
  */
 export const ROOM_SIGN_PLACEMENTS: readonly RoomSignPlacement[] = [
   {
     id: "left",
-    roomLabel: "Left Room (West Gallery)",
+    roomLabel: "Salle gauche — Futur proche",
     position: [-11.08, 7.45, 0],
     rotation: [0, Math.PI / 2, 0],
   },
   {
     id: "back",
-    roomLabel: "Back Room (Apex Sanctum)",
+    roomLabel: "Salle du fond — Futur lointain",
     position: [0, 7.45, -28.68],
     rotation: [0, 0, 0],
   },
   {
     id: "right",
-    roomLabel: "Right Room (East Gallery)",
+    roomLabel: "Salle droite — Futur moyen",
     position: [11.08, 7.45, 0],
     rotation: [0, -Math.PI / 2, 0],
   },
