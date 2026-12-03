@@ -461,8 +461,11 @@ export function PlayerController({
         hoveredRef.current = nextHovered;
         onHoverChange(nextHovered ? nextHovered.data : null);
       }
-    } else if (hoveredRef.current !== null) {
+    } else if (!isLockedRef.current && hoveredRef.current !== null) {
+      // Only clear the target when exploration is paused: between throttled raycasts
+      // the last result must stay valid, otherwise E finds nothing and the prompt flickers
       hoveredRef.current = null;
+      raycastAgeRef.current = Infinity;
       onHoverChange(null);
     }
   });
