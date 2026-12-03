@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { BREATHING_PERIOD_S, NEON_INTENSITY } from "./constants";
 
 /**
  * Keyframe palette for the dynamic neon edge cycle:
@@ -50,7 +51,7 @@ export function createNeonThemeMaterials(): NeonThemeMaterials {
 
   // toneMapped: false allows RGB > 1.0 so selective Bloom picks up only the neon edges
   const primaryEdge = new THREE.LineBasicMaterial({
-    color: currentColor.clone().multiplyScalar(1.75),
+    color: currentColor.clone().multiplyScalar(NEON_INTENSITY),
     toneMapped: false,
     fog: true,
   });
@@ -74,10 +75,10 @@ export function createNeonThemeMaterials(): NeonThemeMaterials {
 
     currentColor.lerpColors(NEON_PALETTE[idx], NEON_PALETTE[nextIdx], smooth);
 
-    // Subtle breathing pulse (0.94 -> 1.06)
-    const pulse = 1.0 + Math.sin(elapsedTime * 1.4) * 0.06;
+    // Slow breathing pulse (0.94 -> 1.06), well under the 3 flashes/s WCAG limit
+    const pulse = 1.0 + Math.sin((elapsedTime * Math.PI * 2) / BREATHING_PERIOD_S) * 0.06;
 
-    tempColor.copy(currentColor).multiplyScalar(1.75 * pulse);
+    tempColor.copy(currentColor).multiplyScalar(NEON_INTENSITY * pulse);
     primaryEdge.color.copy(tempColor);
 
     tempColor.copy(currentColor).multiplyScalar(1.05 * pulse);

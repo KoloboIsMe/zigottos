@@ -2,6 +2,8 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import type * as THREE from "three";
+import { BACKGROUND_COLOR, BLOOM, FOG_DENSITY } from "./constants";
+import { DustParticles } from "./DustParticles";
 import { createNeonThemeMaterials } from "./neonTheme";
 import { InfiniteWorld } from "./InfiniteWorld";
 import {
@@ -65,9 +67,12 @@ export function Scene({
 
   return (
     <>
-      {/* Pitch-black sky & exponential fog blending the horizon into an endless void */}
-      <color attach="background" args={["#000000"]} />
-      <fogExp2 attach="fog" args={["#000000", 0.0155]} />
+      {/* Blue-black void & light exponential fog blending the horizon into it */}
+      <color attach="background" args={[BACKGROUND_COLOR]} />
+      <fogExp2 attach="fog" args={[BACKGROUND_COLOR, FOG_DENSITY]} />
+
+      {/* Slowly drifting dust motes suspended in the museum air */}
+      <DustParticles />
 
       {/* Ultra-minimal lighting to preserve deep matte-black brutalist surfaces */}
       <ambientLight intensity={0.14} />
@@ -99,9 +104,9 @@ export function Scene({
       <EffectComposer multisampling={4}>
         <Bloom
           mipmapBlur
-          luminanceThreshold={0.95}
-          luminanceSmoothing={0.22}
-          intensity={0.85}
+          luminanceThreshold={BLOOM.luminanceThreshold}
+          luminanceSmoothing={BLOOM.luminanceSmoothing}
+          intensity={BLOOM.intensity}
         />
       </EffectComposer>
     </>
