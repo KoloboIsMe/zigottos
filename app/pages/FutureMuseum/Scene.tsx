@@ -1,8 +1,9 @@
 import { useEffect, useMemo, type ReactNode } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
+import { PerformanceMonitor } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import type * as THREE from "three";
-import { BACKGROUND_COLOR, BLOOM, FOG_DENSITY } from "./constants";
+import { BACKGROUND_COLOR, BLOOM, FOG_DENSITY, RENDER } from "./constants";
 import { DustParticles } from "./DustParticles";
 import { createNeonThemeMaterials } from "./neonTheme";
 import { InfiniteWorld } from "./InfiniteWorld";
@@ -47,6 +48,7 @@ export function Scene({
   onEditSign,
   onSelectExhibit,
 }: SceneProps) {
+  const setDpr = useThree((state) => state.setDpr);
   const theme = useMemo(() => createNeonThemeMaterials(), []);
   const placeholderExhibits = useExhibitPlaceholders(theme, onSelectExhibit);
   const mountedExhibits = useMemo(
@@ -67,6 +69,14 @@ export function Scene({
 
   return (
     <>
+      {/* Lowers the pixel ratio when the frame rate drops, raises it back when there is headroom */}
+      <PerformanceMonitor
+        flipflops={3}
+        onDecline={() => setDpr(RENDER.dprMin)}
+        onIncline={() => setDpr(RENDER.dprMax)}
+        onFallback={() => setDpr(RENDER.dprMin)}
+      />
+
       {/* Blue-black void & light exponential fog blending the horizon into it */}
       <color attach="background" args={[BACKGROUND_COLOR]} />
       <fogExp2 attach="fog" args={[BACKGROUND_COLOR, FOG_DENSITY]} />
@@ -101,7 +111,7 @@ export function Scene({
       />
 
       {/* Selective Bloom targeting only the HDR neon edges */}
-      <EffectComposer multisampling={4}>
+      <EffectComposer multisampling={RENDER.multisampling}>
         <Bloom
           mipmapBlur
           luminanceThreshold={BLOOM.luminanceThreshold}
