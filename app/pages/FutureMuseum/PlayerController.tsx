@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { PointerLockControls } from "@react-three/drei";
 import type { PointerLockControls as PointerLockControlsImpl } from "three-stdlib";
 import * as THREE from "three";
+import { RAYCAST } from "./constants";
 import type { AABB, InteractableData } from "./types";
 
 interface PlayerControllerProps {
@@ -39,6 +40,21 @@ const MAX_SUBSTEP_DIST = 0.25;
 const INTERACT_DISTANCE = 14.0;
 
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
+
+/**
+ * Collects the solid meshes the interaction ray may hit. Lines (neon edges, floor grid),
+ * points (dust) and subtrees flagged `userData.skipRaycast` (high-poly GLB models, which
+ * provide a cheap box hitbox instead) are left out, so each ray test stays cheap.
+ */
+function collectRaycastTargets(root: THREE.Object3D, out: THREE.Object3D[]): void {
+  out.length = 0;
+  const visit = (obj: THREE.Object3D) => {
+    if (obj.userData?.skipRaycast) return;
+    if ((obj as THREE.Mesh).isMesh) out.push(obj);
+    for (const child of obj.children) visit(child);
+  };
+  visit(root);
+}
 const SCREEN_CENTER = new THREE.Vector2(0, 0);
 
 function findInteractable(
@@ -114,6 +130,10 @@ export function PlayerController({
   // Raycaster interaction state
   const raycasterRef = useRef(new THREE.Raycaster(undefined, undefined, 0.1, INTERACT_DISTANCE));
   const hoveredRef = useRef<{ data: InteractableData; object: THREE.Object3D } | null>(null);
+  const raycastTargetsRef = useRef<THREE.Object3D[]>([]);
+  const raycastHitsRef = useRef<THREE.Intersection[]>([]);
+  const targetsAgeRef = useRef(Infinity);
+  const raycastAgeRef = useRef(Infinity);
 
   // Set initial spawn position & look directly at the museum entrance
   useEffect(() => {
@@ -415,24 +435,25 @@ export function PlayerController({
     }
 
     // 8. Center-screen Raycaster for doorway signs & future interactive exhibits
-    if (isLockedRef.current) {
+    // Throttled (~10 Hz) and limited to cached solid meshes: testing every neon line
+    // and high-poly model each frame was a major CPU cost.
+    targetsAgeRef.current += delta;
+    raycastAgeRef.current += delta;
+    if (isLockedRef.current && raycastAgeRef.current >= RAYCAST.intervalS) {
+      raycastAgeRef.current = 0;
+      if (targetsAgeRef.current >= RAYCAST.targetsRefreshS) {
+        targetsAgeRef.current = 0;
+        collectRaycastTargets(scene, raycastTargetsRef.current);
+      }
+
       const raycaster = raycasterRef.current;
       raycaster.setFromCamera(SCREEN_CENTER, camera);
-      const hits = raycaster.intersectObjects(scene.children, true);
+      const hits = raycastHitsRef.current;
+      hits.length = 0;
+      raycaster.intersectObjects(raycastTargetsRef.current, false, hits);
 
-      let nextHovered: { data: InteractableData; object: THREE.Object3D } | null = null;
-      for (let i = 0; i < hits.length; i++) {
-        const hit = hits[i];
-        if (hit.object.type === "LineSegments" || hit.object.type === "Line") {
-          continue;
-        }
-        const found = findInteractable(hit.object);
-        if (found) {
-          nextHovered = found;
-        }
-        // Stop at the first solid surface so you can't interact through walls
-        break;
-      }
+      // The first hit is the closest solid surface, so you can't interact through walls
+      const nextHovered = hits.length > 0 ? findInteractable(hits[0].object) : null;
 
       const prevId = hoveredRef.current?.data.id ?? null;
       const nextId = nextHovered?.data.id ?? null;
