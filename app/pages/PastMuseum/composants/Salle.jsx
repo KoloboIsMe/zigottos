@@ -2,7 +2,7 @@
 // à partir des données : décor, patine, œuvres et cartels.
 // La même composant sert pour toutes les salles du musée.
 import { useState, useEffect } from "react";
-import "./musee.css";
+import "../styles/musee.css";
 import { getSalle, oeuvresDeSalle } from "../catalogue.js";
 import Decor from "./decor/Decor.jsx";
 import Oeuvre from "./Oeuvre.jsx";

@@ -1,5 +1,5 @@
 // <Patine /> : les effets de vieillissement partagés par toutes les œuvres.
-// À placer UNE SEULE FOIS dans l'application (par exemple dans App.jsx).
+// Chaque salle la place une seule fois (voir composants/Salle.jsx, via donnees/salles.js).
 // Les œuvres y font référence avec filter="url(#patine)", fill="url(#hach)", etc.
 //
 // Réglages utiles :

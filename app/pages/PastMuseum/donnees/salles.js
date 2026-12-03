@@ -4,8 +4,8 @@
 // Pour créer une salle : ajouter un objet ici. Elle apparaît automatiquement
 // dans le plan du musée ; elle affiche « en préparation » tant qu'aucune
 // œuvre n'y est rangée.
-import PatineAncienne from "../themes/PatineAncienne.jsx";
-import PatineBelleEpoque from "../themes/PatineBelleEpoque.jsx";
+import PatineAncienne from "../patines/PatineAncienne.jsx";
+import PatineBelleEpoque from "../patines/PatineBelleEpoque.jsx";
 
 // Décor commun aux salles anciennes, que chaque salle peut modifier
 const DECOR_ANCIEN = {
