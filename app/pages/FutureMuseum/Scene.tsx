@@ -1,0 +1,86 @@
+import { useEffect, useMemo, type ReactNode } from "react";
+import { useFrame } from "@react-three/fiber";
+import { EffectComposer, Bloom } from "@react-three/postprocessing";
+import type * as THREE from "three";
+import { createNeonThemeMaterials } from "./neonTheme";
+import { InfiniteWorld } from "./InfiniteWorld";
+import {
+  MUSEUM_COLLIDERS,
+  MUSEUM_SPAWN_POINT,
+  MuseumStructure,
+} from "./MuseumStructure";
+import { PEDESTAL_COLLIDERS, Pedestals } from "./Pedestals";
+import { PlayerController } from "./PlayerController";
+import type { AABB, InteractableData, PedestalId } from "./types";
+
+const ALL_COLLIDERS: AABB[] = [...MUSEUM_COLLIDERS, ...PEDESTAL_COLLIDERS];
+
+interface SceneProps {
+  onLockChange: (locked: boolean) => void;
+  onHoverChange: (target: InteractableData | null) => void;
+  onInteract?: (target: InteractableData, object: THREE.Object3D) => void;
+  onRegisterLockTrigger: (trigger: (() => void) | null) => void;
+  exhibits?: Partial<Record<PedestalId, ReactNode>>;
+}
+
+export function Scene({
+  onLockChange,
+  onHoverChange,
+  onInteract,
+  onRegisterLockTrigger,
+  exhibits,
+}: SceneProps) {
+  const theme = useMemo(() => createNeonThemeMaterials(), []);
+
+  useEffect(() => {
+    return () => {
+      theme.dispose();
+    };
+  }, [theme]);
+
+  // Smoothly cycle all neon edges across the entire scene in O(1) per frame
+  useFrame(({ clock }) => {
+    theme.update(clock.getElapsedTime());
+  });
+
+  return (
+    <>
+      {/* Pitch-black sky & exponential fog blending the horizon into an endless void */}
+      <color attach="background" args={["#000000"]} />
+      <fogExp2 attach="fog" args={["#000000", 0.0155]} />
+
+      {/* Ultra-minimal lighting to preserve deep matte-black brutalist surfaces */}
+      <ambientLight intensity={0.14} />
+      <directionalLight position={[20, 40, 28]} intensity={0.2} color="#b8d0ff" />
+
+      {/* Infinite dark polygonal world */}
+      <InfiniteWorld theme={theme} />
+
+      {/* Giant procedural central museum */}
+      <MuseumStructure theme={theme} />
+
+      {/* 3 brutalist exhibit pedestals (West Gallery, Apex Sanctum, East Gallery) */}
+      <Pedestals theme={theme} exhibits={exhibits} />
+
+      {/* First-person camera, WASD/ZQSD + jump physics, AABB collisions & raycaster */}
+      <PlayerController
+        spawnPoint={MUSEUM_SPAWN_POINT}
+        colliders={ALL_COLLIDERS}
+        onLockChange={onLockChange}
+        onHoverChange={onHoverChange}
+        onInteract={onInteract}
+        onRegisterLockTrigger={onRegisterLockTrigger}
+      />
+
+      {/* Selective Bloom targeting only the HDR neon edges */}
+      <EffectComposer multisampling={4}>
+        <Bloom
+          mipmapBlur
+          luminanceThreshold={0.95}
+          luminanceSmoothing={0.22}
+          intensity={0.85}
+        />
+      </EffectComposer>
+    </>
+  );
+}
