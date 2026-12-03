@@ -157,10 +157,35 @@ function disposeObject3D(root: THREE.Object3D): void {
  * Normalizes a loaded GLB scene: uniformly scales its largest dimension to fit
  * cleanly above a museum pedestal and centers its X/Z footprint with its bottom at Y = 0.
  */
+/**
+ * Replaces MeshPhysicalMaterial (clearcoat, specular, sheen...) with a plain
+ * MeshStandardMaterial keeping the same maps and colors. Physical shaders are
+ * several times more expensive per pixel and barely visible in this dark museum.
+ */
+function simplifyMaterials(root: THREE.Object3D): void {
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const convert = (mat: THREE.Material): THREE.Material => {
+      const physical = mat as THREE.MeshPhysicalMaterial;
+      if (!physical.isMeshPhysicalMaterial) return mat;
+      const standard = new THREE.MeshStandardMaterial();
+      THREE.MeshStandardMaterial.prototype.copy.call(standard, physical);
+      standard.defines = { STANDARD: "" };
+      physical.dispose();
+      return standard;
+    };
+    mesh.material = Array.isArray(mesh.material)
+      ? mesh.material.map(convert)
+      : convert(mesh.material);
+  });
+}
+
 function normalizeLoadedModel(
   scene: THREE.Group,
   scaleMultiplier = 1
 ): { wrapper: THREE.Group; height: number } {
+  simplifyMaterials(scene);
   scene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(scene);
   const size = new THREE.Vector3();
@@ -200,7 +225,27 @@ function LoadedExhibitModel({
   interactable,
 }: LoadedExhibitModelProps) {
   const spinGroupRef = useRef<THREE.Group>(null);
-  const rimLightRef = useRef<THREE.PointLight>(null);
+
+  // Cheap box hitbox for the interaction ray: the model itself is skipped (it can be high-poly)
+  const hitbox = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(size.x, size.y, size.z),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    mesh.position.copy(center);
+    return mesh;
+  }, [model]);
+
+  useEffect(() => {
+    model.userData.skipRaycast = true;
+    return () => {
+      hitbox.geometry.dispose();
+      (hitbox.material as THREE.Material).dispose();
+    };
+  }, [model, hitbox]);
 
   useFrame(({ clock }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -212,42 +257,24 @@ function LoadedExhibitModel({
         MODEL_CLEARANCE_Y + Math.sin(t * HOVER_SPEED + phaseOffset) * MODEL_HOVER_AMPLITUDE;
       group.rotation.y += delta * MODEL_ROTATION_SPEED;
     }
-
-    if (rimLightRef.current) {
-      rimLightRef.current.color.copy(theme.currentColor);
-    }
   });
 
   const lightY = Math.max(2.1, MODEL_CLEARANCE_Y + modelHeight + 0.9);
 
   return (
     <group userData={{ interactable }}>
-      {/* Local museum showcase lighting so PBR Sketchfab models shine in the dark brutalist room */}
+      {/* Single showcase key light: every extra dynamic light is paid by every lit pixel of the scene */}
       <pointLight
         position={[0.7, lightY, 1.3]}
-        intensity={8.5}
+        intensity={11}
         distance={6.5}
         decay={2}
         color="#f5f8ff"
       />
-      <pointLight
-        position={[-1.0, lightY * 0.75, -1.1]}
-        intensity={4.5}
-        distance={5.5}
-        decay={2}
-        color="#dbe8ff"
-      />
-      {/* Subtle neon under-rim light synced to the museum's live color cycle */}
-      <pointLight
-        ref={rimLightRef}
-        position={[0, 0.35, 0]}
-        intensity={2.6}
-        distance={4.0}
-        decay={2}
-      />
 
       <group ref={spinGroupRef} position={[0, MODEL_CLEARANCE_Y, 0]}>
         <primitive object={model} />
+        <primitive object={hitbox} />
       </group>
     </group>
   );
