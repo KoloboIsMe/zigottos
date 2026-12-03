@@ -10,7 +10,11 @@ import {
   saveRoomSigns,
 } from "./RoomSigns";
 import { Scene } from "./Scene";
-import type { ExhibitMetadata } from "./exhibitsData";
+import { ExhibitInfoCard } from "./ExhibitInfoCard";
+import { ExhibitListView } from "./ExhibitListView";
+import { MUSEUM_EXHIBITS, type ExhibitMetadata } from "./exhibitsData";
+import { UI_TEXT } from "./uiText";
+import "./future-museum.css";
 import type { InteractableData, RoomSignId, RoomSignsState } from "./types";
 
 export function FutureMuseumPage() {
@@ -20,6 +24,9 @@ export function FutureMuseumPage() {
   const [roomSigns, setRoomSigns] = useState<RoomSignsState>(DEFAULT_ROOM_SIGNS);
   const [editingSignId, setEditingSignId] = useState<RoomSignId | null>(null);
   const [selectedExhibit, setSelectedExhibit] = useState<ExhibitMetadata | null>(null);
+  const [cardOrigin, setCardOrigin] = useState<"scene" | "list">("scene");
+  const [isListOpen, setIsListOpen] = useState(false);
+  const [lastListExhibitId, setLastListExhibitId] = useState<string | null>(null);
 
   const lockTriggerRef = useRef<(() => void) | null>(null);
 
@@ -34,18 +41,22 @@ export function FutureMuseumPage() {
     };
   }, []);
 
-  // Allow Esc to close open modals cleanly
+  // Esc closes the top-most overlay only (an info card opened from the list goes back to the list)
   useEffect(() => {
-    if (!editingSignId && !selectedExhibit) return;
+    if (!editingSignId && !selectedExhibit && !isListOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setEditingSignId(null);
+      if (event.key !== "Escape") return;
+      if (selectedExhibit) {
         setSelectedExhibit(null);
+      } else if (editingSignId) {
+        setEditingSignId(null);
+      } else {
+        setIsListOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [editingSignId, selectedExhibit]);
+  }, [editingSignId, selectedExhibit, isListOpen]);
 
   const handleRegisterLockTrigger = useCallback((trigger: (() => void) | null) => {
     lockTriggerRef.current = trigger;
@@ -79,7 +90,34 @@ export function FutureMuseumPage() {
       document.exitPointerLock();
     }
     setEditingSignId(null);
+    setIsListOpen(false);
+    setCardOrigin("scene");
     setSelectedExhibit(exhibit);
+  }, []);
+
+  const handleSelectFromList = useCallback((exhibit: ExhibitMetadata) => {
+    setLastListExhibitId(exhibit.id);
+    setCardOrigin("list");
+    setSelectedExhibit(exhibit);
+  }, []);
+
+  /** Closing a card returns to the list when it was opened from there (list stays open underneath) */
+  const handleCloseExhibit = useCallback(() => {
+    setSelectedExhibit(null);
+  }, []);
+
+  const handleOpenList = useCallback(() => {
+    if (typeof document !== "undefined" && document.pointerLockElement) {
+      document.exitPointerLock();
+    }
+    setEditingSignId(null);
+    setSelectedExhibit(null);
+    setLastListExhibitId(null);
+    setIsListOpen(true);
+  }, []);
+
+  const handleCloseList = useCallback(() => {
+    setIsListOpen(false);
   }, []);
 
   const handleSignFieldChange = useCallback(
@@ -104,7 +142,7 @@ export function FutureMuseumPage() {
     saveRoomSigns(DEFAULT_ROOM_SIGNS);
   }, []);
 
-  const hasOpenModal = editingSignId !== null || selectedExhibit !== null;
+  const hasOpenModal = editingSignId !== null || selectedExhibit !== null || isListOpen;
 
   const handleOverlayClick = useCallback(() => {
     if (hasOpenModal) return;
@@ -127,7 +165,17 @@ export function FutureMuseumPage() {
   const activeSignContent = editingSignId ? roomSigns[editingSignId] : null;
 
   return (
-    <div className="fixed inset-0 h-screen w-screen overflow-hidden bg-black text-white select-none">
+    <div className="future-museum fixed inset-0 h-screen w-screen overflow-hidden bg-black text-white select-none">
+      {/* Keyboard users can jump straight to the accessible list view */}
+      {!isListOpen && !selectedExhibit && (
+        <button
+          type="button"
+          onClick={handleOpenList}
+          className="fm-skip-link fm-panel fm-button px-4 py-2 text-sm"
+        >
+          {UI_TEXT.skipToList}
+        </button>
+      )}
       {isClient && (
         <Canvas
           dpr={[1, 2]}
@@ -178,83 +226,27 @@ export function FutureMuseumPage() {
         </div>
       )}
 
-      {/* Exhibit Description Popup Modal */}
+      {/* Exhibit information card (opened from the 3D scene or from the list view) */}
       {!isLocked && selectedExhibit && (
-        <div
-          className="fixed inset-0 z-30 flex items-center justify-center bg-black/75 px-4 backdrop-blur-xs"
-          onClick={() => setSelectedExhibit(null)}
-        >
-          <article
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="exhibit-modal-title"
-            className="w-full max-w-xl border border-white/20 bg-black/92 p-6 shadow-[0_0_48px_rgba(0,0,0,0.95)] sm:p-7 select-text"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
-              <div>
-                <p className="text-[10px] tracking-[0.35em] uppercase text-cyan-300/80">
-                  {selectedExhibit.roomName} · {selectedExhibit.horizon}
-                </p>
-                <h2
-                  id="exhibit-modal-title"
-                  className="mt-1.5 text-xl font-light tracking-[0.18em] uppercase text-white sm:text-2xl"
-                >
-                  {selectedExhibit.title}
-                </h2>
-                <p className="mt-1 text-xs tracking-[0.12em] uppercase text-white/45">
-                  {selectedExhibit.category}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedExhibit(null)}
-                className="cursor-pointer border border-white/15 px-3 py-1 text-[10px] tracking-[0.2em] uppercase text-white/60 transition-colors hover:border-white/45 hover:text-white"
-              >
-                Fermer
-              </button>
-            </div>
+        <ExhibitInfoCard
+          exhibit={selectedExhibit}
+          onClose={handleCloseExhibit}
+          primaryAction={
+            cardOrigin === "list"
+              ? { label: UI_TEXT.cardBackToList, onClick: handleCloseExhibit }
+              : { label: UI_TEXT.cardResume, onClick: handleResumeFromExhibit }
+          }
+        />
+      )}
 
-            <div className="mt-5 space-y-4">
-              <p className="text-sm font-medium tracking-[0.03em] text-white/90">
-                {selectedExhibit.tagline}
-              </p>
-
-              <div className="space-y-3 text-sm leading-relaxed text-white/65">
-                {selectedExhibit.description.map((paragraph, idx) => (
-                  <p key={idx}>{paragraph}</p>
-                ))}
-              </div>
-            </div>
-
-            {/* Technical metadata strip */}
-            <div className="mt-6 grid grid-cols-1 gap-2 border-t border-white/10 pt-4 sm:grid-cols-3">
-              {selectedExhibit.specs.map((spec) => (
-                <div
-                  key={spec.label}
-                  className="border border-white/10 bg-white/[0.02] px-3 py-2"
-                >
-                  <p className="text-[9px] tracking-[0.25em] uppercase text-white/40">
-                    {spec.label}
-                  </p>
-                  <p className="mt-0.5 text-xs tracking-[0.06em] text-white/85">
-                    {spec.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={handleResumeFromExhibit}
-                className="cursor-pointer border border-white/30 bg-white/5 px-5 py-2 text-[11px] tracking-[0.25em] uppercase text-white transition-colors hover:border-cyan-300/70 hover:bg-cyan-400/10"
-              >
-                Reprendre l&apos;exploration
-              </button>
-            </div>
-          </article>
-        </div>
+      {/* Accessible text list of every exhibit */}
+      {!isLocked && isListOpen && !selectedExhibit && (
+        <ExhibitListView
+          exhibits={MUSEUM_EXHIBITS}
+          onSelect={handleSelectFromList}
+          onClose={handleCloseList}
+          initialFocusId={lastListExhibitId}
+        />
       )}
 
       {/* Live 3D Doorway Sign Editor Modal */}
@@ -381,15 +373,7 @@ export function FutureMuseumPage() {
       {/* Semi-Transparent Start / Pause Overlay */}
       {!isLocked && !hasOpenModal && (
         <div
-          role="button"
-          tabIndex={0}
           onClick={handleOverlayClick}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handleOverlayClick();
-            }
-          }}
           className="fixed inset-0 z-20 flex cursor-pointer flex-col items-center justify-center bg-black/60 backdrop-blur-[2px] transition-opacity duration-200"
         >
           <div className="flex flex-col items-center gap-6 px-6 text-center">
@@ -403,9 +387,27 @@ export function FutureMuseumPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <div className="border border-white/25 bg-black/50 px-7 py-2.5 text-xs tracking-[0.3em] uppercase text-white/90 transition-colors hover:border-white/60 hover:text-white">
-                Click to explore
-              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOverlayClick();
+                }}
+                className="cursor-pointer border border-white/25 bg-black/50 px-7 py-2.5 text-xs tracking-[0.3em] uppercase text-white/90 transition-colors hover:border-white/60 hover:text-white"
+              >
+                {UI_TEXT.startExplore}
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenList();
+                }}
+                className="cursor-pointer border border-white/15 bg-black/45 px-5 py-2.5 text-xs tracking-[0.25em] uppercase text-white/65 transition-colors hover:border-cyan-300/60 hover:text-white"
+              >
+                {UI_TEXT.openList}
+              </button>
 
               <button
                 type="button"
