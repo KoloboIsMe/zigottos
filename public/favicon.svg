@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Musée de l'informatique</title>
+  <!-- Toutes les formes principales tombent sur une grille de 4 unités :
+       les bords restent nets à 16 px (1 pixel = 4 unités) et à 32 px. -->
+  <defs>
+    <linearGradient id="or" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6E2A0"/>
+      <stop offset="1" stop-color="#D2A94E"/>
+    </linearGradient>
+    <linearGradient id="fond" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22362D"/>
+      <stop offset="1" stop-color="#15211C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fond : le vert sombre des murs du musée -->
+  <rect width="64" height="64" rx="12" fill="url(#fond)"/>
+
+  <!-- Fronton, avec le symbole du code -->
+  <path d="M6 24 L32 6 L58 24 Z" fill="url(#or)"/>
+  <path d="M26.5 13 L22 18 L26.5 23 M37.5 13 L42 18 L37.5 23 M34 12 L30 24" fill="none" stroke="#15211C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Entablement -->
+  <rect x="8" y="28" width="48" height="4" fill="url(#or)"/>
+
+  <!-- Trois colonnes, avec leurs cannelures -->
+  <g fill="url(#or)">
+    <rect x="12" y="36" width="8" height="12"/>
+    <rect x="28" y="36" width="8" height="12"/>
+    <rect x="44" y="36" width="8" height="12"/>
+  </g>
+  <g fill="#B08A3E" opacity="0.7">
+    <rect x="15.5" y="37" width="1" height="10"/>
+    <rect x="31.5" y="37" width="1" height="10"/>
+    <rect x="47.5" y="37" width="1" height="10"/>
+  </g>
+
+  <!-- Marches -->
+  <rect x="8" y="52" width="48" height="4" fill="#E9CC7E"/>
+  <rect x="4" y="56" width="56" height="4" fill="#C9A04A"/>
+</svg>

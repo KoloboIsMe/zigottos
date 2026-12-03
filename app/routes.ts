@@ -5,4 +5,5 @@ export default [
   route("was", "routes/past.tsx"),
   route("is", "routes/present.tsx"),
   route("will", "routes/future.tsx"),
+  route("apercu-temp", "routes/apercu-temp.tsx"),
 ] satisfies RouteConfig;
