@@ -54,6 +54,7 @@ export function construirePlan(salles, oeuvresDeSalle, interactives = []) {
   pieces.push({
     id: "hall",
     hall: true,
+    titre: "Hall d'entrée",
     z0: 0,
     z1: -HALL_P,
     decor: DECOR_HALL,
@@ -147,6 +148,8 @@ export function construirePlan(salles, oeuvresDeSalle, interactives = []) {
     pieces.push({
       id: salle.id,
       salle,
+      numero: salle.numero,
+      titre: `Salle ${salle.numero} · ${salle.titre}`,
       z0,
       z1,
       decor: salle.decor,
@@ -175,5 +178,8 @@ export function construirePlan(salles, oeuvresDeSalle, interactives = []) {
     return !obstacles.some((o) => x > o.x0 - r && x < o.x1 + r && zz > o.z0 - r && zz < o.z1 + r);
   }
 
-  return { pieces, cibles, libre, pieceEn, longueur: -z };
+  // Où se tenir en arrivant : au début du hall, ou juste après la porte d'une salle
+  const depart = (p, initial) => (initial ? { x: 0, z: -150, yaw: 0 } : { x: 0, z: p.z0 - EP / 2 - 50, yaw: 0 });
+
+  return { pieces, cibles, libre, pieceEn, depart, longueur: -z, largeur: L, OEIL: DIM.OEIL };
 }
