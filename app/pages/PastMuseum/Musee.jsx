@@ -1,13 +1,16 @@
 // <Musee /> : point d'entrée. Un plan en haut pour passer d'une salle à
 // l'autre, généré à partir des données (époques et salles).
-// La salle 1 est une expérience interactive en plein écran ; les
+// Les salles 1 et 3 sont des expériences interactives en plein écran (la 1 est
+// un bureau Windows XP : lancer la Wii fait entrer dans le musée) ; les
 // autres se visitent en marchant dans le musée (vue 3D). La visite commence
 // par la salle 1, mais le plan permet d'aller librement dans n'importe quelle salle.
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { MenuPause } from "../../components/menu-pause/MenuPause";
 import { toutesLesEpoques, sallesDeEpoque, oeuvresDeSalle } from "./catalogue.js";
 import { SALLES_INTERACTIVES } from "./donnees/salles-interactives.js";
 import Visite from "./composants/visite/Visite.jsx";
 import Salle1 from "./salle1/Salle1.jsx";
+import Salle3 from "./salle3/Salle3.jsx";
 
 const POLICE = "'IM Fell English', Georgia, 'Times New Roman', serif";
 
@@ -73,13 +76,24 @@ function Experience({ Salle, terminee, onComplete, suivante, numeroSuivante, all
 export default function Musee({ salleDeDepart = "salle-1" }) {
   const [salleId, setSalleId] = useState(salleDeDepart);
   const [salle1Terminee, setSalle1Terminee] = useState(salleDeDepart !== "salle-1");
+  const [salle3Terminee, setSalle3Terminee] = useState(false);
   // Demande de déplacement dans la visite 3D (un nouvel objet à chaque fois)
   const [demande, setDemande] = useState(() => ({ id: salleDeDepart }));
   // Salle interactive ouverte en plein écran (null : on est dans la visite 3D).
   // Elle ne s'ouvre que sur demande : traverser la salle en 3D ne l'ouvre pas.
   const [experience, setExperience] = useState(SALLES_INTERACTIVES.includes(salleDeDepart) ? salleDeDepart : null);
 
+  // Échap ouvre le menu aussi dans les salles interactives (comme dans la 3D)
+  const [pause, setPause] = useState(false);
+  useEffect(() => {
+    if (!experience) return;
+    const touche = (e) => e.key === "Escape" && setPause((p) => !p);
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, [experience]);
+
   function allerA(id) {
+    setPause(false);
     setSalleId(id);
     if (SALLES_INTERACTIVES.includes(id)) {
       setExperience(id);
@@ -90,7 +104,17 @@ export default function Musee({ salleDeDepart = "salle-1" }) {
   }
 
   return (
-    <div style={experience ? undefined : styles.cadreVisite}>
+    <div style={{ position: "relative", ...(experience === "salle-3" ? undefined : styles.cadreVisite) }}>
+      {experience && pause && (
+        <MenuPause
+          theme="passe"
+          section="Section I"
+          titre="Le Passé"
+          enPause
+          onReprendre={() => setPause(false)}
+          enPlus={[["1 à 6", "Changer de salle"]]}
+        />
+      )}
       <nav style={styles.plan} aria-label="Plan du musée">
         {toutesLesEpoques().map((epoque) => {
           const salles = sallesDeEpoque(epoque.id);
@@ -118,12 +142,22 @@ export default function Musee({ salleDeDepart = "salle-1" }) {
       </nav>
 
       {experience === "salle-1" ? (
+        // Lancer la Wii sur le bureau Windows XP mène tout seul au musée, salle 2
+        <div style={{ flex: 1, minHeight: 0 }}>
+          <Salle1
+            onComplete={() => {
+              setSalle1Terminee(true);
+              allerA("salle-2");
+            }}
+          />
+        </div>
+      ) : experience === "salle-3" ? (
         <Experience
-          Salle={Salle1}
-          terminee={salle1Terminee}
-          onComplete={() => setSalle1Terminee(true)}
-          suivante="salle-2"
-          numeroSuivante={2}
+          Salle={Salle3}
+          terminee={salle3Terminee}
+          onComplete={() => setSalle3Terminee(true)}
+          suivante="salle-4"
+          numeroSuivante={4}
           allerA={allerA}
         />
       ) : (

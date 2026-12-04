@@ -28,11 +28,11 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import "../../styles/visite.css";
 import Mascotte from "./Mascotte.jsx";
+import { MenuPause } from "../../../../components/menu-pause/MenuPause";
 import { creerMusique } from "./musique.js";
 
 const VITESSE = 330; // cm par seconde
 const VITESSE_RAPIDE = 600;
-const ROTATION_CLAVIER = 110; // degrés par seconde
 const SENSIBILITE_SOURIS = 0.14;
 const SENSIBILITE_DOIGT = 0.28;
 const PORTEE = 600; // distance max pour viser une cible
@@ -68,7 +68,8 @@ const ECHELLE_PLAN = 0.03; // mini-plan : 1 cm → 0,03 px
 //   surcouche({ pieceIdx, teleporter })  interface en plus (navigation…)
 //   miniplan               afficher le mini-plan cliquable (par défaut : oui)
 //   partition, cleSon      la musique de fond, et où mémoriser son réglage
-//   aide                   { titre, lignes } : l'aide du début
+//   menu                   { theme, section, titre, enPlus } : le menu commun aux trois
+//                          époques (au début, et à chaque Échap) ; voir MenuPause.tsx
 //   className, label       classe CSS en plus, nom de la scène pour les lecteurs d'écran
 //   allerA                 { id } : se téléporter dans la zone id (nouvel objet à chaque fois)
 //   onSalle(id), onExperience(id)
@@ -85,7 +86,8 @@ export default function Visite3D({
   miniplan = true,
   partition,
   cleSon = "musee-son",
-  aide,
+  menu,
+  focale = 0.42, // perspective / diagonale de l'écran : plus c'est petit, plus on voit large
   className = "",
   label = "Visite en vue à la première personne, avec Octet, la mascotte",
   allerA,
@@ -117,6 +119,10 @@ export default function Visite3D({
 
   const [verrou, setVerrou] = useState(false);
   const [commence, setCommence] = useState(false);
+  // Le menu : ouvert au début, et à chaque Échap (comme dans le Futur)
+  const [menuOuvert, setMenuOuvert] = useState(true);
+  const menuOuvertRef = useRef(true);
+  menuOuvertRef.current = menuOuvert;
   const [tactile, setTactile] = useState(false);
   const [cible, setCible] = useState(-1);
   const [pieceIdx, setPieceIdx] = useState(0);
@@ -222,12 +228,12 @@ export default function Visite3D({
   const basculerSonRef = useRef(basculerSon);
   basculerSonRef.current = basculerSon;
 
-  // Champ de vision : la diagonale de l'écran couvre environ 100°
+  // Champ de vision : avec la focale par défaut, la diagonale de l'écran couvre environ 100°
   useEffect(() => {
     const scene = sceneRef.current;
     const ajuster = () => {
       const { width, height } = scene.getBoundingClientRect();
-      perspective.current = Math.round(Math.hypot(width, height) * 0.42);
+      perspective.current = Math.round(Math.hypot(width, height) * focale);
       demiChamp.current = (Math.atan(Math.hypot(width, height) / 2 / perspective.current) * 180) / Math.PI;
       scene.style.perspective = `${perspective.current}px`;
       appliquer();
@@ -265,13 +271,11 @@ export default function Visite3D({
       if (!ouverteRef.current) {
         let av = 0;
         let lat = 0;
-        let tour = 0;
         if (k.has("KeyW") || k.has("ArrowUp")) av += 1;
         if (k.has("KeyS") || k.has("ArrowDown")) av -= 1;
-        if (k.has("KeyA")) lat -= 1;
-        if (k.has("KeyD")) lat += 1;
-        if (k.has("ArrowLeft")) tour -= 1;
-        if (k.has("ArrowRight")) tour += 1;
+        // Les flèches font comme Z Q S D (comme dans le Futur) : la souris tourne
+        if (k.has("KeyA") || k.has("ArrowLeft")) lat -= 1;
+        if (k.has("KeyD") || k.has("ArrowRight")) lat += 1;
         av -= manette.current.y;
         lat += manette.current.x;
         const n = Math.hypot(av, lat);
@@ -281,7 +285,6 @@ export default function Visite3D({
         }
         const vite = k.has("ShiftLeft") || k.has("ShiftRight");
         const v = (vite ? VITESSE_RAPIDE : VITESSE) * dt;
-        c.yaw += tour * ROTATION_CLAVIER * dt;
         const a = (c.yaw * Math.PI) / 180;
         const s = Math.sin(a);
         const co = Math.cos(a);
@@ -348,19 +351,26 @@ export default function Visite3D({
   };
 
   // - Actions -
+  // On libère soi-même la souris (œuvre ouverte, porte, salle interactive) :
+  // ce n'est pas une pause, le menu ne doit pas s'ouvrir
+  const sortieVoulue = useRef(false);
+  const libererSouris = () => {
+    if (document.pointerLockElement) sortieVoulue.current = true;
+    document.exitPointerLock?.();
+  };
   const agir = () => {
     const ci = PLAN.cibles[cibleRef.current];
     if (!ci) return;
     if (ci.type === "porte") {
-      document.exitPointerLock?.();
+      libererSouris();
       navigate(ci.vers);
     } else if (ci.type === "experience") {
       touches.current.clear();
-      document.exitPointerLock?.();
+      libererSouris();
       onExperienceRef.current?.(ci.id);
     } else if (loupeRef.current(ci)) {
       touches.current.clear();
-      document.exitPointerLock?.();
+      libererSouris();
       setOuverte(ci);
     }
   };
@@ -381,8 +391,17 @@ export default function Visite3D({
         if (e.key === "Escape") setOuverte(null);
         return;
       }
+      if (e.key === "Escape") {
+        touches.current.clear();
+        setMenuOuvert(true);
+        return;
+      }
+      // Menu ouvert : la visite est en pause
+      if (menuOuvertRef.current) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.code === "KeyM") {
+      // M et V suivent la lettre tapée (AZERTY comme QWERTY), comme dans le Futur
+      const lettre = e.key.length === 1 ? e.key.toLowerCase() : "";
+      if (lettre === "m") {
         basculerSonRef.current();
         return;
       }
@@ -391,10 +410,10 @@ export default function Visite3D({
         e.preventDefault();
         touches.current.add(e.code);
         setCommence(true);
-      } else if (e.code === "KeyE" || ((e.key === "Enter" || e.key === " ") && !surBouton(e))) {
+      } else if (e.code === "KeyE" || (e.key === "Enter" && !surBouton(e))) {
         e.preventDefault();
         agirRef.current();
-      } else if (e.code === "KeyV") {
+      } else if (lettre === "v") {
         octet.current.visible = !octet.current.visible;
         octet.current.pret = false;
         appliquer();
@@ -421,7 +440,13 @@ export default function Visite3D({
     const changement = () => {
       const pris = document.pointerLockElement === sceneRef.current;
       setVerrou(pris);
-      if (!pris) touches.current.clear();
+      if (!pris) {
+        touches.current.clear();
+        // Échap en souris verrouillée : le navigateur libère la souris sans
+        // nous passer la touche ; c'est donc ici qu'on ouvre le menu
+        if (!sortieVoulue.current) setMenuOuvert(true);
+        sortieVoulue.current = false;
+      }
     };
     document.addEventListener("pointerlockchange", changement);
     return () => document.removeEventListener("pointerlockchange", changement);
@@ -434,6 +459,11 @@ export default function Visite3D({
   };
 
   const appui = (e) => {
+    // Souris verrouillée : un clic agit, comme E (même chose dans le Futur)
+    if (document.pointerLockElement === sceneRef.current && e.button === 0) {
+      agirRef.current();
+      return;
+    }
     setCommence(true);
     lancerMusique();
     if (e.pointerType === "mouse" && e.button === 0 && !document.pointerLockElement) {
@@ -500,6 +530,19 @@ export default function Visite3D({
 
   const lo = ouverte && loupe(ouverte);
   const titreBandeau = piece && bandeau?.(piece);
+
+  // Le menu : cliquer reprend la visite (et verrouille la souris)
+  const reprendre = () => {
+    setMenuOuvert(false);
+    setCommence(true);
+    lancerMusique();
+    try {
+      const r = sceneRef.current?.requestPointerLock?.();
+      r?.catch?.(() => {});
+    } catch {
+      // Sans verrouillage, on regarde en faisant glisser
+    }
+  };
 
   return (
     <div className={`visite ${className}`}>
@@ -585,23 +628,16 @@ export default function Visite3D({
         </div>
       )}
 
-      {!verrou && !tactile && !ouverte && (
-        <div className={`v-aide${commence ? " discrete" : ""}`}>
-          {commence ? (
-            <p>Cliquer dans la scène pour reprendre la souris</p>
-          ) : (
-            <>
-              <p className="v-aide-titre">{aide?.titre ?? "Cliquer pour entrer"}</p>
-              <p>
-                <kbd>Z</kbd>
-                <kbd>Q</kbd>
-                <kbd>S</kbd>
-                <kbd>D</kbd> ou flèches pour marcher · souris pour regarder · <kbd>Maj</kbd> pour presser le pas
-              </p>
-              {aide?.lignes}
-            </>
-          )}
-        </div>
+      {menuOuvert && !tactile && !ouverte && (
+        <MenuPause
+          theme={menu?.theme ?? "passe"}
+          section={menu?.section ?? ""}
+          titre={menu?.titre ?? "Le musée"}
+          enPause={commence}
+          onReprendre={reprendre}
+          musique={{ active: son, basculer: basculerSon }}
+          enPlus={menu?.enPlus}
+        />
       )}
       {tactile && !commence && (
         <div className="v-aide v-aide-tactile">

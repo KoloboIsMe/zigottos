@@ -1014,3 +1014,71 @@
     box-shadow: 0 0 6px #c59bff;
   }
 }
+
+/* - L'accueil : bienvenue et plan de la visite (zone d'introduction) - */
+.p3-accueil {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 26px;
+  border: 1px solid #7cc4ff66;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #141b3ccc, #090d22dd);
+  box-shadow: 0 0 40px #7cc4ff33;
+  color: #f5f7ff;
+  text-align: left;
+  font: 13px/1.45 Inter, system-ui, sans-serif;
+}
+.p3-accueil small {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #7cc4ff;
+}
+.p3-accueil h2 {
+  margin: 0;
+  font: 700 28px/1.05 "Space Grotesk", Inter, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+.p3-accueil p {
+  margin: 0;
+  color: #ccd3ec;
+}
+.p3-accueil kbd {
+  padding: 0 5px;
+  border: 1px solid #7cc4ff;
+  border-radius: 4px;
+  font: inherit;
+  color: #fff;
+}
+.p3-accueil-fin {
+  margin-top: auto !important;
+  color: #c59bff !important;
+}
+.p3-accueil-plan {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p3-accueil-plan li {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12px;
+}
+.p3-accueil-plan b {
+  color: #7cc4ff;
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+}
+.p3-accueil-plan li.faille b {
+  color: #ff6b74;
+}
+.p3-accueil-plan i {
+  font-style: normal;
+  font-size: 10px;
+  color: #8a93b5;
+  white-space: nowrap;
+}

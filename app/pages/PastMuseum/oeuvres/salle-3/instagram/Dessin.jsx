@@ -97,16 +97,16 @@ export default function CarteInstagram() {
 
       {/* Corps texte */}
       <g fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif" fill={BRUN} fontSize="9.5">
-        <text x="120" y="228" textAnchor="middle">Lancé le 6 octobre 2010 sur iPhone,</text>
-        <text x="120" y="241" textAnchor="middle">Instagram propose filtres et cadre carré</text>
-        <text x="120" y="254" textAnchor="middle">pour embellir chaque photographie.</text>
+        <text x="120" y="222" textAnchor="middle">Lancé le 6 octobre 2010 sur iPhone,</text>
+        <text x="120" y="234" textAnchor="middle">Instagram propose filtres et cadre carré</text>
+        <text x="120" y="246" textAnchor="middle">pour embellir chaque photographie.</text>
       </g>
 
       {/* Pied de carte */}
-      <line x1="30" y1="268" x2="210" y2="268" stroke={OR} strokeWidth="0.8" />
+      <line x1="30" y1="258" x2="210" y2="258" stroke={OR} strokeWidth="0.8" />
       <g fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif" fill={BRUN}>
-        <text x="120" y="282" textAnchor="middle" fontSize="8" letterSpacing="1">SYSTROM &amp; KRIEGER — SAN FRANCISCO</text>
-        <text x="120" y="296" textAnchor="middle" fontSize="8" fontStyle="italic">Racheté par Facebook en 2012</text>
+        <text x="120" y="271" textAnchor="middle" fontSize="8" letterSpacing="1">SYSTROM &amp; KRIEGER — SAN FRANCISCO</text>
+        <text x="120" y="283" textAnchor="middle" fontSize="8" fontStyle="italic">Racheté par Facebook en 2012</text>
       </g>
 
       {/* Bords brunis */}

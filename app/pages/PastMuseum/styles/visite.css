@@ -817,7 +817,8 @@
 
 /* ── Siri widget (v-loupe) ───────────────────────────────── */
 .siri-cartel {
-  width: min(340px, 90vw);
+  width: 100%;
+  max-width: 860px;
   padding: 12px 16px 10px;
   background: var(--cartel-fond, #f4eedc);
   color: var(--cartel-texte, #2c2c2a);
