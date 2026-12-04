@@ -223,8 +223,8 @@ function TableCards({ player, dealer, phase }: { player: Card[]; dealer: Card[];
 
   return (
     <group>
-      {row(dealer, 0.35, phase === "playerTurn")}
-      {row(player, 1.05, false)}
+      {row(dealer, CASINO.blackjack.cardRowsZ[0], phase === "playerTurn")}
+      {row(player, CASINO.blackjack.cardRowsZ[1], false)}
     </group>
   );
 }

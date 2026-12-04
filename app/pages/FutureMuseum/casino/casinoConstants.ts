@@ -63,6 +63,13 @@ export const CASINO = {
     /** Delay between dealer draws, so the dealer's turn reads naturally */
     dealerStepMs: 900,
     card: { width: 0.34, height: 0.48 },
+    /**
+     * Framing when the game opens: the player is placed in front of the curved edge and the
+     * camera aims at the cards, shifted right so the side panel does not cover them.
+     */
+    seat: { distance: 0.95, lookY: 0.95, lookOffsetX: 0.7 },
+    /** Card rows on the felt, from the table center towards the player (dealer, player) */
+    cardRowsZ: [0.35, 1.05] as const,
   },
   sky: {
     /** Must stay below the camera far plane (220 m), or the dome's center gets clipped */

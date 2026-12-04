@@ -145,6 +145,13 @@ export function useCasino({ playerApiRef, lockTriggerRef, onPanelOpen }: UseCasi
       if (next === "roulette") {
         const [x, , z] = casinoPos(...CASINO.roulette.wheel.position);
         playerApiRef.current?.faceTowards(x, CASINO.roulette.panelLookY, z);
+      } else {
+        // Sit the player at the table and frame the cards
+        const { table, seat, cardRowsZ } = CASINO.blackjack;
+        const [tx, , tz] = casinoPos(...table.position);
+        playerApiRef.current?.teleport(tx, tz + table.radius + seat.distance, 0);
+        const cardsZ = tz + (cardRowsZ[0] + cardRowsZ[1]) / 2;
+        playerApiRef.current?.faceTowards(tx + seat.lookOffsetX, seat.lookY, cardsZ);
       }
       setPanel(next);
     },
