@@ -278,14 +278,12 @@ function PlanDuPresent({ ici, allerA }) {
   );
 }
 
-const AIDE = {
-  titre: "Cliquer pour entrer dans le Présent",
-  lignes: (
-    <p>
-      <kbd>E</kbd> pour ouvrir un chapitre · <kbd>V</kbd> pour cacher Octet · <kbd>M</kbd> pour la musique ·{" "}
-      <kbd>Échap</kbd> pour libérer la souris
-    </p>
-  ),
+// Le menu (au début et à chaque Échap) : le même dans les trois époques
+const MENU = {
+  theme: "present",
+  section: "Section II",
+  titre: "Le Présent",
+  enPlus: [["0 à 9", "Changer de zone"]],
 };
 
 export default function Present3D() {
@@ -319,7 +317,7 @@ export default function Present3D() {
         miniplan={false}
         partition={PARTITION_PRESENT}
         cleSon="present-son"
-        aide={AIDE}
+        menu={MENU}
       />
     </div>
   );

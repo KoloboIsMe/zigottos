@@ -26,6 +26,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import "../../styles/visite.css";
 import Mascotte from "./Mascotte.jsx";
+import { MenuPause } from "../../../../components/menu-pause/MenuPause";
 import { creerMusique } from "./musique.js";
 
 const VITESSE = 330; // cm par seconde
@@ -65,7 +66,8 @@ const ECHELLE_PLAN = 0.03; // mini-plan : 1 cm → 0,03 px
 //   surcouche({ pieceIdx, teleporter })  interface en plus (navigation…)
 //   miniplan               afficher le mini-plan cliquable (par défaut : oui)
 //   partition, cleSon      la musique de fond, et où mémoriser son réglage
-//   aide                   { titre, lignes } : l'aide du début
+//   menu                   { theme, section, titre, enPlus } : le menu commun aux trois
+//                          époques (au début, et à chaque Échap) ; voir MenuPause.tsx
 //   className, label       classe CSS en plus, nom de la scène pour les lecteurs d'écran
 //   allerA                 { id } : se téléporter dans la zone id (nouvel objet à chaque fois)
 //   onSalle(id), onExperience(id)
@@ -82,7 +84,7 @@ export default function Visite3D({
   miniplan = true,
   partition,
   cleSon = "musee-son",
-  aide,
+  menu,
   className = "",
   label = "Visite en vue à la première personne, avec Octet, la mascotte",
   allerA,
@@ -355,7 +357,9 @@ export default function Visite3D({
         return;
       }
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.code === "KeyM") {
+      // M et V suivent la lettre tapée (AZERTY comme QWERTY), comme dans le Futur
+      const lettre = e.key.length === 1 ? e.key.toLowerCase() : "";
+      if (lettre === "m") {
         basculerSonRef.current();
         return;
       }
@@ -364,10 +368,10 @@ export default function Visite3D({
         e.preventDefault();
         touches.current.add(e.code);
         setCommence(true);
-      } else if (e.code === "KeyE" || ((e.key === "Enter" || e.key === " ") && !surBouton(e))) {
+      } else if (e.code === "KeyE" || (e.key === "Enter" && !surBouton(e))) {
         e.preventDefault();
         agirRef.current();
-      } else if (e.code === "KeyV") {
+      } else if (lettre === "v") {
         octet.current.visible = !octet.current.visible;
         octet.current.pret = false;
         appliquer();
@@ -407,6 +411,11 @@ export default function Visite3D({
   };
 
   const appui = (e) => {
+    // Souris verrouillée : un clic agit, comme E (même chose dans le Futur)
+    if (document.pointerLockElement === sceneRef.current && e.button === 0) {
+      agirRef.current();
+      return;
+    }
     setCommence(true);
     lancerMusique();
     if (e.pointerType === "mouse" && e.button === 0 && !document.pointerLockElement) {
@@ -473,6 +482,18 @@ export default function Visite3D({
 
   const lo = ouverte && loupe(ouverte);
   const titreBandeau = piece && bandeau?.(piece);
+
+  // Le menu : cliquer reprend la visite (et verrouille la souris)
+  const reprendre = () => {
+    setCommence(true);
+    lancerMusique();
+    try {
+      const r = sceneRef.current?.requestPointerLock?.();
+      r?.catch?.(() => {});
+    } catch {
+      // Sans verrouillage, on regarde en faisant glisser
+    }
+  };
 
   return (
     <div className={`visite ${className}`}>
@@ -554,22 +575,15 @@ export default function Visite3D({
       )}
 
       {!verrou && !tactile && !ouverte && (
-        <div className={`v-aide${commence ? " discrete" : ""}`}>
-          {commence ? (
-            <p>Cliquer dans la scène pour reprendre la souris</p>
-          ) : (
-            <>
-              <p className="v-aide-titre">{aide?.titre ?? "Cliquer pour entrer"}</p>
-              <p>
-                <kbd>Z</kbd>
-                <kbd>Q</kbd>
-                <kbd>S</kbd>
-                <kbd>D</kbd> ou flèches pour marcher · souris pour regarder · <kbd>Maj</kbd> pour presser le pas
-              </p>
-              {aide?.lignes}
-            </>
-          )}
-        </div>
+        <MenuPause
+          theme={menu?.theme ?? "passe"}
+          section={menu?.section ?? ""}
+          titre={menu?.titre ?? "Le musée"}
+          enPause={commence}
+          onReprendre={reprendre}
+          musique={{ active: son, basculer: basculerSon }}
+          enPlus={menu?.enPlus}
+        />
       )}
       {tactile && !commence && (
         <div className="v-aide v-aide-tactile">

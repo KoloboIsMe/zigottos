@@ -24,10 +24,9 @@ const FLOTTE = { amplitude: 0.035, periode: 2.6 };
 
 interface Props {
   theme: NeonThemeMaterials;
-  visible?: boolean;
 }
 
-export function Octet({ theme, visible = true }: Props) {
+export function Octet({ theme }: Props) {
   const camera = useThree((s) => s.camera);
   const groupe = useRef<THREE.Group>(null);
   const yeux = useRef<THREE.Group>(null);
@@ -53,6 +52,16 @@ export function Octet({ theme, visible = true }: Props) {
     }),
     []
   );
+  // V cache ou montre Octet, comme dans le Passé et le Présent
+  useEffect(() => {
+    const touche = (e: KeyboardEvent) => {
+      if (e.code !== "KeyV" || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (groupe.current) groupe.current.visible = !groupe.current.visible;
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, []);
+
   useEffect(
     () => () => {
       Object.values(mat).forEach((m) => m.dispose());
@@ -109,7 +118,7 @@ export function Octet({ theme, visible = true }: Props) {
 
   const ex = TETE.p / 2 + 0.002; // la face avant, juste devant le boîtier
   return (
-    <group ref={groupe} visible={visible} userData={{ skipRaycast: true }}>
+    <group ref={groupe} userData={{ skipRaycast: true }}>
       {/* Le boîtier noir mat et ses arêtes de néon */}
       <mesh geometry={geo.boitier} material={mat.boitier} />
       <lineSegments geometry={geo.aretes} material={mat.arete} />
