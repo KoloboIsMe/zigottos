@@ -17,7 +17,7 @@ export const NEON_CYCLE_DURATION = 26;
 
 export interface NeonThemeMaterials {
   /** Deep matte-black surface material for architecture and ground */
-  matteBlack: THREE.MeshStandardMaterial;
+  matteBlack: THREE.MeshLambertMaterial;
   /** Primary bright neon edge material (triggers Bloom via HDR multiplier) */
   primaryEdge: THREE.LineBasicMaterial;
   /** Secondary dimmer neon edge material for the infinite floor grid and subtle ribs */
@@ -39,10 +39,10 @@ export function createNeonThemeMaterials(): NeonThemeMaterials {
   const currentColor = NEON_PALETTE[0].clone();
   const tempColor = new THREE.Color();
 
-  const matteBlack = new THREE.MeshStandardMaterial({
+  // Lambert instead of PBR: visually identical on a near-black matte surface,
+  // but far cheaper per pixel on the floor and walls that cover most of the screen
+  const matteBlack = new THREE.MeshLambertMaterial({
     color: new THREE.Color("#040406"),
-    roughness: 0.96,
-    metalness: 0.04,
     side: THREE.DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: 1,

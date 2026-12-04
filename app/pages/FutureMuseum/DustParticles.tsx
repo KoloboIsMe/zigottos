@@ -26,28 +26,36 @@ function createDustSprite(): THREE.CanvasTexture {
 
 /**
  * Slowly drifting dust motes suspended in the museum air.
- * Positions are updated on the CPU (a few thousand points is cheap) so each mote
- * rises slowly, sways sideways and wraps back to the floor when reaching the ceiling.
+ * Positions never change on the CPU: the vertex shader makes each mote rise slowly,
+ * sway sideways and wrap back to the floor, so there is no per-frame buffer upload.
  */
 export function DustParticles() {
-  const { geometry, material, sprite, phases } = useMemo(() => {
+  const { geometry, material, sprite, timeUniform } = useMemo(() => {
     const [minX, minY, minZ] = DUST.bounds.min;
     const [maxX, maxY, maxZ] = DUST.bounds.max;
 
     const positions = new Float32Array(DUST.count * 3);
-    const phaseValues = new Float32Array(DUST.count);
+    const phases = new Float32Array(DUST.count);
     for (let i = 0; i < DUST.count; i++) {
       positions[i * 3] = THREE.MathUtils.randFloat(minX, maxX);
       positions[i * 3 + 1] = THREE.MathUtils.randFloat(minY, maxY);
       positions[i * 3 + 2] = THREE.MathUtils.randFloat(minZ, maxZ);
-      phaseValues[i] = Math.random() * Math.PI * 2;
+      phases[i] = Math.random() * Math.PI * 2;
     }
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+    // Static bounds: the shader keeps motes inside the volume
+    geo.boundingSphere = new THREE.Sphere().setFromPoints([
+      new THREE.Vector3(minX, minY, minZ),
+      new THREE.Vector3(maxX, maxY, maxZ),
+    ]);
+
+    const spriteTexture = createDustSprite();
+    const uTime = { value: 0 };
 
     // Dim, tone-mapped and below the bloom threshold: dust must never glow like a neon
-    const spriteTexture = createDustSprite();
     const mat = new THREE.PointsMaterial({
       color: DUST.color,
       map: spriteTexture,
@@ -59,7 +67,25 @@ export function DustParticles() {
       fog: true,
     });
 
-    return { geometry: geo, material: mat, sprite: spriteTexture, phases: phaseValues };
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = uTime;
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+uniform float uTime;
+attribute float aPhase;`
+        )
+        .replace(
+          "#include <begin_vertex>",
+          `#include <begin_vertex>
+transformed.y = ${minY.toFixed(3)} + mod(transformed.y - ${minY.toFixed(3)} + uTime * ${DUST.driftSpeed.toFixed(4)}, ${(maxY - minY).toFixed(3)});
+transformed.x += sin(uTime * 0.2 + aPhase) * ${DUST.swayAmplitude.toFixed(3)};
+transformed.z += cos(uTime * 0.17 + aPhase) * ${DUST.swayAmplitude.toFixed(3)};`
+        );
+    };
+
+    return { geometry: geo, material: mat, sprite: spriteTexture, timeUniform: uTime };
   }, []);
 
   useEffect(() => {
@@ -70,32 +96,9 @@ export function DustParticles() {
     };
   }, [geometry, material, sprite]);
 
-  useFrame(({ clock }, rawDelta) => {
-    const delta = Math.min(rawDelta, 0.05);
-    const t = clock.getElapsedTime();
-    const attr = geometry.getAttribute("position") as THREE.BufferAttribute;
-    const arr = attr.array as Float32Array;
-    const minY = DUST.bounds.min[1];
-    const maxY = DUST.bounds.max[1];
-    const swayStep = DUST.swayAmplitude * delta;
-
-    for (let i = 0; i < DUST.count; i++) {
-      const phase = phases[i];
-      arr[i * 3] += Math.cos(t * 0.2 + phase) * swayStep;
-      arr[i * 3 + 2] += Math.sin(t * 0.17 + phase) * swayStep;
-      let y = arr[i * 3 + 1] + DUST.driftSpeed * delta;
-      if (y > maxY) y = minY;
-      arr[i * 3 + 1] = y;
-    }
-    attr.needsUpdate = true;
+  useFrame(({ clock }) => {
+    timeUniform.value = clock.getElapsedTime();
   });
 
-  return (
-    <points
-      geometry={geometry}
-      material={material}
-      frustumCulled={false}
-      raycast={() => null}
-    />
-  );
+  return <points geometry={geometry} material={material} raycast={() => null} />;
 }

@@ -70,3 +70,17 @@ export const PRIMITIVE_EXHIBIT = {
     height: 3.6,
   },
 } as const;
+
+/** Interaction ray: tested at ~10 Hz against a cached list of solid meshes */
+export const RAYCAST = {
+  intervalS: 0.1,
+  targetsRefreshS: 1,
+} as const;
+
+/** Rendering budget: pixel ratio adapts between these bounds based on measured FPS */
+export const RENDER = {
+  dprMin: 1,
+  dprMax: 1.5,
+  /** MSAA samples of the post-processing composer (neon lines need a little anti-aliasing) */
+  multisampling: 2,
+} as const;

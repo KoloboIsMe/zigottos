@@ -13,6 +13,7 @@ import { Scene } from "./Scene";
 import { ExhibitInfoCard } from "./ExhibitInfoCard";
 import { ExhibitListView } from "./ExhibitListView";
 import { MUSEUM_EXHIBITS, type ExhibitMetadata } from "./exhibitsData";
+import { RENDER } from "./constants";
 import { UI_TEXT } from "./uiText";
 import "./future-museum.css";
 import type { InteractableData, RoomSignId, RoomSignsState } from "./types";
@@ -178,7 +179,7 @@ export function FutureMuseumPage() {
       )}
       {isClient && (
         <Canvas
-          dpr={[1, 2]}
+          dpr={[RENDER.dprMin, RENDER.dprMax]}
           camera={{
             fov: 72,
             near: 0.1,
@@ -186,7 +187,8 @@ export function FutureMuseumPage() {
             position: MUSEUM_SPAWN_POINT,
           }}
           gl={{
-            antialias: true,
+            // Anti-aliasing is done by the post-processing composer; a multisampled default framebuffer would be wasted work
+            antialias: false,
             powerPreference: "high-performance",
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.0,
