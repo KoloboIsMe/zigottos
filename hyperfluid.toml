@@ -1,4 +1,4 @@
 [containers.zigottos.image]
 repository  = "ghcr.io/koloboisme/zigottos"   # à remplacer, sans tag
 tag         = "{git_version}"            # git tag v1.0.0 -> image 1.0.0
-digest     = "sha256:bdcd684e6a053350ae5ee0664cb6917f7d8cb1798bce517268d8b4cabde1b6ba"
+digest     = "sha256:9e5bbda8728ba365d4885ca51ee3a5317273cff0c408e7b7292a930f529e5ded"
