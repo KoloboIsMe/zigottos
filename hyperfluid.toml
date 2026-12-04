@@ -1,5 +1,4 @@
 [containers.zigottos.image]
 repository  = "ghcr.io/koloboisme/zigottos"   # à remplacer, sans tag
-tag         = "{git_version}"            # git tag v1.0.0 -> image 1.0.0
 # Image privée : décommenter avec le nom exact du secret "OCI Registry"
 # pull_secret = "default/containers/NOM_DU_SECRET"
