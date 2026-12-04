@@ -1,3 +1,3 @@
 [containers.zigottos.image]
 repository  = "ghcr.io/koloboisme/zigottos"   # à remplacer, sans tag
-tag         = "latest"            # git tag v1.0.0 -> image 1.0.0
+tag         = "{git_version}"            # git tag v1.0.0 -> image 1.0.0
