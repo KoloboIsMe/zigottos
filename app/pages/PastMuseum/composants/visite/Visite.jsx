@@ -24,10 +24,11 @@ import Cartel from "../Cartel.jsx";
 import Piece from "./Piece.jsx";
 import Mascotte from "./Mascotte.jsx";
 import { creerMusique } from "./musique.js";
+import { SALLES_INTERACTIVES } from "../../donnees/salles-interactives.js";
 import { construirePlan, DIM } from "./plan3d.js";
 
 const SALLES = sallesDeEpoque("passe");
-const PLAN = construirePlan(SALLES, oeuvresDeSalle);
+const PLAN = construirePlan(SALLES, oeuvresDeSalle, SALLES_INTERACTIVES);
 const PATINES = [...new Set(toutesLesSalles().map((s) => s.patine))];
 
 const VITESSE = 330; // cm par seconde
@@ -54,7 +55,8 @@ const OCTET = {
 
 const ECHELLE_PLAN = 0.03; // mini-plan : 1 cm → 0,03 px
 
-export default function Visite({ allerA, onSalle }) {
+// onExperience(id) : le visiteur veut entrer dans une salle interactive
+export default function Visite({ allerA, onSalle, onExperience }) {
   const navigate = useNavigate();
   const sceneRef = useRef(null);
   const mondeRef = useRef(null);
@@ -295,9 +297,15 @@ export default function Visite({ allerA, onSalle }) {
     } else if (ci.type === "porte") {
       document.exitPointerLock?.();
       navigate(ci.vers);
+    } else if (ci.type === "experience") {
+      touches.current.clear();
+      document.exitPointerLock?.();
+      onExperienceRef.current?.(ci.id);
     }
   };
   const agirRef = useRef(agir);
+  const onExperienceRef = useRef(onExperience);
+  onExperienceRef.current = onExperience;
   agirRef.current = agir;
 
   // - Clavier -

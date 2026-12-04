@@ -43,7 +43,9 @@ const DECOR_HALL = {
 // Répartit n positions régulièrement entre deux bornes (sans les bornes)
 const repartir = (n, debut, fin) => Array.from({ length: n }, (_, i) => debut + ((i + 1) * (fin - debut)) / (n + 1));
 
-export function construirePlan(salles, oeuvresDeSalle) {
+// « interactives » : ids des salles qui sont des expériences en plein écran ;
+// leur chevalet, au milieu de la salle, permet d'y entrer.
+export function construirePlan(salles, oeuvresDeSalle, interactives = []) {
   const { L, P, EP, HALL_P, PORTE_L } = DIM;
   const pieces = [];
   const obstacles = []; // rectangles au sol : { x0, x1, z0, z1 }
@@ -116,9 +118,14 @@ export function construirePlan(salles, oeuvresDeSalle) {
       centre.push({ oeuvre: suspendues[j], type: "plafond", x: 0, z: zo });
     });
 
-    // Salle vide : un chevalet annonce qu'elle est en préparation
+    // Salle vide : un chevalet annonce qu'elle est en préparation, ou invite
+    // à entrer dans l'expérience interactive qui la remplace
+    const interactive = interactives.includes(salle.id);
     if (oeuvres.length === 0) {
-      centre.push({ type: "chevalet", x: 0, z: zc });
+      centre.push({ type: "chevalet", interactive, x: 0, z: zc });
+      if (interactive) {
+        cibles.push({ type: "experience", id: salle.id, libelle: `Entrer dans la salle ${salle.numero}`, x: 0, z: zc });
+      }
       obstacles.push({ x0: -CHEVALET.l / 2, x1: CHEVALET.l / 2, z0: zc - CHEVALET.p / 2, z1: zc + CHEVALET.p / 2 });
     }
 
@@ -146,7 +153,7 @@ export function construirePlan(salles, oeuvresDeSalle) {
       porteArriere: true,
       porteAvant: !derniere,
       suivante: salles[k + 1],
-      vide: oeuvres.length === 0,
+      vide: oeuvres.length === 0 && !interactive,
       murs,
       centre,
       bancs,

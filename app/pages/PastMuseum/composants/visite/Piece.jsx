@@ -171,8 +171,17 @@ function OeuvreAuCentre({ item }) {
         <Plan w={8} h={260} x={80} y={-130} z={z} className="v-pied" />
         {[0, 180].map((ry) => (
           <Plan key={ry} w={210} h={140} y={-175} z={z + (ry ? -3 : 3)} ry={ry} net className="v-chevalet">
-            <small>Salle en préparation</small>
-            <span>De nouvelles œuvres arrivent bientôt.</span>
+            {item.interactive ? (
+              <>
+                <small>Expérience interactive</small>
+                <span>Approchez-vous et appuyez sur E pour entrer.</span>
+              </>
+            ) : (
+              <>
+                <small>Salle en préparation</small>
+                <span>De nouvelles œuvres arrivent bientôt.</span>
+              </>
+            )}
           </Plan>
         ))}
       </>
