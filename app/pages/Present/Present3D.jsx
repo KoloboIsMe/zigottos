@@ -126,15 +126,22 @@ function Exposition({ s, expo, actif }) {
   );
 }
 
-// Une porte lumineuse : vers le Passé (au départ, derrière soi) ou le Futur (au bout)
-function Porte({ z, ry, petit, grand }) {
+// Une porte lumineuse : vers le Passé (au départ, derrière soi) ou le Futur
+// (au bout, plus grande : un portail ouvert sur le ciel étoilé du Futur)
+function Porte({ z, ry, petit, grand, futur }) {
+  const w = futur ? 380 : 300;
+  const h = futur ? 460 : 340;
   return (
     <>
-      <Plan w={300} h={340} y={-170} z={z} ry={ry} className="p3-porte" />
-      <Plan w={420} h={90} y={-400} z={z} ry={ry} net className="p3-porte-titre p3-holo">
+      <Plan w={w} h={h} y={-h / 2} z={z} ry={ry} className={`p3-porte${futur ? " p3-porte-futur" : ""}`} />
+      <Plan w={420} h={90} y={-h - 60} z={z} ry={ry} net className="p3-porte-titre p3-holo">
         <small>{petit}</small>
         <span>{grand}</span>
       </Plan>
+      {futur && (
+        // Un chemin de lumière mène à la porte
+        <Plan w={140} h={DIM.P * 0.8} y={-0.5} z={z + (DIM.P * 0.8) / 2} rx={90} className="p3-chemin-futur" />
+      )}
     </>
   );
 }
@@ -190,7 +197,7 @@ function Zone({ piece, actif }) {
       )}
 
       {premiere && <Porte z={-2} ry={180} petit="Sortie" grand="Le Passé" />}
-      {derniere && <Porte z={z1 + 2} ry={0} petit="Suite de la visite" grand="Le Futur" />}
+      {derniere && <Porte z={z1 + 2} ry={0} petit="Suite de la visite" grand="Le Futur" futur />}
     </div>
   );
 }

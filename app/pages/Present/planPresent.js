@@ -53,7 +53,8 @@ export function construirePlan(sections) {
       cibles.push({ type: "chapitre", section: s, libelle: s.titre, x, z: zc - 110, portee: 950, angle: 42 });
       cote = -cote;
     } else {
-      piece.arche = { z: zc - 120 };
+      // Le titre de la fin est à l'entrée de la zone, pour laisser voir la porte du Futur
+      piece.arche = { z: s.genre === "final" ? z0 - 60 : zc - 120 };
     }
     pieces.push(piece);
   });
