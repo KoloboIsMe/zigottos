@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
-import { MUSEUM_SPAWN_POINT } from "./MuseumStructure";
+import { STATION_SPAWN_POINT } from "./station/stationConstants";
 import { Scene } from "./Scene";
 import { ExhibitInfoCard } from "./ExhibitInfoCard";
 import type { ExhibitMetadata } from "./exhibitsData";
@@ -18,6 +18,8 @@ export function FutureMuseumPage() {
   const [isLocked, setIsLocked] = useState(false);
   const [hoveredTarget, setHoveredTarget] = useState<InteractableData | null>(null);
   const [selectedExhibit, setSelectedExhibit] = useState<ExhibitMetadata | null>(null);
+  // Set on the first "explore" click: the arrival train leaves at that moment
+  const [hasStarted, setHasStarted] = useState(false);
 
   const lockTriggerRef = useRef<(() => void) | null>(null);
   const playerApiRef = useRef<PlayerApi | null>(null);
@@ -60,6 +62,7 @@ export function FutureMuseumPage() {
 
   const handleLockChange = useCallback((locked: boolean) => {
     setIsLocked(locked);
+    if (locked) setHasStarted(true);
     if (!locked) {
       setHoveredTarget(null);
     }
@@ -105,7 +108,7 @@ export function FutureMuseumPage() {
             fov: 72,
             near: 0.1,
             far: 220,
-            position: MUSEUM_SPAWN_POINT,
+            position: STATION_SPAWN_POINT,
           }}
           gl={{
             // Anti-aliasing is done by the post-processing composer; a multisampled default framebuffer would be wasted work
@@ -124,6 +127,7 @@ export function FutureMuseumPage() {
             onRegisterPlayerApi={handleRegisterPlayerApi}
             zone={casino.zone}
             casino={casino.sceneProps}
+            hasStarted={hasStarted}
           />
         </Canvas>
       )}

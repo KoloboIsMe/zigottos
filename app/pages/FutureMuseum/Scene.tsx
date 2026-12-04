@@ -7,11 +7,9 @@ import { BACKGROUND_COLOR, BLOOM, FOG_DENSITY, RENDER } from "./constants";
 import { DustParticles } from "./DustParticles";
 import { createNeonThemeMaterials } from "./neonTheme";
 import { InfiniteWorld } from "./InfiniteWorld";
-import {
-  MUSEUM_COLLIDERS,
-  MUSEUM_SPAWN_POINT,
-  MuseumStructure,
-} from "./MuseumStructure";
+import { MUSEUM_COLLIDERS, MuseumStructure } from "./MuseumStructure";
+import { STATION_SPAWN_POINT } from "./station/stationConstants";
+import { STATION_COLLIDERS, Station } from "./station/Station";
 import { PEDESTAL_COLLIDERS, Pedestals } from "./Pedestals";
 import { PlayerController } from "./PlayerController";
 import { RoomSigns } from "./RoomSigns";
@@ -32,7 +30,12 @@ import type {
 } from "./types";
 
 // The casino platform is far from the museum, so both collider sets can stay active
-const ALL_COLLIDERS: AABB[] = [...MUSEUM_COLLIDERS, ...PEDESTAL_COLLIDERS, ...CASINO_COLLIDERS];
+const ALL_COLLIDERS: AABB[] = [
+  ...MUSEUM_COLLIDERS,
+  ...PEDESTAL_COLLIDERS,
+  ...CASINO_COLLIDERS,
+  ...STATION_COLLIDERS,
+];
 
 export type WorldZone = "museum" | "casino";
 
@@ -56,6 +59,8 @@ interface SceneProps {
   onRegisterPlayerApi: (api: PlayerApi | null) => void;
   zone: WorldZone;
   casino: CasinoSceneProps;
+  /** The visitor started exploring (the arrival train leaves the station) */
+  hasStarted: boolean;
 }
 
 export function Scene({
@@ -68,6 +73,7 @@ export function Scene({
   onRegisterPlayerApi,
   zone,
   casino,
+  hasStarted,
 }: SceneProps) {
   const setDpr = useThree((state) => state.setDpr);
   const theme = useMemo(() => createNeonThemeMaterials(), []);
@@ -126,6 +132,9 @@ export function Scene({
         {/* 3 customizable doorway signs announcing the Left, Back, and Right rooms */}
         <RoomSigns theme={theme} />
 
+        {/* Arrival station: platform, path and sign to the museum, maglev line */}
+        <Station theme={theme} departed={hasStarted} />
+
         {/* Portal to the sky casino: Apex Sanctum far wall, right of the Mars pedestal */}
         <CasinoPortal
           id="casino-entrance"
@@ -157,7 +166,7 @@ export function Scene({
 
       {/* First-person camera, WASD/ZQSD + jump physics, AABB collisions & raycaster */}
       <PlayerController
-        spawnPoint={MUSEUM_SPAWN_POINT}
+        spawnPoint={STATION_SPAWN_POINT}
         colliders={ALL_COLLIDERS}
         onLockChange={onLockChange}
         onHoverChange={onHoverChange}
