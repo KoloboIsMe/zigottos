@@ -1607,3 +1607,199 @@
     animation: none;
   }
 }
+
+/* La bulle de Windows XP, au-dessus de l'horloge : l'étape en cours */
+.xp-bulle {
+  position: absolute;
+  right: 10px;
+  bottom: 42px;
+  z-index: 30;
+  width: 290px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 26px 10px 10px;
+  background: #ffffe1;
+  border: 1px solid #000;
+  border-radius: 7px;
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.4);
+  font: 11px/1.45 Tahoma, Arial, sans-serif;
+  color: #000;
+  pointer-events: none;
+  animation: xp-bulle-entree 0.35s ease-out;
+}
+@keyframes xp-bulle-entree {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.xp-bulle b {
+  display: block;
+  margin-bottom: 3px;
+}
+.xp-bulle-icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7fb2ff, #1d5fd1);
+  color: #fff;
+  font: bold italic 12px Georgia, serif;
+}
+.xp-bulle-x {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-size: 10px;
+  color: #666;
+}
+.xp-bulle::after {
+  content: "";
+  position: absolute;
+  right: 40px;
+  bottom: -10px;
+  border: 10px solid transparent;
+  border-bottom: 0;
+  border-top-color: #ffffe1;
+  filter: drop-shadow(0 1px 0 #000);
+}
+
+/* La page de l'iPhone, comme sur le web en 2007 */
+.ap-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  font-family: "Lucida Grande", Helvetica, Arial, sans-serif;
+  color: #333;
+}
+.ap-nav {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  height: 30px;
+  margin: 10px auto 0;
+  width: min(880px, calc(100% - 30px));
+  border: 1px solid #a9a9a9;
+  border-radius: 5px;
+  background: linear-gradient(#f9f9f9, #dcdcdc 50%, #cfcfcf 51%, #e6e6e6);
+  overflow: hidden;
+}
+.ap-nav-logo {
+  width: 46px;
+  border-right: 1px solid #b5b5b5;
+  background: radial-gradient(circle at 50% 55%, #5a5a5a 0 6px, transparent 6.5px);
+}
+.ap-nav-item {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid #b5b5b5;
+  font-size: 11px;
+  color: #222;
+  white-space: nowrap;
+}
+.ap-nav-item--on {
+  background: linear-gradient(#5b5b5b, #3a3a3a 50%, #2b2b2b 51%, #444);
+  color: #fff;
+}
+.ap-nav-search {
+  flex: none;
+  align-self: center;
+  margin: 0 8px;
+  padding: 2px 10px;
+  border: 1px solid #9a9a9a;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 10px;
+  color: #999;
+}
+.ap-hero {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 26px;
+  width: min(880px, calc(100% - 30px));
+  margin: 14px auto 0;
+  padding: 18px 22px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: linear-gradient(#fff 60%, #f1f1f1);
+}
+.ap-hero-phone {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.ap-hero-phone .xpi-phone {
+  zoom: 0.72;
+}
+.ap-hero-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+.ap-hero-text h2 {
+  margin: 0;
+  font: 300 46px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.02em;
+  color: #222;
+}
+.ap-tagline {
+  margin: -4px 0 4px;
+  font-size: 17px;
+  color: #666;
+}
+.ap-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.ap-features div {
+  display: grid;
+  gap: 3px;
+  padding-top: 8px;
+  border-top: 1px solid #ddd;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #666;
+}
+.ap-features b {
+  font-size: 12px;
+  color: #222;
+}
+.ap-cartel {
+  margin-top: auto;
+  padding: 10px 14px;
+  border: 1px solid #d8cfb4;
+  background: #faf6ea;
+  font: 12px/1.45 Georgia, "Times New Roman", serif;
+  color: #2a241a;
+}
+.ap-cartel-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a7c5a;
+}
+.ap-cartel p {
+  margin: 0 0 6px;
+}
+.ap-footer {
+  flex: none;
+  padding: 8px 0 10px;
+  text-align: center;
+  font-size: 10px;
+  color: #999;
+}

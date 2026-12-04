@@ -10,7 +10,7 @@ export interface WorkspaceState {
   ie: "closed" | "loading" | "facebook";
   typed: string;                 // address bar while loading
   fbTab: FbTab;
-  iphone: boolean;               // the iPhone window is open
+  iphone: "closed" | "loading" | "page"; // the iPhone page, in its own IE window
   front: "ie" | "iphone";        // which window is on top
 }
 
@@ -92,7 +92,7 @@ export function XpWelcome() {
    XpToIphone.tsx reads to know what was clicked. */
 export function XpWorkspace({ s, iphone }: { s: WorkspaceState; iphone: MuseumObjectData }) {
   const ie = useExit(s.ie === "closed" ? null : s.ie);
-  const phone = useExit(s.iphone ? true : null);
+  const phone = useExit(s.iphone === "closed" ? null : s.iphone);
 
   return (
     <div className="xp-desktop">
@@ -127,9 +127,28 @@ export function XpWorkspace({ s, iphone }: { s: WorkspaceState; iphone: MuseumOb
         </IeWindow>
       )}
 
-      {phone.shown && <IphoneWindow plaque={iphone} leaving={phone.leaving} front={s.front === "iphone"} />}
+      {phone.shown && (
+        <IeWindow
+          leaving={phone.leaving}
+          front={s.front === "iphone"}
+          fermer="iphone-close"
+          title={phone.shown === "page" ? "Apple - iPhone — Microsoft Internet Explorer" : "Microsoft Internet Explorer"}
+          address={phone.shown === "page" ? "http://www.apple.com/fr/iphone/" : s.typed}
+          typing={phone.shown === "loading"}
+          status={phone.shown === "page" ? "Terminé" : "Chargement de la page…"}
+          loading={phone.shown === "loading"}
+        >
+          {phone.shown === "loading" ? (
+            <div className="ie-content">
+              <div className="ie-loading">Connexion à www.apple.com…</div>
+            </div>
+          ) : (
+            <IphonePage plaque={iphone} />
+          )}
+        </IeWindow>
+      )}
 
-      <XpTaskbar tasks={[s.ie !== "closed" && "Internet Explorer", s.iphone && "iPhone"]} />
+      <XpTaskbar tasks={[s.ie !== "closed" && "Internet Explorer", s.iphone !== "closed" && "Apple - iPhone"]} />
     </div>
   );
 }
@@ -172,18 +191,18 @@ function XpTaskbar({ tasks }: { tasks: (string | false)[] }) {
 
 /* ── IE6 window ────────────────────────────────────────────── */
 function IeWindow({
-  title, address, typing, status, loading, leaving, front, children,
+  title, address, typing, status, loading, leaving, front, fermer = "ie-close", children,
 }: {
-  leaving: boolean; front: boolean; title: string; address: string; typing: boolean; status: string; loading: boolean; children: ReactNode;
+  leaving: boolean; front: boolean; fermer?: string; title: string; address: string; typing: boolean; status: string; loading: boolean; children: ReactNode;
 }) {
   return (
-    <div className={`ie-window${leaving ? " win-leaving" : ""}`} data-sim="ie-window" style={{ zIndex: front ? 12 : 11 }}>
+    <div className={`ie-window${leaving ? " win-leaving" : ""}`} style={{ zIndex: front ? 12 : 11 }}>
       <div className="ie-titlebar">
         <span className="ie-title">{title}</span>
         <div className="ie-winbtns">
           <span className="ie-btn ie-min">_</span>
           <span className="ie-btn ie-max">□</span>
-          <span className="ie-btn ie-close" data-sim="ie-close">✕</span>
+          <span className="ie-btn ie-close" data-sim={fermer}>✕</span>
         </div>
       </div>
       <div className="ie-menubar">
@@ -398,44 +417,54 @@ function FbPost({ seed, name, time, text, likes, comments }:
   );
 }
 
-/* ── iPhone window: the phone itself, and its museum label ──── */
-function IphoneWindow({ plaque, leaving, front }: { plaque: MuseumObjectData; leaving: boolean; front: boolean }) {
+/* ── The iPhone page, as it looked on the web in 2007 ─────────
+   Brushed-silver navigation bar, a big white product page, the phone on
+   the left, and the museum label in the right-hand column. */
+const APPLE_NAV = ["Store", "Mac", "iPod + iTunes", "iPhone", "Téléchargements", "Assistance"];
+
+function IphonePage({ plaque }: { plaque: MuseumObjectData }) {
   return (
-    <div className={`xpi-window${leaving ? " win-leaving" : ""}`} data-sim="iphone-window" style={{ zIndex: front ? 12 : 11 }}>
-      <div className="ie-titlebar">
-        <div className="wii-titlebar-left">
-          <span className="xpi-titlebar-icon" />
-          <span className="ie-title">{plaque.name}</span>
-        </div>
-        <div className="ie-winbtns">
-          <span className="ie-btn ie-min">_</span>
-          <span className="ie-btn ie-max">□</span>
-          <span className="ie-btn ie-close" data-sim="iphone-close">✕</span>
-        </div>
+    <div className="ap-page">
+      <div className="ap-nav">
+        <span className="ap-nav-logo" aria-hidden="true" />
+        {APPLE_NAV.map(l => (
+          <span key={l} className={`ap-nav-item${l === "iPhone" ? " ap-nav-item--on" : ""}`}>{l}</span>
+        ))}
+        <span className="ap-nav-search">Rechercher</span>
       </div>
-      <div className="xpi-body">
-        <div className="xpi-stage">
+
+      <div className="ap-hero">
+        <div className="ap-hero-phone">
           <div className="xpi-phone">
             <span className="xpi-speaker" />
             <div className="xpi-screen">
-              <IphoneScreen baseDelay={0.25} />
+              <IphoneScreen baseDelay={0.3} />
             </div>
             <span className="xpi-home" />
           </div>
         </div>
-        <aside className="xpi-plaque" aria-label={`Cartel : ${plaque.name}`}>
-          <div className="xpi-plaque-number">{plaque.inventoryNumber}</div>
-          <h3>{plaque.name}</h3>
-          <div className="xpi-plaque-year">{plaque.year}</div>
-          <hr />
-          <p>{plaque.plaque.descriptionHistorique}</p>
-          <p><em>{plaque.plaque.pourquoiCestImportant}</em></p>
-        </aside>
+
+        <div className="ap-hero-text">
+          <h2>iPhone</h2>
+          <p className="ap-tagline">Apple réinvente le téléphone.</p>
+          <div className="ap-features">
+            <div><b>Un téléphone révolutionnaire</b><span>Appeler en touchant un nom ou une photo.</span></div>
+            <div><b>Un iPod à écran large</b><span>Musique et vidéos sur un écran de 3,5 pouces.</span></div>
+            <div><b>Internet dans la poche</b><span>Le vrai web, le courrier et les plans, du bout des doigts.</span></div>
+          </div>
+
+          <aside className="ap-cartel" aria-label={`Cartel : ${plaque.name}`}>
+            <div className="ap-cartel-head">
+              <span>{plaque.inventoryNumber}</span>
+              <span>{plaque.year}</span>
+            </div>
+            <p>{plaque.plaque.descriptionHistorique}</p>
+            <p><em>{plaque.plaque.pourquoiCestImportant}</em></p>
+          </aside>
+        </div>
       </div>
-      <div className="ie-statusbar">
-        <span>Apple · 2007</span>
-        <span className="ie-zone">Poste de travail</span>
-      </div>
+
+      <div className="ap-footer">Copyright © 2007 · Tous droits réservés · Plan du site</div>
     </div>
   );
 }
