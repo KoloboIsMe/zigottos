@@ -9,10 +9,12 @@ on:
 jobs:
   image:
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
       packages: write
       actions: write
+
     concurrency:
       group: deploy-${{ github.ref }}
 
@@ -21,33 +23,43 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Générer la prochaine version
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+      # Déterminer le tag Git à utiliser
+      - name: Déterminer la version
+        id: version
         run: |
-          git fetch --tags origin
-
-          LATEST_TAG=$(git tag --list | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
-
-          if [ -z "$LATEST_TAG" ]; then
-            NEXT_TAG="v1.0.0"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            # Déclenchement par un tag Git existant
+            NEXT_TAG="$GITHUB_REF_NAME"
           else
-            VERSION="${LATEST_TAG#v}"
-            IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
-            NEXT_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+            # Génération automatique sur main
+            git fetch --tags origin
+
+            LATEST_TAG=$(git tag --list \
+              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+              | sort -V \
+              | tail -n 1)
+
+            if [ -z "$LATEST_TAG" ]; then
+              NEXT_TAG="v1.0.0"
+            else
+              VERSION="${LATEST_TAG#v}"
+              IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
+              NEXT_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+            fi
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+            git tag -a "$NEXT_TAG" "$GITHUB_SHA" -m "Release $NEXT_TAG"
+            git push origin "$NEXT_TAG"
           fi
 
-          echo "Nouvelle version : $NEXT_TAG"
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git tag -a "$NEXT_TAG" "$GITHUB_SHA" -m "Release $NEXT_TAG"
-          git push origin "$NEXT_TAG"
+          echo "tag=$NEXT_TAG" >> "$GITHUB_OUTPUT"
+          echo "Version Docker : $NEXT_TAG"
 
       - uses: docker/setup-buildx-action@v4
 
       - name: Connexion à GHCR
-        if: github.event_name != 'pull_request'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -61,8 +73,7 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=ref,event=branch
-            type=ref,event=pr
-            type=semver,pattern={{version}}
+            type=raw,value=${{ steps.version.outputs.tag }}
             type=sha
             type=raw,value=latest,enable={{is_default_branch}}
 
@@ -71,7 +82,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
