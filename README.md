@@ -9,7 +9,7 @@ Aussi ludique soit un musée, on a parfois besoin de **vraies** distractions pou
 
 ### CESI de Saint-Nazaire
 
-Un bug aparaît parfois dans une salle du musée du futur qui les emmènes "ailleurs", pour les visiteurs lassés de l'exposition.
+Un bug aparaît parfois dans une salle du musée du futur qui les emmènes "ailleurs", pour les visiteurs lassés de l'exposition. D'autres bugs ont des funs esthétiques, pour mettre en valeur ou faire dénoter une information. 
 
 ## Technique
 
