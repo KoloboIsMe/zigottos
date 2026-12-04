@@ -12,7 +12,7 @@ import { Plan } from "./Piece.jsx";
 
 // Octet flotte tout près du visiteur : ses faces sont dessinées en très haute
 // résolution (NETTETE fois leur taille), sinon elles paraissent floues.
-const NETTETE = 8;
+const NETTETE = 3; // (8 était très coûteux pour le GPU : 64 fois plus de pixels)
 
 // Un pavé complet. y est le bas du pavé ; « avant » regarde vers -z.
 function Pave({ x = 0, y = 0, z = 0, w, h, d, className = "", avant, arriere }) {
