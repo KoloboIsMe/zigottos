@@ -144,6 +144,7 @@ export function Scene({
           hint={CASINO_TEXT.enterHint}
           theme={theme}
           onEnter={casino.onEnter}
+          glitch
         />
       </group>
 

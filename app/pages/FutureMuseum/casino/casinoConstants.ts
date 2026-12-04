@@ -14,11 +14,12 @@ export function casinoPos(x: number, y: number, z: number): [number, number, num
 }
 
 export const CASINO = {
-  platform: { halfSize: 13, thickness: 1.2, color: "#07070d" },
+  /** halfSize must be a multiple of the 4 m museum floor cell (the floor grid fills it exactly) */
+  platform: { halfSize: 16, thickness: 1.2, color: "#07070d" },
   /** Where the player appears when entering, looking towards -Z (yaw 0) */
-  spawn: { x: 0, z: 9.5, yaw: 0 },
+  spawn: { x: 0, z: 11.5, yaw: 0 },
   /** Return portal behind the spawn point, facing the platform */
-  returnPortal: { position: [0, 0, 12.4] as Vec3, rotationY: Math.PI },
+  returnPortal: { position: [0, 0, 14.4] as Vec3, rotationY: Math.PI },
   invisibleWallHeight: 6,
   roulette: {
     kiosk: { position: [-5, 0, -1.5] as Vec3, size: [0.9, 1.15, 0.5] as Vec3 },
@@ -35,8 +36,23 @@ export const CASINO = {
     ballSize: 0.035,
     /** Ball color above 1 so only a soft bloom halo appears around it */
     ballGlow: 1.25,
-    /** When the bet panel opens, the camera aims right of the wheel so the panel does not cover it */
-    panelLookOffsetX: 12,
+    /**
+     * When the betting table opens (bottom sheet), the camera looks horizontally towards the
+     * wheel at eye height: the wheel then fills the upper half of the screen, above the table.
+     */
+    panelLookY: 1.7,
+    /** Casino chips (value in credits, chip color) */
+    chips: [
+      { value: 10, color: "#1f5fbf" },
+      { value: 25, color: "#1f8a4c" },
+      { value: 50, color: "#a85410" },
+      { value: 100, color: "#26262e" },
+      { value: 500, color: "#6b2fb3" },
+    ],
+    /** Number of past results shown on the marquee */
+    historyLength: 12,
+    /** Betting table colors (white text keeps a contrast >= 4.5:1 on each) */
+    table: { felt: "#0d3b2a", red: "#b3202c", black: "#15151b", green: "#1f7a4a", winRing: "#ffd166" },
     /** Spin length and turns (slow, eased: no flashing) */
     spinDurationS: 7,
     wheelTurns: 3,
@@ -71,8 +87,8 @@ export const CASINO = {
   },
   /** Floating-island rock under the platform: faceted inverted cone */
   underside: {
-    radius: 18.6,
-    depth: 24,
+    radius: 23.5,
+    depth: 28,
     radialSegments: 8,
     heightSegments: 4,
     /** Random vertex offset (m) that breaks the cone into low-poly facets */
@@ -83,7 +99,7 @@ export const CASINO = {
   },
   /** Tapered prismatic obelisks at the four platform corners */
   obelisks: {
-    inset: 11.5,
+    inset: 14.2,
     height: 6.5,
     baseRadius: 0.6,
     topRadius: 0.18,
@@ -101,6 +117,28 @@ export const CASINO = {
   minStake: 10,
   /** Fade duration of portal transitions (ms) */
   fadeMs: 700,
+} as const;
+
+/**
+ * Glitch cycle of the museum portal: stable, glitching out, hidden, glitching back in.
+ * Accessibility: the surface dissolves block by block in a fixed order (never toggles on
+ * and off), and band offsets change at a low rate, well below 3 per second luminance flashes.
+ */
+export const PORTAL_GLITCH = {
+  stableS: [7, 13] as const,
+  glitchOutS: 1.4,
+  hiddenS: [1.5, 3] as const,
+  glitchInS: 1.2,
+  /** Band offsets / jitter refresh rate (Hz) */
+  stepHz: 6,
+  /** Max horizontal band displacement (fraction of the portal width) */
+  bandShift: 0.22,
+  /** RGB split distance (fraction of the portal width) */
+  rgbSplit: 0.025,
+  /** Frame and label lateral jitter (m) */
+  jitter: 0.06,
+  /** Hue offset of the ghost frame (chromatic aberration look) */
+  ghostHueShift: 0.45,
 } as const;
 
 /** Portal in the Apex Sanctum (Mars room): far wall, right of the Mars pedestal */
