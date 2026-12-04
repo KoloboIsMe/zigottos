@@ -43,9 +43,22 @@
   left: 50%;
   top: 50%;
 }
-/* Pièces trop loin pour être vues : pas dessinées, mais toujours mesurables */
+/* Pièces trop loin pour être vues : retirées du rendu (animations comprises) */
 .v-calque[data-loin] {
+  display: none;
+}
+/* Pièces hors du champ ou cachées par les murs (recalculé à chaque image) :
+   pas dessinées, et leurs animations sont en pause */
+.v-calque[data-cache] {
   visibility: hidden;
+}
+.v-calque[data-cache] * {
+  animation-play-state: paused !important;
+}
+/* Plan visible des deux côtés */
+.v-plan.v-deux-faces {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
 }
 .v-piece {
   --liseret: color-mix(in srgb, var(--lambris), white 18%);

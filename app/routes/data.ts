@@ -5,7 +5,8 @@ export type Point = { label: string; valeur: number; texte?: string };
 export type Viz =
   | { type: "barres"; unite: string; points: Point[]; max?: number }
   | { type: "courbe"; unite: string; points: Point[] }
-  | { type: "jalons"; points: { date: string; texte: string }[] };
+  | { type: "jalons"; points: { date: string; texte: string }[] }
+  | { type: "camembert"; titre: string; points: { label: string; valeur: number; couleur: string }[] };
 
 export type Section = {
   id: string;
@@ -125,6 +126,12 @@ export const sections: Section[] = [
     resume: "Manipulation politique, concentration du pouvoir : certains parlent de « technofascisme ». La souveraineté numérique devient un combat.",
     chiffre: { valeur: 87, suffixe: " M", legende: "de comptes Facebook potentiellement concernés par Cambridge Analytica (révélé en 2018)" },
     pistes: ["Environ 2/3 du cloud mondial chez Amazon, Microsoft et Google", "Qui choisit ce que vous voyez ?", "Qui peut couper le service ?"],
+    viz: { type: "camembert", titre: "Parts du marché mondial du cloud (≈ fin 2025)", points: [
+      { label: "Amazon (AWS)", valeur: 29, couleur: "#ff9f43" },
+      { label: "Microsoft (Azure)", valeur: 20, couleur: "#4dabff" },
+      { label: "Google Cloud", valeur: 13, couleur: "#3ddc97" },
+      { label: "Tous les autres", valeur: 38, couleur: "#5b6280" },
+    ] },
     source: { nom: "TechTarget / Synergy (parts du cloud)", url: "https://www.techtarget.com/news/GenAI-drives-119B-cloud-revenue-in-Q4/857294/" },
   },
   {

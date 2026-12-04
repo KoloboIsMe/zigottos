@@ -139,3 +139,9 @@ html.sans-barre body { margin: 0; background: #05060f; }
   .frise *, .frise *::before { animation: none !important; transition: none !important; }
   .plan { transform: none; filter: none; }
 }
+
+/* Camembert (app/components/camembert) sur fond sombre, dans le verre */
+.viz .camembert { padding: 0; background: none; border: 0; color: inherit; }
+.viz .camembert figcaption { font-size: .95rem; color: #aab2d0; font-weight: 600; text-align: center; }
+.viz .camembert__graphique { box-shadow: 0 0 40px #7cc4ff33, inset 0 0 0 6px #05060f55; }
+.viz .camembert__legende strong { color: var(--accent); }

@@ -1,0 +1,64 @@
+/* Art-direction tokens for the Future Museum HTML overlays (info card, casino panels). */
+.future-museum {
+  --fm-bg: #0a0a12;
+  --fm-panel: rgba(10, 10, 18, 0.94);
+  --fm-text: #e8ecf4;
+  --fm-text-muted: #b4bccc;
+  --fm-border: rgba(232, 236, 244, 0.18);
+  --fm-neon: #00f0ff;
+  --fm-focus: #00f0ff;
+  --fm-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fm-font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+.fm-panel {
+  background: var(--fm-panel);
+  border: 1px solid var(--fm-border);
+  color: var(--fm-text);
+  font-family: var(--fm-font-sans);
+}
+
+.fm-text {
+  color: var(--fm-text);
+}
+
+.fm-text-muted {
+  color: var(--fm-text-muted);
+}
+
+.fm-neon {
+  color: var(--fm-neon);
+}
+
+.fm-rule {
+  border-color: var(--fm-neon);
+}
+
+.fm-mono {
+  font-family: var(--fm-font-mono);
+}
+
+.fm-button {
+  border: 1px solid var(--fm-border);
+  color: var(--fm-text);
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.3s, background-color 0.3s;
+}
+
+.fm-button:hover {
+  border-color: var(--fm-neon);
+  background: rgba(0, 240, 255, 0.08);
+}
+
+.future-museum :focus-visible {
+  outline: 2px solid var(--fm-focus);
+  outline-offset: 3px;
+}
+
+/* Skip link: invisible until focused with the keyboard */
+@media (prefers-reduced-motion: reduce) {
+  .fm-button {
+    transition: none;
+  }
+}

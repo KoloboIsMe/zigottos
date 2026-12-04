@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from "react";
 import type { Viz as VizData } from "./data";
+import Camembert from "../components/camembert/camembert";
 
 const fr = (n: number) => n.toLocaleString("fr-FR");
 
@@ -16,6 +17,14 @@ export function Viz({ data }: { data: VizData }) {
           </li>
         ))}
       </ol>
+    );
+  }
+
+  if (data.type === "camembert") {
+    return (
+      <div className="viz verre">
+        <Camembert titre={data.titre} donnees={data.points} />
+      </div>
     );
   }
 
