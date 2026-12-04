@@ -17,16 +17,36 @@ import { PlayerController } from "./PlayerController";
 import { RoomSigns } from "./RoomSigns";
 import { Skybox } from "./Skybox";
 import { useExhibitPlaceholders } from "./ExhibitPlaceholders";
+import { MUSEUM_CASINO_PORTAL } from "./casino/casinoConstants";
+import { CASINO_TEXT } from "./casino/casinoText";
+import { CasinoPortal } from "./casino/CasinoPortal";
+import { CASINO_COLLIDERS, CasinoWorld } from "./casino/CasinoWorld";
+import type { RouletteSpin } from "./casino/RouletteWheel";
+import type { Card, Phase } from "./casino/blackjackLogic";
 import type { ExhibitMetadata } from "./exhibitsData";
 import type {
   AABB,
   InteractableData,
+  PlayerApi,
   PedestalId,
   RoomSignId,
   RoomSignsState,
 } from "./types";
 
-const ALL_COLLIDERS: AABB[] = [...MUSEUM_COLLIDERS, ...PEDESTAL_COLLIDERS];
+// The casino platform is far from the museum, so both collider sets can stay active
+const ALL_COLLIDERS: AABB[] = [...MUSEUM_COLLIDERS, ...PEDESTAL_COLLIDERS, ...CASINO_COLLIDERS];
+
+export type WorldZone = "museum" | "casino";
+
+export interface CasinoSceneProps {
+  rouletteSpin: RouletteSpin | null;
+  onSpinComplete: (id: number) => void;
+  blackjack: { player: Card[]; dealer: Card[]; phase: Phase };
+  onOpenRoulette: () => void;
+  onOpenBlackjack: () => void;
+  onEnter: () => void;
+  onExit: () => void;
+}
 
 interface SceneProps {
   onLockChange: (locked: boolean) => void;
@@ -37,6 +57,9 @@ interface SceneProps {
   roomSigns: RoomSignsState;
   onEditSign: (signId: RoomSignId) => void;
   onSelectExhibit: (exhibit: ExhibitMetadata) => void;
+  onRegisterPlayerApi: (api: PlayerApi | null) => void;
+  zone: WorldZone;
+  casino: CasinoSceneProps;
 }
 
 export function Scene({
@@ -48,6 +71,9 @@ export function Scene({
   roomSigns,
   onEditSign,
   onSelectExhibit,
+  onRegisterPlayerApi,
+  zone,
+  casino,
 }: SceneProps) {
   const setDpr = useThree((state) => state.setDpr);
   const theme = useMemo(() => createNeonThemeMaterials(), []);
@@ -82,27 +108,57 @@ export function Scene({
       <color attach="background" args={[BACKGROUND_COLOR]} />
       <fogExp2 attach="fog" args={[BACKGROUND_COLOR, FOG_DENSITY]} />
 
-      {/* Optional Milky Way sky dome (auto-loaded from public/textures/future-museum/milky-way.webp) */}
-      <Skybox />
-
-      {/* Slowly drifting dust motes suspended in the museum air */}
-      <DustParticles />
-
-      {/* Ultra-minimal lighting to preserve deep matte-black brutalist surfaces */}
+      {/* Ultra-minimal lighting, kept outside the zone groups: toggling lights would recompile every shader */}
       <ambientLight intensity={0.14} />
       <directionalLight position={[20, 40, 28]} intensity={0.2} color="#b8d0ff" />
 
-      {/* Infinite dark polygonal world */}
-      <InfiniteWorld theme={theme} />
+      {/* Museum world (hidden while visiting the casino) */}
+      <group visible={zone === "museum"}>
+        {/* Optional Milky Way sky dome (auto-loaded from public/textures/future-museum/milky-way.webp) */}
+        <Skybox />
 
-      {/* Giant procedural central museum */}
-      <MuseumStructure theme={theme} />
+        {/* Slowly drifting dust motes suspended in the museum air */}
+        <DustParticles />
 
-      {/* 6 brutalist exhibit pedestals (2 each in Futur proche, Futur lointain, Futur moyen) */}
-      <Pedestals theme={theme} exhibits={mountedExhibits} />
+        {/* Infinite dark polygonal world */}
+        <InfiniteWorld theme={theme} />
 
-      {/* 3 customizable doorway signs announcing the Left, Back, and Right rooms */}
-      <RoomSigns theme={theme} signs={roomSigns} onEditSign={onEditSign} />
+        {/* Giant procedural central museum */}
+        <MuseumStructure theme={theme} />
+
+        {/* 6 brutalist exhibit pedestals (2 each in Futur proche, Futur lointain, Futur moyen) */}
+        <Pedestals theme={theme} exhibits={mountedExhibits} />
+
+        {/* 3 customizable doorway signs announcing the Left, Back, and Right rooms */}
+        <RoomSigns theme={theme} signs={roomSigns} onEditSign={onEditSign} />
+
+        {/* Portal to the sky casino: Apex Sanctum far wall, right of the Mars pedestal */}
+        <CasinoPortal
+          id="casino-entrance"
+          position={MUSEUM_CASINO_PORTAL.position}
+          rotationY={MUSEUM_CASINO_PORTAL.rotationY}
+          width={MUSEUM_CASINO_PORTAL.width}
+          height={MUSEUM_CASINO_PORTAL.height}
+          label={CASINO_TEXT.portalLabel}
+          subtitle={CASINO_TEXT.portalSubtitle}
+          hint={CASINO_TEXT.enterHint}
+          theme={theme}
+          onEnter={casino.onEnter}
+        />
+      </group>
+
+      {/* Sky casino, far beyond the fog */}
+      <group visible={zone === "casino"}>
+        <CasinoWorld
+          theme={theme}
+          rouletteSpin={casino.rouletteSpin}
+          onSpinComplete={casino.onSpinComplete}
+          blackjack={casino.blackjack}
+          onOpenRoulette={casino.onOpenRoulette}
+          onOpenBlackjack={casino.onOpenBlackjack}
+          onExit={casino.onExit}
+        />
+      </group>
 
       {/* First-person camera, WASD/ZQSD + jump physics, AABB collisions & raycaster */}
       <PlayerController
@@ -112,6 +168,7 @@ export function Scene({
         onHoverChange={onHoverChange}
         onInteract={onInteract}
         onRegisterLockTrigger={onRegisterLockTrigger}
+        onRegisterPlayerApi={onRegisterPlayerApi}
       />
 
       {/* Selective Bloom targeting only the HDR neon edges */}

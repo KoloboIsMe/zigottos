@@ -14,9 +14,11 @@ import { ExhibitInfoCard } from "./ExhibitInfoCard";
 import { ExhibitListView } from "./ExhibitListView";
 import { MUSEUM_EXHIBITS, type ExhibitMetadata } from "./exhibitsData";
 import { RENDER } from "./constants";
+import { CASINO } from "./casino/casinoConstants";
+import { useCasino } from "./casino/useCasino";
 import { UI_TEXT } from "./uiText";
 import "./future-museum.css";
-import type { InteractableData, RoomSignId, RoomSignsState } from "./types";
+import type { InteractableData, PlayerApi, RoomSignId, RoomSignsState } from "./types";
 
 export function FutureMuseumPage() {
   const [isClient, setIsClient] = useState(false);
@@ -30,6 +32,19 @@ export function FutureMuseumPage() {
   const [lastListExhibitId, setLastListExhibitId] = useState<string | null>(null);
 
   const lockTriggerRef = useRef<(() => void) | null>(null);
+  const playerApiRef = useRef<PlayerApi | null>(null);
+
+  const closeMuseumOverlays = useCallback(() => {
+    setSelectedExhibit(null);
+    setEditingSignId(null);
+    setIsListOpen(false);
+  }, []);
+  const casino = useCasino({ playerApiRef, lockTriggerRef, onPanelOpen: closeMuseumOverlays });
+  const { isPanelOpen: isCasinoPanelOpen, closePanel: closeCasinoPanel } = casino;
+
+  const handleRegisterPlayerApi = useCallback((api: PlayerApi | null) => {
+    playerApiRef.current = api;
+  }, []);
 
   // Guard WebGL Canvas & localStorage hydration for React Router SSR compatibility
   useEffect(() => {
@@ -44,10 +59,12 @@ export function FutureMuseumPage() {
 
   // Esc closes the top-most overlay only (an info card opened from the list goes back to the list)
   useEffect(() => {
-    if (!editingSignId && !selectedExhibit && !isListOpen) return;
+    if (!editingSignId && !selectedExhibit && !isListOpen && !isCasinoPanelOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (selectedExhibit) {
+      if (isCasinoPanelOpen) {
+        closeCasinoPanel();
+      } else if (selectedExhibit) {
         setSelectedExhibit(null);
       } else if (editingSignId) {
         setEditingSignId(null);
@@ -57,7 +74,7 @@ export function FutureMuseumPage() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [editingSignId, selectedExhibit, isListOpen]);
+  }, [editingSignId, selectedExhibit, isListOpen, isCasinoPanelOpen, closeCasinoPanel]);
 
   const handleRegisterLockTrigger = useCallback((trigger: (() => void) | null) => {
     lockTriggerRef.current = trigger;
@@ -143,7 +160,8 @@ export function FutureMuseumPage() {
     saveRoomSigns(DEFAULT_ROOM_SIGNS);
   }, []);
 
-  const hasOpenModal = editingSignId !== null || selectedExhibit !== null || isListOpen;
+  const hasOpenModal =
+    editingSignId !== null || selectedExhibit !== null || isListOpen || isCasinoPanelOpen;
 
   const handleOverlayClick = useCallback(() => {
     if (hasOpenModal) return;
@@ -202,9 +220,22 @@ export function FutureMuseumPage() {
             roomSigns={roomSigns}
             onEditSign={handleEditSign}
             onSelectExhibit={handleSelectExhibit}
+            onRegisterPlayerApi={handleRegisterPlayerApi}
+            zone={casino.zone}
+            casino={casino.sceneProps}
           />
         </Canvas>
       )}
+
+      {/* Casino side panels (roulette / blackjack) */}
+      {!isLocked && casino.panelNode}
+
+      {/* Slow fade to black during portal transitions (no flash) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-40 bg-black transition-opacity"
+        style={{ opacity: casino.fading ? 1 : 0, transitionDuration: `${CASINO.fadeMs}ms` }}
+      />
 
       {/* Minimal Center Reticle (visible while exploring) */}
       {isLocked && (
