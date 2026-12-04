@@ -10,6 +10,7 @@ import { RENDER } from "./constants";
 import { CASINO } from "./casino/casinoConstants";
 import { useCasino } from "./casino/useCasino";
 import { UI_TEXT } from "./uiText";
+import { useMuseumMusic } from "./useMuseumMusic";
 import "./future-museum.css";
 import type { InteractableData, PlayerApi } from "./types";
 
@@ -23,6 +24,7 @@ export function FutureMuseumPage() {
 
   const lockTriggerRef = useRef<(() => void) | null>(null);
   const playerApiRef = useRef<PlayerApi | null>(null);
+  const music = useMuseumMusic();
 
   const closeMuseumOverlays = useCallback(() => {
     setSelectedExhibit(null);
@@ -91,8 +93,9 @@ export function FutureMuseumPage() {
 
   const handleOverlayClick = useCallback(() => {
     if (hasOpenModal) return;
+    music.start();
     lockTriggerRef.current?.();
-  }, [hasOpenModal]);
+  }, [hasOpenModal, music.start]);
 
   const handleResumeFromExhibit = useCallback(() => {
     setSelectedExhibit(null);
@@ -200,6 +203,19 @@ export function FutureMuseumPage() {
               >
                 {UI_TEXT.startExplore}
               </button>
+
+              {music.isAvailable && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    music.toggleMute();
+                  }}
+                  className="cursor-pointer border border-white/15 bg-black/45 px-5 py-2.5 text-xs tracking-[0.25em] uppercase text-white/65 transition-colors hover:border-cyan-300/60 hover:text-white"
+                >
+                  {music.isMuted ? "Musique : OFF" : "Musique : ON"}
+                </button>
+              )}
             </div>
 
             <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] tracking-[0.16em] uppercase text-white/50">
@@ -208,6 +224,7 @@ export function FutureMuseumPage() {
               <span>C · Crouch</span>
               <span>Space · Jump</span>
               <span>E / Clic · Interagir</span>
+              {music.isAvailable && <span>M · Son</span>}
               <span>Esc · Pause</span>
             </div>
           </div>
