@@ -6,6 +6,7 @@ import type { AABB, InteractableData } from "../types";
 import type { Card, Phase } from "./blackjackLogic";
 import { CASINO, CASINO_ORIGIN, MUSEUM_CASINO_PORTAL, casinoPos } from "./casinoConstants";
 import { CASINO_TEXT } from "./casinoText";
+import { CASINO_DECOR_COLLIDERS, CasinoDecor } from "./CasinoDecor";
 import { CasinoPortal } from "./CasinoPortal";
 import { createLabelTexture, getCardBackTexture, getCardTexture } from "./canvasTextures";
 import { Croupier } from "./Croupier";
@@ -34,6 +35,7 @@ export const CASINO_COLLIDERS: AABB[] = (() => {
     box(kx, kz, ksx / 2 + 0.1, ksz / 2 + 0.1, 2),
     // Table half-disc and the croupier standing behind it
     box(tx, tz + r / 2 - 0.4, r, r / 2 + 0.4, 2),
+    ...CASINO_DECOR_COLLIDERS,
   ];
 })();
 
@@ -362,6 +364,7 @@ export function CasinoWorld({
     <group name="sky-casino">
       <CasinoSky />
       <Platform theme={theme} />
+      <CasinoDecor theme={theme} />
       <RouletteKiosk theme={theme} onOpen={onOpenRoulette} />
       <RouletteWheel theme={theme} spin={rouletteSpin} onSpinComplete={onSpinComplete} />
       <BlackjackTable
