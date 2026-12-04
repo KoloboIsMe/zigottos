@@ -1,4 +1,4 @@
-/* Art-direction tokens for the Future Museum HTML overlays (info card, list view). */
+/* Art-direction tokens for the Future Museum HTML overlays (info card, casino panels). */
 .future-museum {
   --fm-bg: #0a0a12;
   --fm-panel: rgba(10, 10, 18, 0.94);
@@ -57,19 +57,6 @@
 }
 
 /* Skip link: invisible until focused with the keyboard */
-.fm-skip-link {
-  position: fixed;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 50;
-  transform: translateY(-200%);
-}
-
-.fm-skip-link:focus,
-.fm-skip-link:focus-visible {
-  transform: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .fm-button {
     transition: none;

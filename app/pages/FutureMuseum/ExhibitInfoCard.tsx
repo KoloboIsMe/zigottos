@@ -6,7 +6,7 @@ interface ExhibitInfoCardProps {
   exhibit: ExhibitMetadata;
   /** Closes the card (Escape, backdrop click or the close button) */
   onClose: () => void;
-  /** Main action at the bottom of the card (resume exploring or go back to the list) */
+  /** Main action at the bottom of the card (resume exploring) */
   primaryAction: { label: string; onClick: () => void };
 }
 

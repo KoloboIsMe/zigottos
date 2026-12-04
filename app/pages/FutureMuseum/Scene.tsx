@@ -29,8 +29,6 @@ import type {
   InteractableData,
   PlayerApi,
   PedestalId,
-  RoomSignId,
-  RoomSignsState,
 } from "./types";
 
 // The casino platform is far from the museum, so both collider sets can stay active
@@ -54,8 +52,6 @@ interface SceneProps {
   onInteract?: (target: InteractableData, object: THREE.Object3D) => void;
   onRegisterLockTrigger: (trigger: (() => void) | null) => void;
   exhibits?: Partial<Record<PedestalId, ReactNode>>;
-  roomSigns: RoomSignsState;
-  onEditSign: (signId: RoomSignId) => void;
   onSelectExhibit: (exhibit: ExhibitMetadata) => void;
   onRegisterPlayerApi: (api: PlayerApi | null) => void;
   zone: WorldZone;
@@ -68,8 +64,6 @@ export function Scene({
   onInteract,
   onRegisterLockTrigger,
   exhibits,
-  roomSigns,
-  onEditSign,
   onSelectExhibit,
   onRegisterPlayerApi,
   zone,
@@ -130,7 +124,7 @@ export function Scene({
         <Pedestals theme={theme} exhibits={mountedExhibits} />
 
         {/* 3 customizable doorway signs announcing the Left, Back, and Right rooms */}
-        <RoomSigns theme={theme} signs={roomSigns} onEditSign={onEditSign} />
+        <RoomSigns theme={theme} />
 
         {/* Portal to the sky casino: Apex Sanctum far wall, right of the Mars pedestal */}
         <CasinoPortal

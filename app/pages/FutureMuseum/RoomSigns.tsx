@@ -2,13 +2,11 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { NeonThemeMaterials } from "./neonTheme";
-import type { InteractableData, RoomSignContent, RoomSignId, RoomSignsState } from "./types";
-
-export const ROOM_SIGN_STORAGE_KEY = "zigottos:future-museum:room-signs:v2";
+import type { RoomSignContent, RoomSignId, RoomSignsState } from "./types";
 
 /**
  * Default text shown on the 3 room doorway signs.
- * Edit these defaults in code or update them live in-app via the sign editor.
+ * Fixed room titles (edit them here; visitors cannot change them).
  */
 export const DEFAULT_ROOM_SIGNS: RoomSignsState = {
   left: {
@@ -58,44 +56,6 @@ export const ROOM_SIGN_PLACEMENTS: readonly RoomSignPlacement[] = [
     rotation: [0, -Math.PI / 2, 0],
   },
 ] as const;
-
-export function loadRoomSigns(): RoomSignsState {
-  if (typeof window === "undefined") return DEFAULT_ROOM_SIGNS;
-  try {
-    const raw = window.localStorage.getItem(ROOM_SIGN_STORAGE_KEY);
-    if (!raw) return DEFAULT_ROOM_SIGNS;
-    const parsed = JSON.parse(raw) as Partial<RoomSignsState>;
-    return {
-      left: {
-        title: typeof parsed.left?.title === "string" ? parsed.left.title : DEFAULT_ROOM_SIGNS.left.title,
-        subtitle:
-          typeof parsed.left?.subtitle === "string" ? parsed.left.subtitle : DEFAULT_ROOM_SIGNS.left.subtitle,
-      },
-      back: {
-        title: typeof parsed.back?.title === "string" ? parsed.back.title : DEFAULT_ROOM_SIGNS.back.title,
-        subtitle:
-          typeof parsed.back?.subtitle === "string" ? parsed.back.subtitle : DEFAULT_ROOM_SIGNS.back.subtitle,
-      },
-      right: {
-        title:
-          typeof parsed.right?.title === "string" ? parsed.right.title : DEFAULT_ROOM_SIGNS.right.title,
-        subtitle:
-          typeof parsed.right?.subtitle === "string" ? parsed.right.subtitle : DEFAULT_ROOM_SIGNS.right.subtitle,
-      },
-    };
-  } catch {
-    return DEFAULT_ROOM_SIGNS;
-  }
-}
-
-export function saveRoomSigns(signs: RoomSignsState): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(ROOM_SIGN_STORAGE_KEY, JSON.stringify(signs));
-  } catch {
-    // Ignore storage quota / private mode failures gracefully
-  }
-}
 
 const SIGN_WIDTH = 5.2;
 const SIGN_HEIGHT = 1.45;
@@ -230,7 +190,6 @@ interface SingleRoomSignProps {
   panelGeometry: THREE.BufferGeometry;
   panelEdgesGeometry: THREE.BufferGeometry;
   textPlaneGeometry: THREE.BufferGeometry;
-  onEditSign: (signId: RoomSignId) => void;
 }
 
 function SingleRoomSign({
@@ -240,7 +199,6 @@ function SingleRoomSign({
   panelGeometry,
   panelEdgesGeometry,
   textPlaneGeometry,
-  onEditSign,
 }: SingleRoomSignProps) {
   const textMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
 
@@ -261,22 +219,11 @@ function SingleRoomSign({
     mat.color.copy(theme.currentColor).multiplyScalar(1.42);
   });
 
-  const interactable: InteractableData = useMemo(
-    () => ({
-      id: `room-sign-${placement.id}`,
-      label: placement.roomLabel,
-      actionHint: `Edit Sign (${content.title.trim() || placement.roomLabel})`,
-      onInteract: () => onEditSign(placement.id),
-    }),
-    [placement.id, placement.roomLabel, content.title, onEditSign]
-  );
-
   return (
     <group
       name={`room-sign-${placement.id}`}
       position={placement.position}
       rotation={placement.rotation}
-      userData={{ interactable }}
     >
       {/* Matte-black brutalist signboard body */}
       <mesh geometry={panelGeometry} material={theme.matteBlack} />
@@ -299,11 +246,10 @@ function SingleRoomSign({
 
 interface RoomSignsProps {
   theme: NeonThemeMaterials;
-  signs: RoomSignsState;
-  onEditSign: (signId: RoomSignId) => void;
+  signs?: RoomSignsState;
 }
 
-export function RoomSigns({ theme, signs, onEditSign }: RoomSignsProps) {
+export function RoomSigns({ theme, signs = DEFAULT_ROOM_SIGNS }: RoomSignsProps) {
   const { panelGeometry, panelEdgesGeometry, textPlaneGeometry } = useMemo(() => {
     const panel = new THREE.BoxGeometry(SIGN_WIDTH, SIGN_HEIGHT, SIGN_DEPTH);
     const panelEdges = new THREE.EdgesGeometry(panel, 18);
@@ -334,7 +280,6 @@ export function RoomSigns({ theme, signs, onEditSign }: RoomSignsProps) {
           panelGeometry={panelGeometry}
           panelEdgesGeometry={panelEdgesGeometry}
           textPlaneGeometry={textPlaneGeometry}
-          onEditSign={onEditSign}
         />
       ))}
     </group>
