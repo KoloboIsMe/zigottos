@@ -17,7 +17,7 @@ const EPAISSEUR = 40; // cm, épaisseur par défaut des objets posés ou suspend
 // Le navigateur dessine un plan 3D à sa taille d'origine puis l'agrandit quand
 // on s'approche : le texte et les dessins deviennent flous. Les plans « nets »
 // sont donc dessinés NETTETE fois plus grands, puis réduits en 3D.
-const NETTETE = 3;
+const NETTETE = 2; // chaque cran coûte cher au GPU (pixels × NETTETE²)
 
 // Un plan de w × h, centré en (x, y, z), tourné de ry (autour de la verticale)
 // puis de rx. Sans rotation, sa face visible regarde vers +z.

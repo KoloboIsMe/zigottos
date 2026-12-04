@@ -41,10 +41,11 @@ const TOUCHES_MOUVEMENT = new Set([
   "KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight",
 ]);
 
-// Octet flotte devant le visiteur, sur le côté, et le suit en douceur
+// Octet flotte devant le visiteur, sur la droite (hors du centre de l'écran),
+// et le suit en douceur
 const OCTET = {
-  avant: 165, // cm devant le visiteur
-  cote: 85, // cm sur le côté (à droite, ou à gauche si un mur gêne)
+  avant: 150, // cm devant le visiteur
+  cote: 125, // cm sur le côté (à droite ; plus près, puis à gauche si un mur gêne)
   vol: 125, // cm entre le sol et le bas de l'écran
   taille: 0.75, // l'écran d'Octet mesure 64 cm de large, on le réduit
   souplesse: 2.8, // plus c'est grand, plus il rattrape vite sa place
@@ -151,10 +152,12 @@ export default function Visite3D({
     const o = octet.current;
     const a = (c.yaw * Math.PI) / 180;
     const [fx, fz, rx, rz] = [Math.sin(a), -Math.cos(a), Math.cos(a), Math.sin(a)];
+    // Toujours à environ 40° du regard : il reste sur le bord de l'écran
     const places = [
       [OCTET.avant, OCTET.cote],
+      [OCTET.avant * 0.6, OCTET.cote * 0.6],
       [OCTET.avant, -OCTET.cote],
-      [OCTET.avant * 0.7, 0],
+      [OCTET.avant * 0.6, -OCTET.cote * 0.6],
     ];
     let tx = c.x + fx * 60;
     let tz = c.z + fz * 60;

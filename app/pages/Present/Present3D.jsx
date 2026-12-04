@@ -117,7 +117,7 @@ function Exposition({ s, expo, actif }) {
             d={4}
             fond="linear-gradient(90deg, #c9ced8, #eef1f6, #b9bfcb)"
             fonds={{ avant: "linear-gradient(160deg, #ffffff, #eef1f7)" }}
-            nettete={6}
+            nettete={3}
             className="p3-plan-cartel"
             avant={<Cartel s={s} actif={actif} />}
           />
