@@ -1,15 +1,17 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { WiiWindows, type WiiState } from "./wii";
 import { useExit } from "./sim";
+import type { MuseumObjectData } from "./museum";
 
 /* ── Shared types ──────────────────────────────────────────── */
 export type FbTab = "feed" | "histoire" | "impact" | "chiffres";
+export type DesktopIcon = "ie" | "iphone" | "wii";
 export interface WorkspaceState {
-  selected: "ie" | "wii" | null; // highlighted desktop icon
+  selected: DesktopIcon | null;  // highlighted desktop icon
   ie: "closed" | "loading" | "facebook";
   typed: string;                 // address bar while loading
   fbTab: FbTab;
-  wii: WiiState;
+  iphone: boolean;               // the iPhone window is open
+  front: "ie" | "iphone";        // which window is on top
 }
 
 /* ── Clock ─────────────────────────────────────────────────── */
@@ -84,12 +86,13 @@ export function XpWelcome() {
   );
 }
 
-/* ── 3. Workspace: desktop, IE/Facebook and the Wii windows ── */
-/* Purely presentational: the tour director (XpToIphone.tsx) owns the state.
-   Elements carry data-sim="…" so the fake cursor can find them. */
-export function XpWorkspace({ s }: { s: WorkspaceState }) {
+/* ── 3. Workspace: desktop, IE/Facebook and the iPhone window ── */
+/* Purely presentational: XpToIphone.tsx owns the state. The visitor uses
+   the desktop with their own mouse: elements carry data-sim="…", which
+   XpToIphone.tsx reads to know what was clicked. */
+export function XpWorkspace({ s, iphone }: { s: WorkspaceState; iphone: MuseumObjectData }) {
   const ie = useExit(s.ie === "closed" ? null : s.ie);
-  const wiiOpen = s.wii.explorer || s.wii.props;
+  const phone = useExit(s.iphone ? true : null);
 
   return (
     <div className="xp-desktop">
@@ -100,12 +103,14 @@ export function XpWorkspace({ s }: { s: WorkspaceState }) {
         <XpIcon label="Mes documents" cls="xp-ico-docs" />
         <XpIcon label="Corbeille" cls="xp-ico-trash" />
         <XpIcon label="Internet Explorer" cls="xp-ico-ie" sim="icon-ie" selected={s.selected === "ie"} />
+        <XpIcon label="iPhone" cls="xp-ico-iphone" sim="icon-iphone" selected={s.selected === "iphone"} />
         <XpIcon label="Nintendo Wii" cls="xp-ico-wii" sim="icon-wii" selected={s.selected === "wii"} />
       </div>
 
       {ie.shown && (
         <IeWindow
           leaving={ie.leaving}
+          front={s.front === "ie"}
           title={ie.shown === "facebook" ? "facebook — Microsoft Internet Explorer" : "Microsoft Internet Explorer"}
           address={ie.shown === "facebook" ? "http://www.facebook.com" : s.typed}
           typing={ie.shown === "loading"}
@@ -122,9 +127,9 @@ export function XpWorkspace({ s }: { s: WorkspaceState }) {
         </IeWindow>
       )}
 
-      <WiiWindows s={s.wii} />
+      {phone.shown && <IphoneWindow plaque={iphone} leaving={phone.leaving} front={s.front === "iphone"} />}
 
-      <XpTaskbar tasks={[s.ie !== "closed" && "Internet Explorer", wiiOpen && "Nintendo Wii"]} />
+      <XpTaskbar tasks={[s.ie !== "closed" && "Internet Explorer", s.iphone && "iPhone"]} />
     </div>
   );
 }
@@ -167,12 +172,12 @@ function XpTaskbar({ tasks }: { tasks: (string | false)[] }) {
 
 /* ── IE6 window ────────────────────────────────────────────── */
 function IeWindow({
-  title, address, typing, status, loading, leaving, children,
+  title, address, typing, status, loading, leaving, front, children,
 }: {
-  leaving: boolean; title: string; address: string; typing: boolean; status: string; loading: boolean; children: ReactNode;
+  leaving: boolean; front: boolean; title: string; address: string; typing: boolean; status: string; loading: boolean; children: ReactNode;
 }) {
   return (
-    <div className={`ie-window${leaving ? " win-leaving" : ""}`}>
+    <div className={`ie-window${leaving ? " win-leaving" : ""}`} data-sim="ie-window" style={{ zIndex: front ? 12 : 11 }}>
       <div className="ie-titlebar">
         <span className="ie-title">{title}</span>
         <div className="ie-winbtns">
@@ -388,6 +393,48 @@ function FbPost({ seed, name, time, text, likes, comments }:
           <span className="fb-action">{comments} commentaires</span>
           <span className="fb-action">Partager</span>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── iPhone window: the phone itself, and its museum label ──── */
+function IphoneWindow({ plaque, leaving, front }: { plaque: MuseumObjectData; leaving: boolean; front: boolean }) {
+  return (
+    <div className={`xpi-window${leaving ? " win-leaving" : ""}`} data-sim="iphone-window" style={{ zIndex: front ? 12 : 11 }}>
+      <div className="ie-titlebar">
+        <div className="wii-titlebar-left">
+          <span className="xpi-titlebar-icon" />
+          <span className="ie-title">{plaque.name}</span>
+        </div>
+        <div className="ie-winbtns">
+          <span className="ie-btn ie-min">_</span>
+          <span className="ie-btn ie-max">□</span>
+          <span className="ie-btn ie-close" data-sim="iphone-close">✕</span>
+        </div>
+      </div>
+      <div className="xpi-body">
+        <div className="xpi-stage">
+          <div className="xpi-phone">
+            <span className="xpi-speaker" />
+            <div className="xpi-screen">
+              <IphoneScreen baseDelay={0.25} />
+            </div>
+            <span className="xpi-home" />
+          </div>
+        </div>
+        <aside className="xpi-plaque" aria-label={`Cartel : ${plaque.name}`}>
+          <div className="xpi-plaque-number">{plaque.inventoryNumber}</div>
+          <h3>{plaque.name}</h3>
+          <div className="xpi-plaque-year">{plaque.year}</div>
+          <hr />
+          <p>{plaque.plaque.descriptionHistorique}</p>
+          <p><em>{plaque.plaque.pourquoiCestImportant}</em></p>
+        </aside>
+      </div>
+      <div className="ie-statusbar">
+        <span>Apple · 2007</span>
+        <span className="ie-zone">Poste de travail</span>
       </div>
     </div>
   );

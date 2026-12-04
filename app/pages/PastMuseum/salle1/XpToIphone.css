@@ -1349,3 +1349,302 @@
   .wii-explorer { left: 12px; right: 12px; width: auto; }
   .wii-dialog { left: 12px; right: 12px; width: auto; }
 }
+/* ════════════════════════════════════════════════════════════
+   Bureau libre : le visiteur utilise sa propre souris
+   ════════════════════════════════════════════════════════════ */
+.xti-scene--xp-desktop .xp-icon,
+.xti-scene--xp-desktop .ie-btn.ie-close,
+.xti-scene--xp-desktop .fb-left-item:not(.fb-left-item--inert) {
+  cursor: pointer;
+}
+.xti-scene--xp-desktop .xp-icon:hover:not(.xp-icon--selected) {
+  background: rgba(49, 106, 197, 0.18);
+}
+
+/* L'icône de l'iPhone : un petit téléphone noir à l'écran bleu */
+.xp-ico-iphone {
+  width: 22px;
+  margin: 0 8px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 50% 92%, #555 0 2px, transparent 2.5px),
+    linear-gradient(#2c4f9e, #13254d) 3px 5px / 16px 26px no-repeat,
+    linear-gradient(#3a3a3d, #0d0d0f);
+  border: 1px solid #9aa0a8;
+  box-shadow: inset 0 0 0 1px #000;
+}
+
+/* La bulle d'aide de Windows XP, au-dessus de l'horloge */
+.xp-bulle {
+  position: absolute;
+  right: 10px;
+  bottom: 42px;
+  z-index: 20;
+  width: 250px;
+  padding: 9px 12px;
+  background: #ffffe1;
+  border: 1px solid #000;
+  border-radius: 7px;
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.35);
+  font: 11px/1.4 Tahoma, Arial, sans-serif;
+  color: #000;
+  animation: ie-open 0.3s ease-out 0.6s backwards;
+  pointer-events: none;
+}
+.xp-bulle b {
+  display: block;
+  margin-bottom: 3px;
+}
+.xp-bulle::after {
+  content: "";
+  position: absolute;
+  right: 34px;
+  bottom: -9px;
+  border: 9px solid transparent;
+  border-bottom: 0;
+  border-top-color: #ffffe1;
+  filter: drop-shadow(0 1px 0 #000);
+}
+
+/* La fenêtre de l'iPhone */
+.xpi-window {
+  position: absolute;
+  top: 18px;
+  left: max(100px, calc(50% - 300px));
+  width: min(600px, calc(100% - 120px));
+  bottom: 44px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ece9d8;
+  border: 3px solid #0054e3;
+  border-top-width: 0;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.45);
+  animation: ie-open 0.25s ease-out;
+}
+.xpi-window.win-leaving {
+  animation: win-leave 0.2s ease-in forwards;
+}
+.xpi-titlebar-icon {
+  width: 9px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: linear-gradient(#2c4f9e, #13254d);
+  box-shadow: 0 0 0 1.5px #222;
+}
+.xpi-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 18px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid #919b9c;
+  margin: 4px;
+}
+.xpi-stage {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+}
+/* Le premier iPhone : aluminium, verre noir, bouton rond */
+.xpi-phone {
+  position: relative;
+  /* L'écran garde la taille de l'écran d'accueil (224 × 336), puis tout
+     le téléphone est réduit pour tenir dans la fenêtre */
+  width: 244px;
+  height: 444px;
+  padding: 48px 10px 60px;
+  border-radius: 34px;
+  zoom: 0.82;
+  background: linear-gradient(145deg, #2a2a2d, #050506 60%);
+  box-shadow: 0 0 0 3px #c9ccd1, 0 0 0 4px #8d9097, 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.xpi-speaker {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: #2b2b2f;
+  box-shadow: inset 0 1px 1px #000;
+}
+.xpi-screen {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.xpi-home {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1a1a1c 55%, #2e2e32);
+  box-shadow: inset 0 0 0 1px #444;
+}
+.xpi-home::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1.5px solid #8d8d92;
+  border-radius: 3px;
+}
+/* Le cartel, à côté du téléphone */
+.xpi-plaque {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 14px 16px;
+  background: #faf6ea;
+  border: 1px solid #d8cfb4;
+  font: 12.5px/1.5 Georgia, "Times New Roman", serif;
+  color: #2a241a;
+}
+.xpi-plaque-number {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a7c5a;
+}
+.xpi-plaque h3 {
+  margin: 4px 0 0;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.xpi-plaque-year {
+  font-style: italic;
+  color: #6b5f45;
+}
+.xpi-plaque hr {
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid #d8cfb4;
+}
+.xpi-plaque p {
+  margin: 0 0 9px;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Le jeu Wii se lance, puis mène au musée
+   ════════════════════════════════════════════════════════════ */
+.wii-jeu {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-rows: 1fr auto auto auto auto 1fr;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  background: radial-gradient(ellipse at 50% 40%, #ffffff, #e9eef3 70%, #d5dde5);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  color: #5b6470;
+  cursor: none;
+  animation: wii-allume 0.6s ease-out;
+}
+@keyframes wii-allume {
+  from {
+    opacity: 0;
+    background: #000;
+  }
+}
+.wii-jeu-console {
+  position: absolute;
+  left: 6%;
+  bottom: 8%;
+  width: 180px;
+  opacity: 0.9;
+}
+.wii-jeu-art {
+  width: 100%;
+}
+.wii-jeu-logo {
+  grid-row: 2;
+  font: 700 64px/1 "Arial Rounded MT Bold", "Helvetica Rounded", Arial, sans-serif;
+  letter-spacing: -0.02em;
+  color: #9aa1aa;
+}
+/* Le disque du jeu, qui tourne dans la console */
+.wii-jeu-disque {
+  grid-row: 3;
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin: 8px 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0 13%, #c9ced6 13.5% 15%, transparent 15.5%),
+    conic-gradient(from 0deg, #f3f6fa, #c9e4ff, #f6e4ff, #fff6c9, #d8f7e6, #f3f6fa);
+  box-shadow: 0 6px 22px rgba(60, 90, 130, 0.25), inset 0 0 0 2px #fff;
+  animation: wii-tourne 1.1s linear infinite;
+}
+.wii-jeu-disque span {
+  position: absolute;
+  top: 22px;
+  font: 700 13px "IM Fell English", Georgia, serif;
+  color: #5b4a2a;
+}
+@keyframes wii-tourne {
+  to {
+    rotate: 360deg;
+  }
+}
+.wii-jeu-titre {
+  grid-row: 4;
+  margin: 0;
+  font: 400 26px "IM Fell English", Georgia, serif;
+  color: #3c4450;
+}
+.wii-jeu-astuce {
+  grid-row: 5;
+  margin: 0;
+  max-width: 460px;
+  min-height: 2.8em;
+  text-align: center;
+  font-size: 14px;
+  animation: ie-open 0.4s ease-out;
+}
+.wii-jeu-charge {
+  position: absolute;
+  right: 28px;
+  bottom: 22px;
+  margin: 0;
+  font-size: 13px;
+  color: #39a9e0;
+  animation: wii-clignote 1.2s ease-in-out infinite;
+}
+@keyframes wii-clignote {
+  50% {
+    opacity: 0.35;
+  }
+}
+/* Fondu au blanc juste avant d'entrer dans le musée */
+.wii-jeu-blanc {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: wii-blanc 0.9s ease-in 5.3s forwards;
+}
+@keyframes wii-blanc {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wii-jeu-disque {
+    animation: none;
+  }
+}
