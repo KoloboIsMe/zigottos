@@ -21,6 +21,9 @@ export function pocketColor(n: number): PocketColor {
 
 export type RouletteBet =
   | { kind: "straight"; number: number }
+  /** Split (2), street / trio (3), corner / first four (4), six line (6) */
+  | { kind: "inside"; numbers: number[] }
+  | { kind: "column"; column: 1 | 2 | 3 }
   | { kind: "color"; color: "red" | "black" }
   | { kind: "parity"; parity: "even" | "odd" }
   | { kind: "half"; half: "low" | "high" }
@@ -31,7 +34,11 @@ export function betPayout(bet: RouletteBet): number {
   switch (bet.kind) {
     case "straight":
       return 35;
+    case "inside":
+      // 17, 11, 8, 5 for 2, 3, 4, 6 numbers: the standard European odds
+      return 36 / bet.numbers.length - 1;
     case "dozen":
+    case "column":
       return 2;
     default:
       return 1;
@@ -51,12 +58,21 @@ export function isWinningBet(bet: RouletteBet, n: number): boolean {
       return n !== 0 && (n <= 18 ? "low" : "high") === bet.half;
     case "dozen":
       return n !== 0 && Math.ceil(n / 12) === bet.dozen;
+    case "inside":
+      return bet.numbers.includes(n);
+    case "column":
+      return n !== 0 && ((n - 1) % 3) + 1 === bet.column;
   }
 }
 
 /** Credits returned to the player for a resolved bet (0 when lost, stake + winnings when won) */
 export function settleBet(bet: RouletteBet, stake: number, n: number): number {
   return isWinningBet(bet, n) ? stake * (betPayout(bet) + 1) : 0;
+}
+
+/** Total credits returned for several bets placed on the same spin */
+export function settleBets(bets: readonly { bet: RouletteBet; stake: number }[], n: number): number {
+  return bets.reduce((sum, { bet, stake }) => sum + settleBet(bet, stake, n), 0);
 }
 
 /** Uniformly random winning pocket index in `WHEEL_ORDER` */

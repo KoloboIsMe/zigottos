@@ -1,5 +1,5 @@
 import type { Outcome } from "./blackjackLogic";
-import type { PocketColor, RouletteBet } from "./rouletteLogic";
+import type { PocketColor } from "./rouletteLogic";
 
 /** French interface strings of the sky casino (fictional credits only) */
 export const CASINO_TEXT = {
@@ -28,6 +28,25 @@ export const CASINO_TEXT = {
     result: (n: number, color: PocketColor) => `Résultat : ${n} ${COLOR_LABEL[color]}`,
     won: (amount: number) => `Gagné ! Vous récupérez ${amount} crédits.`,
     lost: "Perdu.",
+    tableLabel: "Tapis de roulette",
+    insideLabel: "Numéros, chevaux, transversales, carrés et sixains",
+    chips: "Jeton",
+    chipValue: (value: number) => `Jeton de ${value} crédits`,
+    totalStake: "Mise totale",
+    history: "Derniers numéros",
+    noHistory: "Aucun tirage",
+    clear: "Effacer",
+    undo: "Annuler",
+    rebet: "Rejouer",
+    double: "Doubler",
+    placeBets: "Placez vos jetons sur le tapis, puis lancez la roue.",
+    noMoreBets: "Rien ne va plus…",
+    betOn: (label: string, amount: number) => (amount > 0 ? `${label} — mise ${amount}` : label),
+    totalResult: (stake: number, payout: number) =>
+      payout > 0 ? `Gagné : ${payout} crédits pour ${stake} misés.` : `Perdu : ${stake} crédits misés.`,
+    help:
+      "Clic : poser un jeton. Clic droit : retirer la mise. Au clavier, flèches pour parcourir le tapis, Entrée pour miser, Suppr pour retirer.",
+    columnShort: "2 à 1",
   },
   blackjack: {
     title: "Blackjack",
@@ -58,21 +77,6 @@ export const CASINO_TEXT = {
 
 const COLOR_LABEL: Record<PocketColor, string> = { green: "vert", red: "rouge", black: "noir" };
 
-export type BetKind = RouletteBet["kind"];
-
-/** Options of the roulette bet selector (value → label, payout shown to the player) */
-export const BET_OPTIONS: { value: string; label: string; bet: RouletteBet | null }[] = [
-  { value: "straight", label: "Plein (un numéro) — paie 35 pour 1", bet: null },
-  { value: "red", label: "Rouge — paie 1 pour 1", bet: { kind: "color", color: "red" } },
-  { value: "black", label: "Noir — paie 1 pour 1", bet: { kind: "color", color: "black" } },
-  { value: "even", label: "Pair — paie 1 pour 1", bet: { kind: "parity", parity: "even" } },
-  { value: "odd", label: "Impair — paie 1 pour 1", bet: { kind: "parity", parity: "odd" } },
-  { value: "low", label: "Manque (1-18) — paie 1 pour 1", bet: { kind: "half", half: "low" } },
-  { value: "high", label: "Passe (19-36) — paie 1 pour 1", bet: { kind: "half", half: "high" } },
-  { value: "dozen1", label: "1re douzaine (1-12) — paie 2 pour 1", bet: { kind: "dozen", dozen: 1 } },
-  { value: "dozen2", label: "2e douzaine (13-24) — paie 2 pour 1", bet: { kind: "dozen", dozen: 2 } },
-  { value: "dozen3", label: "3e douzaine (25-36) — paie 2 pour 1", bet: { kind: "dozen", dozen: 3 } },
-];
 
 const SUIT_LABEL = { spades: "pique", hearts: "cœur", diamonds: "carreau", clubs: "trèfle" } as const;
 const RANK_LABEL: Record<string, string> = { A: "As", J: "Valet", Q: "Dame", K: "Roi" };

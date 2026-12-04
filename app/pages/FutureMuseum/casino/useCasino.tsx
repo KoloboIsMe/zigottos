@@ -13,9 +13,9 @@ import {
 } from "./blackjackLogic";
 import { BlackjackPanel } from "./BlackjackPanel";
 import { CASINO, casinoPos, MUSEUM_CASINO_PORTAL } from "./casinoConstants";
-import { RoulettePanel, type RouletteResult } from "./RoulettePanel";
+import { RoulettePanel, type PlacedBet, type RouletteResult } from "./RoulettePanel";
 import type { RouletteSpin } from "./RouletteWheel";
-import { WHEEL_ORDER, pocketColor, settleBet, spinPocketIndex, type RouletteBet } from "./rouletteLogic";
+import { WHEEL_ORDER, pocketColor, settleBets, spinPocketIndex } from "./rouletteLogic";
 import { useCasinoBalance } from "./useCasinoBalance";
 
 type CasinoPanel = "roulette" | "blackjack" | null;
@@ -77,17 +77,21 @@ export function useCasino({ playerApiRef, lockTriggerRef, onPanelOpen }: UseCasi
   // --- Roulette ---
   const [spin, setSpin] = useState<RouletteSpin | null>(null);
   const [rouletteResult, setRouletteResult] = useState<RouletteResult | null>(null);
-  const pendingBet = useRef<{ id: number; bet: RouletteBet; stake: number; pocketIndex: number } | null>(null);
+  const [history, setHistory] = useState<number[]>([]);
+  const [lastBets, setLastBets] = useState<PlacedBet[]>([]);
+  const pendingBet = useRef<{ id: number; bets: PlacedBet[]; stake: number; pocketIndex: number } | null>(null);
   const spinCounter = useRef(0);
 
+  /** All chips on the table are staked at once; the payout is added when the ball lands */
   const spinRoulette = useCallback(
-    (bet: RouletteBet, stake: number) => {
-      if (pendingBet.current || stake > balance) return;
+    (bets: PlacedBet[]) => {
+      const stake = bets.reduce((sum, b) => sum + b.amount, 0);
+      if (pendingBet.current || stake <= 0 || stake > balance) return;
       updateBalance(-stake);
       const id = ++spinCounter.current;
       const pocketIndex = spinPocketIndex();
-      pendingBet.current = { id, bet, stake, pocketIndex };
-      setRouletteResult(null);
+      pendingBet.current = { id, bets, stake, pocketIndex };
+      setLastBets(bets);
       setSpin({ id, pocketIndex });
     },
     [balance, updateBalance]
@@ -99,9 +103,13 @@ export function useCasino({ playerApiRef, lockTriggerRef, onPanelOpen }: UseCasi
       if (!pending || pending.id !== id) return;
       pendingBet.current = null;
       const n = WHEEL_ORDER[pending.pocketIndex];
-      const payout = settleBet(pending.bet, pending.stake, n);
+      const payout = settleBets(
+        pending.bets.map((b) => ({ bet: b.spot.bet, stake: b.amount })),
+        n
+      );
       if (payout > 0) updateBalance(payout);
-      setRouletteResult({ number: n, color: pocketColor(n), payout });
+      setRouletteResult({ id, number: n, color: pocketColor(n), stake: pending.stake, payout });
+      setHistory((prev) => [n, ...prev].slice(0, CASINO.roulette.historyLength));
     },
     [updateBalance]
   );
@@ -135,8 +143,8 @@ export function useCasino({ playerApiRef, lockTriggerRef, onPanelOpen }: UseCasi
       exitPointerLock();
       onPanelOpen();
       if (next === "roulette") {
-        const [x, y, z] = casinoPos(...CASINO.roulette.wheel.position);
-        playerApiRef.current?.faceTowards(x + CASINO.roulette.panelLookOffsetX, y, z);
+        const [x, , z] = casinoPos(...CASINO.roulette.wheel.position);
+        playerApiRef.current?.faceTowards(x, CASINO.roulette.panelLookY, z);
       }
       setPanel(next);
     },
@@ -166,6 +174,8 @@ export function useCasino({ playerApiRef, lockTriggerRef, onPanelOpen }: UseCasi
         balance={balance}
         spinning={pendingBet.current !== null}
         result={rouletteResult}
+        history={history}
+        lastBets={lastBets}
         onSpin={spinRoulette}
         onResetBalance={resetBalance}
         onClose={closePanel}
