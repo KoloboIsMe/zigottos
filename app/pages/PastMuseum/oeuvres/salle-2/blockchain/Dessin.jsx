@@ -39,7 +39,7 @@ function Volume({ x, haut, cuir, numero, genesis }) {
 
       {/* Pièce de titre : numéro du bloc */}
       <rect x={x + 4} y={haut + 16} width={LARGEUR - 8} height="22" fill="#1E100A" stroke={or} strokeWidth="0.8" />
-      <text x={milieu} y={haut + 32} textAnchor="middle" fontSize="13" fill={or} fontFamily="Georgia, serif">
+      <text x={milieu} y={haut + 32} textAnchor="middle" fontSize="13" fill={or} fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif">
         {numero}
       </text>
 
@@ -47,7 +47,7 @@ function Volume({ x, haut, cuir, numero, genesis }) {
       {genesis ? (
         <>
           <circle cx={milieu} cy={ySceau} r="9" fill="none" stroke={or} strokeWidth="1.4" />
-          <text x={milieu} y={ySceau + 5} textAnchor="middle" fontSize="13" fill={or} fontFamily="Georgia, serif">
+          <text x={milieu} y={ySceau + 5} textAnchor="middle" fontSize="13" fill={or} fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif">
             ₿
           </text>
         </>
@@ -124,7 +124,7 @@ export default function BibliothequeBlockchain() {
         <polygon points="20,44 120,22 220,44" fill="none" stroke="#3A2410" strokeWidth="1" />
         <rect x="4" y="44" width="232" height="13" fill="#6B4423" />
         <rect x="70" y="45" width="100" height="11" rx="1.5" fill={OR} />
-        <text x="120" y="54" textAnchor="middle" fontSize="11" fill="#3A2410" fontFamily="Georgia, serif" letterSpacing="3">
+        <text x="120" y="54" textAnchor="middle" fontSize="11" fill="#3A2410" fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif" letterSpacing="3">
           BLOCKCHAIN
         </text>
 
@@ -139,7 +139,7 @@ export default function BibliothequeBlockchain() {
 
         {/* Le bloc suivant, en train de s'écrire */}
         <rect x="176" y="112" width="28" height="114" fill="none" stroke={OR} strokeWidth="1" strokeDasharray="3 3" opacity="0.75" />
-        <text x="190" y="132" textAnchor="middle" fontSize="13" fill={OR} opacity="0.7" fontFamily="Georgia, serif">IV</text>
+        <text x="190" y="132" textAnchor="middle" fontSize="13" fill={OR} opacity="0.7" fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif">IV</text>
         <path d="M191 210 Q197 176 213 146" stroke="#E8DCC0" strokeWidth="1.6" fill="none" />
         <path d="M196 186 Q206 168 213 146 Q202 160 194 182 Z" fill="#E8DCC0" opacity="0.85" />
         <rect x="183" y="214" width="16" height="12" rx="2" fill="#151515" />
@@ -170,7 +170,7 @@ export default function BibliothequeBlockchain() {
         {/* Tiroir avec le vrai début du numéro (hash) du bloc Genesis */}
         <rect x="22" y="254" width="196" height="30" fill="#5C3A1A" stroke="#3A2410" />
         <rect x="40" y="261" width="160" height="16" fill={OR} />
-        <text x="120" y="273" textAnchor="middle" fontSize="11" fill="#3A2410" fontFamily="Georgia, serif">
+        <text x="120" y="273" textAnchor="middle" fontSize="11" fill="#3A2410" fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif">
           N° 000000000019d6…
         </text>
 

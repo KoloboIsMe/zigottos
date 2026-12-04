@@ -19,10 +19,15 @@ PastMuseum/
 │   ├── Salle.jsx        Une salle complète (décor, œuvre, cartel, navigation)
 │   ├── Oeuvre.jsx       Le <svg> d'une œuvre et ses métadonnées
 │   ├── Cartel.jsx       Le panneau explicatif, généré depuis la fiche
-│   └── decor/           Mur, lambris, sol et mobilier
+│   ├── decor/           Mur, lambris, sol et mobilier
+│   └── visite/          La visite en 3D (vue à la première personne)
+│       ├── Visite.jsx   Caméra, commandes, mini-plan, cartel de l'œuvre regardée
+│       ├── Piece.jsx    Une salle en 3D : murs, portes, sol, œuvres, socles, bancs
+│       └── plan3d.js    Le plan calculé depuis les données, et les collisions
 ├── patines/             Filtres de vieillissement SVG, un par style de salle
 ├── styles/
-│   └── musee.css        Styles communs à toutes les salles (responsive)
+│   ├── musee.css        Styles communs à toutes les salles (responsive)
+│   └── visite.css       Styles de la visite 3D
 └── oeuvres/
     ├── index.js         Registre : rassemble les salles
     ├── salle-2/         Une salle = un dossier
@@ -34,6 +39,25 @@ PastMuseum/
     ├── salle-5/
     └── salle-6/
 ```
+
+## La visite 3D
+
+Le bouton « Visite 3D » du plan fait entrer dans le musée en vue à la première
+personne : un hall d'entrée, puis les salles en enfilade. Tout est en CSS 3D
+(aucune bibliothèque) et se construit à partir des mêmes données :
+
+- une œuvre est placée selon `presentation.accroche` : `mur` (murs latéraux,
+  gauche puis droite), `socle` (sur un socle au milieu), `plafond` (suspendue) ;
+- les couleurs, le sol et les bancs viennent du décor de la salle ;
+- une salle sans œuvre affiche un chevalet « Salle en préparation ».
+
+Une œuvre ajoutée dans `oeuvres/` apparaît donc aussi dans la visite, sans
+rien changer dans `composants/visite/`.
+
+Commandes : clic pour prendre la souris, ZQSD / WASD ou flèches pour marcher,
+Maj pour presser le pas, E pour voir une œuvre de près, 1 à 6 pour changer de
+salle, Échap pour libérer la souris. Sur téléphone : manette en bas à gauche
+et glisser pour regarder.
 
 ## Ajouter une œuvre
 

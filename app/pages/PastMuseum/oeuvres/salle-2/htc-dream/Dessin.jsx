@@ -44,7 +44,7 @@ export default function GravureHTCDream() {
         <rect x="33" y="33" width="174" height="264" fill="none" stroke="#4A3826" strokeWidth="0.5" />
 
         {/* En-tête */}
-        <g fontFamily="Georgia, serif" fill={ENCRE}>
+        <g fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif" fill={ENCRE}>
           <text x="38" y="47" fontSize="11" fontStyle="italic">Télécommunication.</text>
           <text x="202" y="47" fontSize="11" fontStyle="italic" textAnchor="end">Pl. XII.</text>
           <text x="120" y="65" textAnchor="middle" fontSize="11" letterSpacing="1.5">TÉLÉPHONE À GLISSIÈRE</text>
@@ -84,7 +84,7 @@ export default function GravureHTCDream() {
         <Clavier />
 
         {/* Lettres, figures, légende, signature */}
-        <g fontFamily="Georgia, serif" fontStyle="italic" fill={ENCRE} fontSize="11">
+        <g fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif" fontStyle="italic" fill={ENCRE} fontSize="11">
           <text x="199" y="95">A</text>
           <text x="199" y="153">B</text>
           <text x="199" y="182">C</text>
