@@ -1,0 +1,39 @@
+/* Mise en page et décor. Tout est préfixé « ocean- » : rien ne déborde sur les musées. */
+.ocean { position: relative; isolation: isolate; display: flex; flex-direction: column;
+  min-height: 100vh; min-height: 100svh; overflow: hidden; overflow: clip; color: #eaf8ff;
+  font-family: "Marcellus", Georgia, serif; }
+
+.ocean-background, .ocean-background i { position: absolute; pointer-events: none; }
+.ocean-background { inset: 0; z-index: -1; overflow: hidden;
+  background: linear-gradient(180deg, #a6e4f4 0%, #5cbbdc 22%, #2383b3 48%, #11487c 72%, #061a3d 90%, #030d26 100%); }
+.ocean-current { width: 90vmax; height: 70vmax; border-radius: 50%; opacity: .5; will-change: transform;
+  animation: ocean-drift 22s ease-in-out infinite alternate; }
+.ocean-current-a { top: -20%; left: -35vmax; background: radial-gradient(closest-side, #7ff0e055, transparent); }
+.ocean-current-b { bottom: -15%; right: -35vmax; background: radial-gradient(closest-side, #3857d955, transparent);
+  animation-duration: 29s; animation-direction: alternate-reverse; }
+.ocean-rays { top: 0; left: -10%; width: 120%; height: min(75vh, 100%); transform-origin: 50% 0; opacity: .55;
+  background: linear-gradient(104deg, transparent 12%, #ffffff40 16%, transparent 22%, transparent 33%, #ffffff2b 36%, transparent 39%,
+    transparent 55%, #ffffff38 61%, transparent 69%, transparent 80%, #ffffff26 83%, transparent 87%);
+  -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent);
+  animation: ocean-shimmer 13s ease-in-out infinite alternate; }
+.ocean-rays-b { opacity: .3; transform: scaleX(-1); animation: ocean-shimmer-mirror 19s ease-in-out infinite alternate; }
+@keyframes ocean-drift { to { transform: translate3d(14vw, 6vh, 0) scale(1.15); } }
+@keyframes ocean-shimmer { from { transform: skewX(-3deg); opacity: .3; } to { transform: skewX(4deg); opacity: .65; } }
+@keyframes ocean-shimmer-mirror { from { transform: scaleX(-1) skewX(-3deg); opacity: .15; } to { transform: scaleX(-1) skewX(3deg); opacity: .38; } }
+
+/* La scène remplit l'écran moins les crédits ; les poissons sont centrés à mi-hauteur. */
+.ocean-stage { flex: 1; display: grid; grid-template-rows: minmax(7rem, 1fr) auto minmax(7rem, 1fr); }
+.ocean-title { align-self: start; justify-self: center; margin: 0; padding: clamp(1.5rem, 5vh, 3.5rem) 1rem 1rem;
+  text-align: center; text-wrap: balance; font-weight: 400; font-size: clamp(1.6rem, 1rem + 2.2vw, 2.75rem);
+  line-height: 1.2; letter-spacing: .02em; color: #052a45; text-shadow: 0 1px 12px #ffffffa6; }
+
+.ocean-credits { padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); text-align: center; text-wrap: balance;
+  font-family: "Inter", system-ui, sans-serif; font-size: .8rem; line-height: 1.6; color: #b4cbe6; }
+
+.ocean-veil { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #11487c 0%, #030d26 75%); }
+.ocean-is-leaving .ocean-veil { opacity: 1; transition: opacity .5s ease-in .5s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean-current, .ocean-rays { animation: none; }
+}
