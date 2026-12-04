@@ -1,0 +1,1015 @@
+/* Le Présent en 3D (Present3D.jsx). Le moteur et ses styles de base viennent
+   du musée du Passé (styles/visite.css) ; ici, tout est repeint : nuit, verre,
+   lumière froide, et la typographie de la frise (app/routes/frise.css). */
+
+.p3-page {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #05060f;
+}
+.visite.p3 {
+  --accent: #7cc4ff;
+  --accent2: #c59bff;
+  color: #f5f7ff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  background: #05060f;
+}
+
+/* Le ciel : nuit profonde, halos colorés et étoiles */
+.p3 .visite-scene {
+  background:
+    radial-gradient(1px 1px at 12% 18%, #fff9, transparent),
+    radial-gradient(1px 1px at 32% 8%, #fff7, transparent),
+    radial-gradient(1.5px 1.5px at 58% 14%, #fffa, transparent),
+    radial-gradient(1px 1px at 77% 22%, #fff8, transparent),
+    radial-gradient(1px 1px at 88% 6%, #fff6, transparent),
+    radial-gradient(1px 1px at 45% 30%, #fff5, transparent),
+    radial-gradient(ellipse 60% 45% at 18% 10%, #2b45ff40, transparent),
+    radial-gradient(ellipse 55% 40% at 85% 20%, #c59bff33, transparent),
+    linear-gradient(#05060f, #0a1030 55%, #05060f);
+}
+
+/* - Une zone de l'avenue - */
+.p3-zone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  --accent: #7cc4ff;
+  --accent2: #c59bff;
+}
+.p3-zone.p3-alerte,
+.p3-zone.p3-rupture {
+  --accent: #ff3b4e;
+  --accent2: #ff8a3d;
+}
+.p3-zone.p3-final {
+  --accent: #ffffff;
+  --accent2: #9aa4c8;
+}
+
+.p3-sol {
+  background:
+    linear-gradient(90deg, transparent calc(50% - 90px), color-mix(in srgb, var(--accent), transparent 88%) 50%, transparent calc(50% + 90px)),
+    linear-gradient(color-mix(in srgb, var(--accent), transparent 82%) 1.5px, transparent 1.5px) 0 0 / 100px 100px,
+    linear-gradient(90deg, color-mix(in srgb, var(--accent), transparent 82%) 1.5px, transparent 1.5px) 0 0 / 100px 100px,
+    #070a1c;
+}
+.p3-bord {
+  background: var(--accent);
+  box-shadow: 0 0 18px var(--accent), 0 0 40px var(--accent);
+  opacity: 0.8;
+}
+.p3-fissures {
+  background:
+    linear-gradient(28deg, transparent 49.6%, #ff3b4e 50%, transparent 50.4%) 10% 20% / 420px 300px no-repeat,
+    linear-gradient(-35deg, transparent 49.5%, #ff3b4ecc 50%, transparent 50.5%) 60% 40% / 520px 380px no-repeat,
+    linear-gradient(80deg, transparent 49.6%, #ff8a3daa 50%, transparent 50.4%) 35% 75% / 360px 340px no-repeat,
+    linear-gradient(-10deg, transparent 49.7%, #ff3b4e 50%, transparent 50.3%) 85% 80% / 400px 260px no-repeat,
+    radial-gradient(ellipse at 50% 50%, #5a000f88, transparent 70%);
+  filter: drop-shadow(0 0 6px #ff3b4e);
+  animation: p3-pouls 1.4s ease-in-out infinite;
+}
+.p3-colonne {
+  background: linear-gradient(transparent, color-mix(in srgb, var(--accent), transparent 30%) 70%, var(--accent));
+  opacity: 0.55;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  filter: blur(2px);
+}
+.p3-flocon {
+  border-radius: 50%;
+  background: radial-gradient(#fff, #ffffff00 70%);
+  opacity: 0.8;
+  animation: p3-neige 9s linear infinite;
+}
+@keyframes p3-neige {
+  from {
+    translate: 0 -200px;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  to {
+    translate: 60px 520px;
+    opacity: 0;
+  }
+}
+@keyframes p3-pouls {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* - Arches de texte au-dessus de l'avenue (début, rupture, fin) - */
+.p3-arche {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  background: none;
+}
+.p3-arche h2 {
+  margin: 0;
+  font-size: 84px;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 750;
+  background: linear-gradient(180deg, #fff 40%, #ffffff88);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 30px color-mix(in srgb, var(--accent), transparent 40%));
+}
+.p3-arche p {
+  margin: 0;
+  font-size: 24px;
+  color: #ccd3ec;
+}
+.p3-arche small {
+  padding: 6px 18px;
+  border: 1px solid #ffffff44;
+  border-radius: 99px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.p3-arche.rupture h2 {
+  color: #ff2d43;
+  background: none;
+  animation: glitch 2.8s steps(1) infinite;
+}
+
+/* - Portes lumineuses vers le Passé et le Futur - */
+.p3-porte {
+  border: 6px solid var(--accent);
+  border-bottom: 0;
+  border-radius: 150px 150px 0 0;
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--accent), transparent 55%), transparent 70%);
+  box-shadow: 0 0 40px var(--accent), inset 0 0 40px var(--accent);
+}
+.p3-porte-titre {
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.p3-porte-titre small {
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #aab2d0;
+}
+.p3-porte-titre span {
+  font-size: 34px;
+  font-weight: 700;
+}
+
+/* La porte du Futur : un portail violet et cyan, ouvert sur les étoiles */
+.p3-porte-futur {
+  border: 8px solid #c59bff;
+  border-bottom: 0;
+  border-radius: 190px 190px 0 0;
+  background:
+    radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 20%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 45% 55%, #fff, transparent),
+    radial-gradient(1px 1px at 80% 65%, #fff, transparent),
+    radial-gradient(1px 1px at 30% 75%, #fff, transparent),
+    radial-gradient(ellipse 80% 40% at 50% 40%, #7cc4ff55, transparent),
+    radial-gradient(ellipse at 50% 100%, #c59bffaa, #2a1a5c 60%, #0a0620);
+  box-shadow: 0 0 60px #c59bff, 0 0 140px #7cc4ff88, inset 0 0 50px #c59bff;
+}
+.p3-chemin-futur {
+  background: linear-gradient(to top, #c59bff00, #c59bff55 70%, #7cc4ff88);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+}
+
+/* - La boule de neige - */
+.p3-boule-porteur {
+  position: absolute;
+  left: -260px;
+  top: -260px;
+  width: 520px;
+  height: 520px;
+  transform-style: flat;
+}
+.p3-boule {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 32% 28%, #fff, #e8f1ff 30%, #a9c3ee 70%, #6d86c4);
+  box-shadow: 0 0 150px #7cc4ff88, inset -52px -72px 135px #3b4f8a88;
+}
+.p3-boule i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #ffffff00, #ffffff55 10%, #ffffff00 22%, #7cc4ff44 40%, #ffffff00 55%, #c59bff44 75%, #ffffff00 90%);
+  transform: rotate(var(--roule, 0deg));
+  mix-blend-mode: screen;
+}
+
+/* - Interface - */
+.p3 .v-son,
+.p3 .v-aide,
+.p3 .v-visee,
+.p3 .v-bandeau {
+  font-family: inherit;
+}
+.p3 .v-son {
+  border-radius: 99px;
+  border-color: #ffffff2b;
+  background: #0b1030aa;
+  color: #dfe4fa;
+}
+.p3 .v-son[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.p3 .v-bandeau {
+  font-family: inherit;
+}
+.p3 .v-son {
+  border-radius: 99px;
+  border-color: #ffffff2b;
+  background: #0b1030aa;
+  color: #dfe4fa;
+}
+.p3 .v-son[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.p3-dock {
+  top: 14px;
+  bottom: auto;
+  z-index: 3;
+}
+.p3-dock .p3-frise {
+  margin-left: 6px;
+  padding: 9px 15px;
+  border-radius: 99px;
+  color: #aab2d0;
+  font-size: 0.85rem;
+  text-decoration: none;
+  border-left: 1px solid #ffffff22;
+}
+.p3 .v-bandeau {
+  background: #0b1030cc;
+  border: 1px solid #ffffff2b;
+  border-radius: 18px;
+  color: #f5f7ff;
+}
+.p3 .v-bandeau p {
+  color: var(--accent);
+  font-family: inherit;
+}
+.p3 .v-bandeau h2 {
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.p3 .v-visee {
+  border-radius: 18px;
+  background: #0b1030ee;
+  border: 1px solid #ffffff2b;
+  color: #f5f7ff;
+  box-shadow: 0 10px 40px #0009, 0 0 30px #7cc4ff33;
+}
+.p3 .v-visee-nom {
+  font-weight: 650;
+}
+.p3 .v-visee button {
+  border-radius: 99px;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: transparent;
+  font-family: inherit;
+}
+.p3 .v-aide {
+  background: #05060fcc;
+  color: #f5f7ff;
+}
+.p3 .v-aide kbd {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-family: inherit;
+}
+
+/* Un chapitre ouvert : la mise en page de la frise, en plein écran */
+.p3 .v-loupe.p3-loupe {
+  background: #05060ff2;
+  display: grid;
+  place-items: center;
+}
+.p3-loupe-frise {
+  width: min(1150px, 100%);
+}
+.p3-loupe-frise .plan {
+  position: relative;
+  inset: auto;
+  opacity: 1;
+  padding: 0 24px;
+  pointer-events: auto;
+}
+.p3-loupe-frise .plan::before {
+  display: none;
+}
+.p3 .p3-loupe .v-loupe-fermer {
+  border-radius: 99px;
+  font-family: inherit;
+  background: #ffffffee;
+  color: #080a16;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p3-flocon,
+  .p3-fissures,
+  .p3-arche.rupture h2 {
+    animation: none;
+  }
+}
+
+/* Un chapitre ouvert passe devant le dock */
+.p3 .v-loupe {
+  z-index: 10;
+}
+
+/* - Le plan en haut : celui du musée du Passé, aux couleurs du Présent - */
+.p3-plan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  background: #05060f;
+  border-bottom: 1px solid #ffffff1a;
+  color: #aab2d0;
+  font: 14px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  position: relative;
+  z-index: 20;
+}
+.p3-podium.o-face {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent), transparent 55%);
+}
+.p3-plan-epoque {
+  margin: 0 4px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: #6f789a;
+  text-decoration: none;
+}
+.p3-plan-epoque.actuelle {
+  color: #7cc4ff;
+}
+.p3-plan button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #2c3352;
+  border-radius: 8px;
+  background: transparent;
+  color: #f5f7ff;
+  font: inherit;
+  cursor: pointer;
+}
+.p3-plan button:hover {
+  border-color: #7cc4ff;
+}
+.p3-plan button.faille {
+  color: #ff8a8f;
+}
+.p3-plan button.on {
+  border-color: transparent;
+  background: linear-gradient(135deg, #7cc4ff, #c59bff);
+  color: #05060f;
+  font-weight: 700;
+}
+
+/* - Les objets exposés (objets.jsx) - */
+.p3-groupe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+}
+.o-face {
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.o-socle.o-face {
+  box-shadow: inset 0 0 0 1px #ffffff40;
+}
+.o-plaque {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  translate: -50% 0;
+  width: 84%;
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  background: linear-gradient(135deg, #e9edf5, #b8c0d2 50%, #e2e7f0);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px #0005;
+  color: #3a4056;
+  font: 6px/1.2 Inter, system-ui, sans-serif;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.o-plaque strong {
+  font-size: 7.5px;
+  color: #10152a;
+}
+.o-socle-dessus {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, #fff, #e8ecf4);
+}
+
+/* Écrans */
+.o-dalle {
+  position: absolute;
+  inset: 3px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: #0b0d14;
+  font: 4px/1.3 Inter, system-ui, sans-serif;
+}
+.o-chat {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+  padding: 4px 5px;
+  font-size: 3.6px;
+  background: #fff;
+  color: #222;
+}
+.o-chat header {
+  font-weight: 700;
+  font-size: 3.6px;
+  color: #10a37f;
+  border-bottom: 0.4px solid #ddd;
+  padding-bottom: 2px;
+}
+.o-bulle {
+  margin: 0;
+  padding: 2px 4px;
+  border-radius: 4px;
+  max-width: 80%;
+}
+.o-moi {
+  align-self: flex-end;
+  background: #ececf1;
+}
+.o-ia {
+  background: #f7f7f8;
+}
+.o-ia i {
+  display: inline-block;
+  width: 1.6px;
+  height: 4px;
+  margin-left: 1px;
+  vertical-align: middle;
+  background: #222;
+}
+@keyframes p3-clignote {
+  50% {
+    opacity: 0;
+  }
+}
+.o-bsod {
+  height: 100%;
+  padding: 6px 8px;
+  background: #0078d7;
+  color: #fff;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.o-bsod b {
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1;
+}
+.o-bsod p {
+  margin: 2px 0;
+  font-size: 4.6px;
+}
+.o-bsod small {
+  font-size: 3.2px;
+  opacity: 0.85;
+}
+
+/* Le portable en visio */
+.o-clavier {
+  position: absolute;
+  inset: 0;
+  background: #b9bfca;
+}
+.o-clavier i {
+  position: absolute;
+  inset: 4px 6px 20px;
+  background: repeating-linear-gradient(90deg, #2c2f37 0 4px, transparent 4px 5px), #2c2f37;
+  border-radius: 1px;
+  -webkit-mask: repeating-linear-gradient(#000 0 3.5px, transparent 3.5px 4.6px);
+  mask: repeating-linear-gradient(#000 0 3.5px, transparent 3.5px 4.6px);
+}
+.o-clavier b {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 22px;
+  height: 13px;
+  translate: -50% 0;
+  background: #a7aeba;
+  border-radius: 1.5px;
+}
+.o-visio {
+  position: absolute;
+  inset: 2px 2px 3px;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: #1a1d24;
+  padding: 2px;
+  gap: 1px;
+}
+.o-visio-grille {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+}
+.o-visio-grille span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, var(--c) 0 26%, #2d313b 27%);
+  color: #fff;
+  font: 700 3px Inter, system-ui, sans-serif;
+  border-radius: 1px;
+}
+.o-visio-grille span:nth-child(5) {
+  outline: 0.5px solid #2d8cff;
+}
+.o-visio-grille em {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 2.4px;
+  height: 2.4px;
+  border-radius: 50%;
+  background: #e5484d;
+}
+.o-visio p {
+  margin: 0;
+  font: 2.6px Inter, system-ui, sans-serif;
+  color: #c7cbd4;
+  text-align: center;
+}
+
+/* La baie de serveurs */
+.o-baie {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  gap: 3px;
+  align-content: start;
+}
+.o-serveur {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 12px;
+  padding: 0 4px;
+  background: linear-gradient(#3a4158, #262b3c);
+  border: 0.5px solid #4b5370;
+  font: 3px monospace;
+  color: #aeb7d8;
+}
+.o-serveur span {
+  flex: 1;
+}
+.o-serveur i {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #3ddc97;
+}
+.o-serveur i.eteinte {
+  opacity: 0.25;
+}
+.o-serveur i:nth-of-type(3n) {
+  background: #7cc4ff;
+}
+@keyframes p3-diode {
+  50% {
+    opacity: 0.2;
+  }
+}
+.o-grille-aeration {
+  position: absolute;
+  inset: 4px;
+  background: repeating-linear-gradient(90deg, #0d0f17 0 2px, #2b3146 2px 4px);
+}
+.o-boule {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #e6eefc 45%, #a8b9d8);
+  box-shadow: inset -4px -6px 10px #7f95bd80;
+  border-radius: 50%;
+}
+
+/* Le livre de l'AI Act */
+.o-livre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  padding: 6px;
+  color: #ffd23f;
+  text-align: center;
+  font-family: Georgia, serif;
+  background: linear-gradient(90deg, #0003, transparent 8%), #1d3b8f;
+}
+.o-etoiles {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 3px;
+}
+.o-etoiles i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 4px;
+  font-style: normal;
+  transform: translate(-50%, -50%) rotate(var(--a)) translateY(-10px) rotate(calc(-1 * var(--a)));
+}
+.o-livre h4 {
+  margin: 0;
+  font-size: 5px;
+  line-height: 1.2;
+}
+.o-livre p {
+  margin: 0;
+  font-size: 4px;
+}
+.o-livre small {
+  font-size: 2.6px;
+  color: #ffd23fb0;
+}
+.o-tranche {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  font: 700 3.4px Georgia, serif;
+  color: #ffd23f;
+  background: #17307a;
+}
+
+/* Le panneau émaillé */
+.o-email {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  background: #fbfaf6;
+  border: 1.5px solid #c22d2d;
+  border-radius: 4px;
+  color: #c22d2d;
+  font-family: Inter, system-ui, sans-serif;
+  text-align: center;
+}
+.o-email svg {
+  width: 20px;
+}
+.o-email strong {
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}
+.o-email span {
+  font-size: 4px;
+  color: #333;
+}
+.o-email small {
+  font-size: 3.2px;
+  color: #666;
+}
+
+/* Le cadenas */
+.o-cadenas {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  color: #3a2808;
+  font: 700 5px Inter, system-ui, sans-serif;
+  background: radial-gradient(ellipse at 30% 25%, #fff6 0, transparent 50%);
+}
+.o-cadenas span {
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.o-cadenas i {
+  width: 6px;
+  height: 9px;
+  background: #2a1c05;
+  border-radius: 3px 3px 1px 1px;
+}
+.o-cadenas strong {
+  font-size: 4px;
+  color: #7a0d10;
+}
+
+/* La carte graphique dans sa bulle */
+.o-gpu {
+  position: absolute;
+  inset: 3px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: linear-gradient(90deg, #76b900 0 3px, transparent 3px);
+}
+.o-gpu i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#14161c 0 18deg, #4a505e 18deg 30deg);
+  border: 1.5px solid #4a505e;
+}
+.o-cours {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 3.4px Inter, system-ui, sans-serif;
+  color: #ff6b74;
+}
+.o-bulle-savon {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 25%, #ffffffa0 0 6%, transparent 14%),
+    radial-gradient(circle, transparent 62%, #c59bff30 70%, #7cc4ff50 85%, #ffffff70 99%, transparent 100%);
+  pointer-events: none;
+}
+
+/* L'aimant et le minerai */
+.o-aimant {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 3.4px Inter, system-ui, sans-serif;
+  color: #fff;
+  text-align: center;
+}
+
+/* Le téléphone et ses fils */
+.o-fil {
+  background: #e6e9f0;
+  opacity: 0.8;
+}
+.o-telephone {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 3px;
+  background: #0b0d14;
+  color: #fff;
+  font: 700 3.4px Inter, system-ui, sans-serif;
+}
+.o-fil-actu {
+  display: grid;
+  gap: 2px;
+}
+.o-fil-actu span {
+  border-radius: 1.5px;
+  background: linear-gradient(135deg, #ff9f43, #c59bff);
+}
+.o-fil-actu span:nth-child(2) {
+  background: linear-gradient(135deg, #4dabff, #3ddc97);
+}
+.o-telephone footer {
+  color: #ff5c7a;
+}
+
+/* Lumière autour de l'objet */
+.p3-halo {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent), transparent 70%), transparent);
+  pointer-events: none;
+}
+.p3-faisceau {
+  background: linear-gradient(transparent, #ffffff12 60%, #ffffff05);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+.p3-expo.faille .p3-halo {
+  background: radial-gradient(closest-side, #ff3b4e55, transparent);
+}
+
+/* Le cartel sur pied : une plaque d'acrylique blanc, liseré de couleur à gauche */
+.p3-plan-cartel {
+  background: linear-gradient(160deg, #ffffff, #eef1f7);
+  border-radius: 1px;
+  box-shadow: 0 0 0 0.5px #b9c0cf, 0 1px 3px #0004;
+}
+.p3-cartel {
+  --teinte: #4a5bd0;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 6px 4px 8px;
+  border-left: 2px solid var(--teinte);
+  color: #141829;
+  font: 400 2.9px/1.35 Inter, system-ui, sans-serif;
+  text-align: left;
+}
+.p3-cartel.faille {
+  --teinte: #d4202f;
+}
+.p3-cartel header {
+  display: flex;
+  justify-content: space-between;
+  font: 600 2.4px Inter, system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--teinte);
+}
+.p3-cartel header time {
+  color: #6b7186;
+}
+.p3-cartel h3 {
+  margin: 1px 0 0;
+  font: 700 5.4px/1.05 "Space Grotesk", Inter, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.p3-cartel-resume {
+  margin: 0;
+  color: #464c60;
+}
+.p3-cartel .chiffre {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-top: 1px;
+  padding-top: 2px;
+  border-top: 0.3px solid #d5d9e3;
+}
+.p3-cartel .chiffre strong {
+  flex: none;
+  font: 700 9px/1 "Space Grotesk", Inter, system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--teinte);
+  text-shadow: none;
+  animation: none;
+}
+.p3-cartel .chiffre p {
+  margin: 0;
+  max-width: none;
+  font-size: 2.4px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #464c60;
+}
+.p3-cartel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1px;
+}
+.p3-cartel li {
+  padding-left: 4px;
+  position: relative;
+  font-size: 2.5px;
+  color: #2c3144;
+}
+.p3-cartel li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.1px;
+  width: 1.4px;
+  height: 1.4px;
+  border-radius: 50%;
+  background: var(--teinte);
+}
+.p3-cartel footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 1.5px;
+  font-size: 2.1px;
+  color: #8a8fa3;
+}
+.p3-cartel footer span {
+  flex: 1;
+  font-style: italic;
+}
+.p3-cartel kbd {
+  padding: 0.3px 1.2px;
+  border: 0.3px solid #8a8fa3;
+  border-radius: 0.6px;
+  font: 600 2px Inter, system-ui, sans-serif;
+  color: #141829;
+}
+
+/* - Ce qui flotte est un hologramme : lignes de balayage, teinte froide,
+     léger décalage chromatique, et une borne au sol qui le projette - */
+.p3-holo {
+  position: relative;
+}
+.p3-holo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 3px, #7cc4ff14 3px 4px);
+  pointer-events: none;
+}
+.p3-holo h2,
+.p3-holo span {
+  text-shadow: -1.5px 0 #ff4fd855, 1.5px 0 #4fe3ff66, 0 0 24px color-mix(in srgb, var(--accent), transparent 30%);
+}
+.p3-emetteur {
+  position: absolute;
+  inset: 10px 16px;
+  border-radius: 4px;
+  background: var(--accent);
+  box-shadow: 0 0 20px var(--accent);
+}
+
+/* La typographie du Présent : Space Grotesk pour les titres */
+.p3-arche h2,
+.p3-porte-titre span,
+.p3 .v-bandeau h2 {
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+}
+
+/* - Octet au Présent : la même tête de moniteur, mise à jour par petites
+     touches : boîtier gris argent, visage bleu-violet, diode bleue - */
+.p3 .m-face {
+  --m-beige: #d9dde6;
+  --m-beige-fonce: #aeb4c2;
+}
+.p3 .m-ecran-avant {
+  border-color: #9aa1b2;
+}
+.p3 .m-ecran-avant::before {
+  background: radial-gradient(ellipse at 45% 40%, #1a2350, #070a1c 75%);
+}
+.p3 .m-oeil,
+.p3 .m-curseur {
+  background: #7cc4ff;
+  box-shadow: 0 0 3px #7cc4ff;
+}
+.p3 .m-bouche {
+  border-color: #c59bff;
+  box-shadow: 0 2px 3px -1px #c59bff;
+}
+.p3 .m-ecran-arriere {
+  background: linear-gradient(#d3d8e2, #a9b0bf);
+  border-color: #959cad;
+}
+.p3 .m-grille {
+  background: repeating-linear-gradient(90deg, #4c5366 0 1.5px, transparent 1.5px 4px);
+}
+.p3 .m-etiquette {
+  color: #2c3244;
+}
+.p3 .m-antenne {
+  background: #9aa1b2;
+}
+.p3 .m-diode {
+  background: #7cc4ff;
+  box-shadow: 0 0 6px #7cc4ff;
+  animation-name: p3-diode-octet;
+}
+@keyframes p3-diode-octet {
+  50% {
+    background: #c59bff;
+    box-shadow: 0 0 6px #c59bff;
+  }
+}
