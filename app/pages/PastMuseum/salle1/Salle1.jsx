@@ -15,7 +15,7 @@ const IPHONE_PLAQUE = {
 
 export default function Salle1({ onComplete }) {
   return (
-    <div style={{ width: "100%", height: "100vh", overflow: "hidden" }}>
+    <div style={{ width: "100%", height: "100%", overflow: "hidden" }}>
       <XpToIphone iphonePlaque={IPHONE_PLAQUE} onComplete={onComplete} />
     </div>
   );

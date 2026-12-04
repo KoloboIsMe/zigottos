@@ -15,6 +15,7 @@ import { STATION_COLLIDERS, Station } from "./station/Station";
 import { createRideState, type TrainPrompt } from "./station/rideState";
 import { PEDESTAL_COLLIDERS, Pedestals } from "./Pedestals";
 import { PlayerController } from "./PlayerController";
+import { Octet } from "./Octet";
 import { RoomSigns } from "./RoomSigns";
 import { Skybox } from "./Skybox";
 import { useExhibitPlaceholders } from "./ExhibitPlaceholders";
@@ -188,6 +189,9 @@ export function Scene({
         onRegisterPlayerApi={onRegisterPlayerApi}
         ride={ride}
       />
+
+      {/* Octet, the museum's mascot, floating at the visitor's side in the neon colour of the walls and floor */}
+      <Octet theme={theme} />
 
       {/* Selective Bloom targeting only the HDR neon edges */}
       <EffectComposer multisampling={RENDER.multisampling}>

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { STATION_SPAWN_POINT } from "./station/stationConstants";
@@ -12,6 +11,7 @@ import { useCasino } from "./casino/useCasino";
 import { UI_TEXT } from "./uiText";
 import { useMuseumMusic } from "./useMuseumMusic";
 import "./future-museum.css";
+import { MenuPause } from "../../components/menu-pause/MenuPause";
 import type { InteractableData, PlayerApi } from "./types";
 import type { TrainPrompt } from "./station/rideState";
 
@@ -182,78 +182,20 @@ export function FutureMuseumPage() {
         />
       )}
 
-      {/* Semi-Transparent Start / Pause Overlay */}
+      {/* Start / pause menu, shared by the three museums (same keys, same layout) */}
       {!isLocked && !hasOpenModal && (
-        <div
-          onClick={handleOverlayClick}
-          className="fixed inset-0 z-20 flex cursor-pointer flex-col items-center justify-center bg-black/60 backdrop-blur-[2px] transition-opacity duration-200"
-        >
-          <div className="flex flex-col items-center gap-6 px-6 text-center">
-            <div className="space-y-2">
-              <p className="text-[11px] tracking-[0.45em] uppercase text-white/45">
-                Section III
-              </p>
-              <h1 className="text-3xl font-light tracking-[0.35em] uppercase text-white sm:text-4xl">
-                Musée Futur
-              </h1>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleOverlayClick();
-                }}
-                className="cursor-pointer border border-white/25 bg-black/50 px-7 py-2.5 text-xs tracking-[0.3em] uppercase text-white/90 transition-colors hover:border-white/60 hover:text-white"
-              >
-                {UI_TEXT.startExplore}
-              </button>
-
-              {music.isAvailable && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    music.toggleMute();
-                  }}
-                  className="cursor-pointer border border-white/15 bg-black/45 px-5 py-2.5 text-xs tracking-[0.25em] uppercase text-white/65 transition-colors hover:border-cyan-300/60 hover:text-white"
-                >
-                  {music.isMuted ? "Musique : OFF" : "Musique : ON"}
-                </button>
-              )}
-            </div>
-
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] tracking-[0.16em] uppercase text-white/50">
-              <span>WASD / ZQSD / Arrows · Move</span>
-              <span>Shift · Sprint</span>
-              <span>C · Crouch</span>
-              <span>Space · Jump</span>
-              <span>E / Clic · Interagir</span>
-              {music.isAvailable && <span>M · Son</span>}
-              <span>Esc · Pause</span>
-            </div>
-          </div>
-
-          {/* Subtle navigation bar when paused so switching between museums stays effortless */}
-          <nav
-            aria-label="Museum navigation"
-            onClick={(e) => e.stopPropagation()}
-            className="fixed bottom-8 flex items-center gap-6 text-[11px] tracking-[0.25em] uppercase text-white/45"
-          >
-            <Link to="/" className="transition-colors hover:text-white">
-              Accueil
-            </Link>
-            <span className="text-white/20">/</span>
-            <Link to="/was" className="transition-colors hover:text-white">
-              Musée Passé
-            </Link>
-            <span className="text-white/20">/</span>
-            <Link to="/is" className="transition-colors hover:text-white">
-              Musée Présent
-            </Link>
-          </nav>
-        </div>
+        <MenuPause
+          theme="futur"
+          section="Section III"
+          titre="Le Futur"
+          enPause={hasStarted}
+          onReprendre={handleOverlayClick}
+          musique={music.isAvailable ? { active: !music.isMuted, basculer: music.toggleMute } : undefined}
+          enPlus={[
+            ["Espace", "Sauter"],
+            ["C", "S'accroupir"],
+          ]}
+        />
       )}
     </div>
   );

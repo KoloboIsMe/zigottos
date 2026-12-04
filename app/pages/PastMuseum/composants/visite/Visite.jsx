@@ -63,14 +63,12 @@ function Bandeau(piece) {
   );
 }
 
-const AIDE = {
-  titre: "Cliquer pour entrer dans le musée",
-  lignes: (
-    <p>
-      <kbd>E</kbd> pour voir une œuvre de près · <kbd>1</kbd> à <kbd>6</kbd> pour changer de salle ·{" "}
-      <kbd>V</kbd> pour cacher Octet · <kbd>M</kbd> pour la musique · <kbd>Échap</kbd> pour libérer la souris
-    </p>
-  ),
+// Le menu (au début et à chaque Échap) : le même dans les trois époques
+const MENU = {
+  theme: "passe",
+  section: "Section I",
+  titre: "Le Passé",
+  enPlus: [["1 à 6", "Changer de salle"]],
 };
 
 // allerA : { id } d'une salle où se rendre ; onSalle(id) : salle où l'on entre ;
@@ -88,7 +86,7 @@ export default function Visite({ allerA, onSalle, onExperience }) {
         loupe={Loupe}
         action={(ci) => (ci.type === "oeuvre" ? "voir de près" : "y aller")}
         bandeau={Bandeau}
-        aide={AIDE}
+        menu={MENU}
         label="Visite du musée en vue à la première personne, avec Octet, la mascotte"
         allerA={allerA}
         onSalle={(id) => id !== "hall" && onSalle?.(id)}
