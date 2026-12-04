@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { FLOOR_CELL_SIZE, InfiniteWorld, type FloorBounds } from "../InfiniteWorld";
 import type { NeonThemeMaterials } from "../neonTheme";
 import type { AABB, InteractableData } from "../types";
 import type { Card, Phase } from "./blackjackLogic";
@@ -317,11 +318,20 @@ function RouletteKiosk({ theme, onOpen }: { theme: NeonThemeMaterials; onOpen: (
   );
 }
 
+/** Same polygonal neon floor (and reactive tiles) as the museum, clipped to the platform */
+const CASINO_FLOOR: FloorBounds = {
+  centerX: CASINO_ORIGIN[0],
+  centerZ: CASINO_ORIGIN[2],
+  halfCells: CASINO.platform.halfSize / FLOOR_CELL_SIZE,
+};
+
 function Platform({ theme }: { theme: NeonThemeMaterials }) {
   const built = useMemo(() => {
     const { halfSize, thickness, color } = CASINO.platform;
     const slab = new THREE.BoxGeometry(halfSize * 2, thickness, halfSize * 2);
-    slab.translate(0, -thickness / 2, 0);
+    // Top sits under the museum-style floor plane; 1 cm was not enough for depth precision
+    // beyond ~5 m (the slab bled through the floor), 6 cm is invisible from the platform
+    slab.translate(0, -thickness / 2 - 0.06, 0);
     const edges = new THREE.EdgesGeometry(slab);
     const material = new THREE.MeshBasicMaterial({ color });
     return { slab, edges, material };
@@ -337,6 +347,10 @@ function Platform({ theme }: { theme: NeonThemeMaterials }) {
       <lineSegments geometry={built.edges} material={theme.primaryEdge} />
     </group>
   );
+}
+
+function CasinoFloor({ theme }: { theme: NeonThemeMaterials }) {
+  return <InfiniteWorld theme={theme} bounds={CASINO_FLOOR} />;
 }
 
 interface CasinoWorldProps {
@@ -364,6 +378,7 @@ export function CasinoWorld({
     <group name="sky-casino">
       <CasinoSky />
       <Platform theme={theme} />
+      <CasinoFloor theme={theme} />
       <CasinoDecor theme={theme} />
       <RouletteKiosk theme={theme} onOpen={onOpenRoulette} />
       <RouletteWheel theme={theme} spin={rouletteSpin} onSpinComplete={onSpinComplete} />

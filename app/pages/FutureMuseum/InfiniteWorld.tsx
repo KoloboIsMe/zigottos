@@ -3,11 +3,26 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { NeonThemeMaterials } from "./neonTheme";
 
-interface InfiniteWorldProps {
-  theme: NeonThemeMaterials;
+/**
+ * Optional finite extent: the floor is then fixed (no camera snapping) and only covers
+ * `halfCells` cells around the center. The center must be a multiple of 2 cells so the
+ * diagonal pattern lines up with the world-space reactive tiles.
+ */
+export interface FloorBounds {
+  centerX: number;
+  centerZ: number;
+  halfCells: number;
 }
 
-const CELL_SIZE = 4;
+interface InfiniteWorldProps {
+  theme: NeonThemeMaterials;
+  bounds?: FloorBounds;
+}
+
+/** Cell size of the polygonal floor (m), for callers that need to align with it */
+export const FLOOR_CELL_SIZE = 4;
+
+const CELL_SIZE = FLOOR_CELL_SIZE;
 const HALF_CELLS = 38; // 76 x 76 cells = 304 x 304 world units (well past fog horizon)
 const SNAP_STEP = CELL_SIZE * 2; // Preserves alternating diagonal parity when snapping
 
@@ -30,20 +45,20 @@ interface ActiveTileSlot {
  * Rendered as one LineSegments draw call and snapped to the camera's XZ grid cell
  * each frame to create a seamless infinite horizon.
  */
-function createPolygonalGridGeometry(): THREE.BufferGeometry {
-  const halfExtent = HALF_CELLS * CELL_SIZE;
+function createPolygonalGridGeometry(halfCells = HALF_CELLS): THREE.BufferGeometry {
+  const halfExtent = halfCells * CELL_SIZE;
   const positions: number[] = [];
 
   // Orthogonal grid lines along X and Z
-  for (let i = -HALF_CELLS; i <= HALF_CELLS; i++) {
+  for (let i = -halfCells; i <= halfCells; i++) {
     const coord = i * CELL_SIZE;
     positions.push(coord, 0, -halfExtent, coord, 0, halfExtent);
     positions.push(-halfExtent, 0, coord, halfExtent, 0, coord);
   }
 
   // Alternating diagonal struts creating a diamond-triangulated polygonal mesh
-  for (let ix = -HALF_CELLS; ix < HALF_CELLS; ix++) {
-    for (let iz = -HALF_CELLS; iz < HALF_CELLS; iz++) {
+  for (let ix = -halfCells; ix < halfCells; ix++) {
+    for (let iz = -halfCells; iz < halfCells; iz++) {
       const x0 = ix * CELL_SIZE;
       const z0 = iz * CELL_SIZE;
       const x1 = x0 + CELL_SIZE;
@@ -224,7 +239,7 @@ function writeTriangleVertices(
   }
 }
 
-export function InfiniteWorld({ theme }: InfiniteWorldProps) {
+export function InfiniteWorld({ theme, bounds }: InfiniteWorldProps) {
   const groupRef = useRef<THREE.Group>(null);
   const slotsRef = useRef<ActiveTileSlot[]>(
     Array.from({ length: MAX_ACTIVE_TILES }, () => ({
@@ -244,10 +259,11 @@ export function InfiniteWorld({ theme }: InfiniteWorldProps) {
     tilesIntensityAttr,
     tilesMaterial,
   } = useMemo(() => {
-    const plane = new THREE.PlaneGeometry(380, 380);
+    const planeSize = bounds ? bounds.halfCells * 2 * CELL_SIZE : 380;
+    const plane = new THREE.PlaneGeometry(planeSize, planeSize);
     plane.rotateX(-Math.PI / 2);
 
-    const grid = createPolygonalGridGeometry();
+    const grid = createPolygonalGridGeometry(bounds?.halfCells);
     const reactive = createReactiveTilesGeometry();
     const material = createReactiveTilesMaterial(theme.currentColor);
 
@@ -259,7 +275,7 @@ export function InfiniteWorld({ theme }: InfiniteWorldProps) {
       tilesIntensityAttr: reactive.intensityAttr,
       tilesMaterial: material,
     };
-  }, [theme]);
+  }, [theme, bounds]);
 
   useEffect(() => {
     return () => {
@@ -274,8 +290,11 @@ export function InfiniteWorld({ theme }: InfiniteWorldProps) {
     const delta = Math.min(rawDelta, 0.05);
 
     // 1. Snap floor & grid to the player's current cell so the world is truly infinite
+    // (a bounded floor stays where it is)
     const group = groupRef.current;
-    if (group) {
+    if (group && bounds) {
+      group.position.set(bounds.centerX, 0, bounds.centerZ);
+    } else if (group) {
       group.position.x = Math.round(camera.position.x / SNAP_STEP) * SNAP_STEP;
       group.position.z = Math.round(camera.position.z / SNAP_STEP) * SNAP_STEP;
     }
@@ -285,7 +304,12 @@ export function InfiniteWorld({ theme }: InfiniteWorldProps) {
 
     // 3. Identify the exact polygonal floor triangle under the player's feet
     const slots = slotsRef.current;
-    const isNearGround = camera.position.y - PLAYER_EYE_HEIGHT < GROUND_TRIGGER_HEIGHT;
+    const halfExtent = bounds ? bounds.halfCells * CELL_SIZE : Infinity;
+    const isInside =
+      !bounds ||
+      (Math.abs(camera.position.x - bounds.centerX) < halfExtent &&
+        Math.abs(camera.position.z - bounds.centerZ) < halfExtent);
+    const isNearGround = isInside && camera.position.y - PLAYER_EYE_HEIGHT < GROUND_TRIGGER_HEIGHT;
 
     let curIx = 0;
     let curIz = 0;
