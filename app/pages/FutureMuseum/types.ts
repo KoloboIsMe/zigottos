@@ -76,3 +76,13 @@ export interface RoomSignContent {
 }
 
 export type RoomSignsState = Record<RoomSignId, RoomSignContent>;
+
+/**
+ * Imperative player controls exposed by the PlayerController (portals, game kiosks).
+ */
+export interface PlayerApi {
+  /** Moves the player's feet to (x, 0, z) and sets the look direction (yaw in radians, 0 = -Z) */
+  teleport: (x: number, z: number, yaw: number) => void;
+  /** Turns the camera towards a world point (used to frame the roulette wheel) */
+  faceTowards: (x: number, y: number, z: number) => void;
+}

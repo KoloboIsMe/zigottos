@@ -4,7 +4,7 @@ import { PointerLockControls } from "@react-three/drei";
 import type { PointerLockControls as PointerLockControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import { RAYCAST } from "./constants";
-import type { AABB, InteractableData } from "./types";
+import type { AABB, InteractableData, PlayerApi } from "./types";
 
 interface PlayerControllerProps {
   spawnPoint: [number, number, number];
@@ -13,6 +13,7 @@ interface PlayerControllerProps {
   onHoverChange: (target: InteractableData | null) => void;
   onInteract?: (target: InteractableData, object: THREE.Object3D) => void;
   onRegisterLockTrigger: (trigger: (() => void) | null) => void;
+  onRegisterPlayerApi?: (api: PlayerApi | null) => void;
 }
 
 const STAND_EYE_HEIGHT = 1.7;
@@ -101,6 +102,7 @@ export function PlayerController({
   onHoverChange,
   onInteract,
   onRegisterLockTrigger,
+  onRegisterPlayerApi,
 }: PlayerControllerProps) {
   const { camera, scene } = useThree();
   const controlsRef = useRef<PointerLockControlsImpl | null>(null);
@@ -148,6 +150,23 @@ export function PlayerController({
     bobOffsetYRef.current = 0;
     landingDipRef.current = 0;
   }, [camera, spawnPoint]);
+
+  // Expose teleport / look-at controls to the page (portals, game kiosks)
+  useEffect(() => {
+    if (!onRegisterPlayerApi) return;
+    onRegisterPlayerApi({
+      teleport: (x, z, yaw) => {
+        playerPosRef.current.set(x, 0, z);
+        velocityRef.current.set(0, 0, 0);
+        camera.position.set(x, currentEyeHeightRef.current, z);
+        camera.rotation.set(0, yaw, 0, "YXZ");
+      },
+      faceTowards: (x, y, z) => {
+        camera.lookAt(x, y, z);
+      },
+    });
+    return () => onRegisterPlayerApi(null);
+  }, [camera, onRegisterPlayerApi]);
 
   // Expose pointer-lock trigger to the HUD overlay & clean up PointerLock on unmount
   useEffect(() => {
@@ -474,6 +493,10 @@ export function PlayerController({
     <PointerLockControls
       ref={controlsRef}
       makeDefault
+      // By default drei locks the pointer on ANY click in the document, which hid the HTML
+      // panels (casino, info cards) as soon as one of their buttons was clicked. Locking is
+      // only triggered explicitly through the registered lock trigger (start/pause overlay).
+      selector="[data-pointer-lock-target]"
       onLock={() => {
         isLockedRef.current = true;
         onLockChange(true);
