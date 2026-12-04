@@ -84,7 +84,41 @@ export function construirePlan(sections) {
   // On arrive au tout début de l'avenue, dos à la porte du Passé, avec du recul
   const depart = (p, initial) => (initial ? { x: 0, z: -r - 4, yaw: 0 } : { x: 0, z: p.z0 - 40, yaw: 0 });
 
-  return { pieces, cibles, libre, pieceEn, depart, longueur: -fin, largeur: L, OEIL: DIM.OEIL };
+  // - Quelles zones peut-on voir d'ici ? -
+  // L'avenue est ouverte : une zone est vue si une partie de son sol (vu de
+  // dessus) tombe dans le champ de vision. Celles derrière le visiteur ou hors
+  // du champ ne sont pas dessinées. demiChamp : demi-angle du champ, en degrés.
+  const DEG = 180 / Math.PI;
+  const MARGE = 60; // cm : ce qui dépasse un peu de la zone (colonnes, flocons)
+  function visibles(c, demiChamp) {
+    return pieces.map((p) => {
+      const x0 = -L / 2 - MARGE;
+      const x1 = L / 2 + MARGE;
+      const za = p.z0 + MARGE;
+      const zb = p.z1 - MARGE;
+      // Le visiteur est dans la zone (ou tout près)
+      if (c.z <= za && c.z >= zb) return true;
+      // Angle de chaque coin par rapport au regard, ramené autour de la
+      // direction du centre de la zone pour éviter le passage de -180° à 180°
+      const angle = (x, z) => Math.atan2(x - c.x, -(z - c.z)) * DEG;
+      const centre = angle(0, (za + zb) / 2) - c.yaw;
+      const rel = (x, z) => {
+        let d = angle(x, z) - c.yaw - centre;
+        d = ((d + 540) % 360) - 180;
+        return d + centre;
+      };
+      const coins = [rel(x0, za), rel(x1, za), rel(x0, zb), rel(x1, zb)];
+      let min = Math.min(...coins);
+      let max = Math.max(...coins);
+      // Ramener l'intervalle autour du regard (0)
+      const decale = Math.round((min + max) / 2 / 360) * 360;
+      min -= decale;
+      max -= decale;
+      return max >= -demiChamp && min <= demiChamp;
+    });
+  }
+
+  return { pieces, cibles, libre, pieceEn, visibles, depart, longueur: -fin, largeur: L, OEIL: DIM.OEIL };
 }
 
 // La musique du Présent : un air électronique d'aujourd'hui (synthwave), avec

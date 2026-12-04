@@ -75,11 +75,12 @@
   animation: p3-pouls 1.4s ease-in-out infinite;
 }
 .p3-colonne {
-  background: linear-gradient(transparent, color-mix(in srgb, var(--accent), transparent 30%) 70%, var(--accent));
+  /* Bords adoucis par le dégradé plutôt que par un flou (filter: blur coûte
+     cher sur un plan 3D, recalculé à chaque image) */
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--accent), color-mix(in srgb, var(--accent), transparent 30%) 45%, transparent);
   opacity: 0.55;
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
-  filter: blur(2px);
 }
 .p3-flocon {
   border-radius: 50%;

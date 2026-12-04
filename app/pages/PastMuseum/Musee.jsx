@@ -3,7 +3,7 @@
 // Les salles 1 et 3 sont des expériences interactives en plein écran (la 1 est
 // un bureau Windows XP : lancer la Wii fait entrer dans le musée) ; les
 // autres se visitent en marchant dans le musée (vue 3D). La visite commence
-// par la salle 1, qu'il faut terminer pour déverrouiller la suite.
+// par la salle 1, mais le plan permet d'aller librement dans n'importe quelle salle.
 import { useEffect, useState } from "react";
 import { MenuPause } from "../../components/menu-pause/MenuPause";
 import { toutesLesEpoques, sallesDeEpoque, oeuvresDeSalle } from "./catalogue.js";
@@ -16,6 +16,9 @@ const POLICE = "'IM Fell English', Georgia, 'Times New Roman', serif";
 
 const styles = {
   plan: {
+    position: "sticky",
+    top: 0,
+    zIndex: 100,
     display: "flex",
     flexWrap: "wrap",
     gap: 6,
@@ -28,14 +31,14 @@ const styles = {
     fontSize: 14,
   },
   epoque: { marginRight: 4, letterSpacing: 2, textTransform: "uppercase", fontSize: 12 },
-  bouton: (actif, vide, verrouille) => ({
+  bouton: (actif, vide) => ({
     minWidth: 32,
     minHeight: 32,
     padding: "4px 10px",
     border: "1px solid #5a5a50",
     background: actif ? "#c9a35b" : "transparent",
-    color: actif ? "#151a16" : vide || verrouille ? "#6a6a60" : "#f4f1ea",
-    cursor: verrouille ? "not-allowed" : "pointer",
+    color: actif ? "#151a16" : vide ? "#6a6a60" : "#f4f1ea",
+    cursor: "pointer",
     fontFamily: "inherit",
   }),
   suite: {
@@ -121,22 +124,13 @@ export default function Musee({ salleDeDepart = "salle-1" }) {
               <span style={styles.epoque}>{epoque.nom}</span>
               {salles.map((s) => {
                 const vide = !SALLES_INTERACTIVES.includes(s.id) && oeuvresDeSalle(s.id).length === 0;
-                const verrouille = s.id !== "salle-1" && !salle1Terminee;
                 return (
                   <button
                     key={s.id}
-                    style={styles.bouton(s.id === salleId, vide, verrouille)}
-                    onClick={() => {
-                      if (!verrouille) allerA(s.id);
-                    }}
+                    style={styles.bouton(s.id === salleId, vide)}
+                    onClick={() => allerA(s.id)}
                     aria-current={s.id === salleId}
-                    title={
-                      verrouille
-                        ? "Terminez la salle 1 pour continuer"
-                        : vide
-                          ? `${s.titre} (en préparation)`
-                          : s.titre
-                    }
+                    title={vide ? `${s.titre} (en préparation)` : s.titre}
                   >
                     {s.numero}
                   </button>

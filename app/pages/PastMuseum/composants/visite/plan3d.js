@@ -181,5 +181,40 @@ export function construirePlan(salles, oeuvresDeSalle, interactives = []) {
   // Où se tenir en arrivant : au début du hall, ou juste après la porte d'une salle
   const depart = (p, initial) => (initial ? { x: 0, z: -150, yaw: 0 } : { x: 0, z: p.z0 - EP / 2 - 50, yaw: 0 });
 
-  return { pieces, cibles, libre, pieceEn, depart, longueur: -z, largeur: L, OEIL: DIM.OEIL };
+  // - Quelles salles peut-on voir d'ici ? -
+  // Les salles sont en enfilade : on ne voit une autre salle qu'à travers
+  // toutes les portes qui y mènent, et seulement si elles sont dans le champ de
+  // vision. On suit les angles (vus de dessus) qui passent par chaque porte,
+  // vers le fond puis vers l'entrée. demiChamp : demi-angle du champ, en degrés.
+  const DEMI_PORTE = PORTE_L / 2 + EP; // un peu de marge pour l'épaisseur des murs
+  const DEG = 180 / Math.PI;
+  function visibles(c, demiChamp) {
+    const ici = pieceEn(c.z);
+    if (ici < 0) return pieces.map(() => true);
+    const vus = pieces.map((_, i) => i === ici);
+    const a = c.yaw / DEG;
+    const fx = Math.sin(a);
+    const fz = -Math.cos(a);
+    for (const s of [1, -1]) {
+      // s = 1 : vers le fond (z négatifs) ; s = -1 : vers l'entrée
+      const regard = Math.atan2(s * fx, -s * fz) * DEG;
+      let min = Math.max(-90, regard - demiChamp);
+      let max = Math.min(90, regard + demiChamp);
+      for (let j = ici + s; j >= 0 && j < pieces.length && min < max; j += s) {
+        const avant = pieces[s > 0 ? j - 1 : j]; // la salle dont la porte du fond mène à j
+        if (!avant.porteAvant) break;
+        const d = s * (c.z - avant.z1); // distance jusqu'à la porte, dans l'axe
+        if (d > 1) {
+          const g = Math.atan2(s * (-DEMI_PORTE - c.x), d) * DEG;
+          const dr = Math.atan2(s * (DEMI_PORTE - c.x), d) * DEG;
+          min = Math.max(min, Math.min(g, dr));
+          max = Math.min(max, Math.max(g, dr));
+        }
+        if (min < max) vus[j] = true;
+      }
+    }
+    return vus;
+  }
+
+  return { pieces, cibles, libre, pieceEn, visibles, depart, longueur: -z, largeur: L, OEIL: DIM.OEIL };
 }

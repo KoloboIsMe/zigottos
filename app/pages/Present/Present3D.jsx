@@ -22,7 +22,8 @@ const PLAN = construirePlan(sections);
 const { L, P } = DIM;
 
 // Flocons qui tombent dans une zone : positions tirées une fois pour toutes
-const FLOCONS = Array.from({ length: 22 }, (_, i) => ({
+// (chaque flocon animé est un calque à part : on en garde peu par zone)
+const FLOCONS = Array.from({ length: 10 }, (_, i) => ({
   x: ((i * 397) % L) - L / 2,
   dz: ((i * 613) % P) - P / 2,
   y: -260 - ((i * 131) % 380),
@@ -116,7 +117,7 @@ function Exposition({ s, expo, actif }) {
             d={4}
             fond="linear-gradient(90deg, #c9ced8, #eef1f6, #b9bfcb)"
             fonds={{ avant: "linear-gradient(160deg, #ffffff, #eef1f7)" }}
-            nettete={6}
+            nettete={3}
             className="p3-plan-cartel"
             avant={<Cartel s={s} actif={actif} />}
           />

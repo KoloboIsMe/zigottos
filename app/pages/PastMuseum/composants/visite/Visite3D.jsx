@@ -21,6 +21,8 @@
 //              type "porte" (vers), "experience" (id), ou tout autre type que
 //              la prop « loupe » sait ouvrir
 //   libre(x, z), pieceEn(z), longueur, largeur, OEIL (hauteur des yeux)
+//   visibles(camera, demiChamp) (facultatif) : un booléen par zone, faux si la
+//              zone ne peut pas être vue d'ici ; elle n'est alors pas dessinée
 //   depart(piece) : { x, z, yaw } quand on se téléporte dans une zone
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
@@ -39,10 +41,11 @@ const TOUCHES_MOUVEMENT = new Set([
   "KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight",
 ]);
 
-// Octet flotte devant le visiteur, sur le côté, et le suit en douceur
+// Octet flotte devant le visiteur, sur la droite (hors du centre de l'écran),
+// et le suit en douceur
 const OCTET = {
-  avant: 165, // cm devant le visiteur
-  cote: 85, // cm sur le côté (à droite, ou à gauche si un mur gêne)
+  avant: 150, // cm devant le visiteur
+  cote: 125, // cm sur le côté (à droite ; plus près, puis à gauche si un mur gêne)
   vol: 125, // cm entre le sol et le bas de l'écran
   taille: 0.75, // l'écran d'Octet mesure 64 cm de large, on le réduit
   souplesse: 2.8, // plus c'est grand, plus il rattrape vite sa place
@@ -111,6 +114,8 @@ export default function Visite3D({
   const pieceRef = useRef(0);
   const ouverteRef = useRef(null);
   const glisse = useRef(null);
+  const calques = useRef([]);
+  const demiChamp = useRef(60); // degrés, demi-diagonale de l'écran
 
   const [verrou, setVerrou] = useState(false);
   const [commence, setCommence] = useState(false);
@@ -153,10 +158,12 @@ export default function Visite3D({
     const o = octet.current;
     const a = (c.yaw * Math.PI) / 180;
     const [fx, fz, rx, rz] = [Math.sin(a), -Math.cos(a), Math.cos(a), Math.sin(a)];
+    // Toujours à environ 40° du regard : il reste sur le bord de l'écran
     const places = [
       [OCTET.avant, OCTET.cote],
+      [OCTET.avant * 0.6, OCTET.cote * 0.6],
       [OCTET.avant, -OCTET.cote],
-      [OCTET.avant * 0.7, 0],
+      [OCTET.avant * 0.6, -OCTET.cote * 0.6],
     ];
     let tx = c.x + fx * 60;
     let tz = c.z + fz * 60;
@@ -227,6 +234,7 @@ export default function Visite3D({
     const ajuster = () => {
       const { width, height } = scene.getBoundingClientRect();
       perspective.current = Math.round(Math.hypot(width, height) * focale);
+      demiChamp.current = (Math.atan(Math.hypot(width, height) / 2 / perspective.current) * 180) / Math.PI;
       scene.style.perspective = `${perspective.current}px`;
       appliquer();
     };
@@ -289,6 +297,7 @@ export default function Visite3D({
       deplacerOctet(dt);
       appliquer();
       aChaqueImageRef.current?.(c, PLAN);
+      cacherInvisibles(c);
 
       // Salle où se trouve le visiteur
       const p = PLAN.pieceEn(c.z);
@@ -322,6 +331,24 @@ export default function Visite3D({
     raf = requestAnimationFrame(boucle);
     return () => cancelAnimationFrame(raf);
   }, []);
+
+  // - Ne pas dessiner les zones qu'on ne peut pas voir -
+  // Basculé directement dans le DOM, sans passer par React. Plus on regarde vers
+  // le haut ou le bas, plus le champ s'élargit vu de dessus ; on garde une marge.
+  const cacherInvisibles = (c) => {
+    if (!PLAN.visibles) return;
+    const pente = Math.cos((Math.min(50, Math.abs(c.pitch)) * Math.PI) / 180);
+    const champ = (Math.atan(Math.tan((demiChamp.current * Math.PI) / 180) / pente) * 180) / Math.PI + 10;
+    const vus = PLAN.visibles(c, champ);
+    calques.current.forEach((el, i) => {
+      if (!el) return;
+      const cache = !vus[i];
+      if (cache !== (el.dataset.cache === "")) {
+        if (cache) el.dataset.cache = "";
+        else delete el.dataset.cache;
+      }
+    });
+  };
 
   // - Actions -
   // On libère soi-même la souris (œuvre ouverte, porte, salle interactive) :
@@ -531,7 +558,12 @@ export default function Visite3D({
       >
         <div ref={mondeRef} className="v-monde">
           {PLAN.pieces.map((p, i) => (
-            <div key={p.id} className="v-calque" data-loin={Math.abs(i - pieceIdx) > 3 || undefined}>
+            <div
+              key={p.id}
+              ref={(el) => (calques.current[i] = el)}
+              className="v-calque"
+              data-loin={Math.abs(i - pieceIdx) > 3 || undefined}
+            >
               {rendrePiece(p, i, i === pieceIdx, pieceIdx)}
             </div>
           ))}
