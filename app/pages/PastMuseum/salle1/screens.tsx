@@ -256,6 +256,9 @@ const FB_TABS: { id: FbTab; label: string }[] = [
   { id: "chiffres", label: "En chiffres" },
 ];
 
+// Les amis en ligne : l'équipe qui a créé le musée (les crédits de l'accueil)
+const EQUIPE = ["Nassima A.", "Ahmed Yasser A.", "Elliot B.", "Lucas C.", "Inès M.", "Gabriel R.", "Hugo S."];
+
 function FacebookPage({ tab }: { tab: FbTab }) {
   return (
     <div className="fb-page">
@@ -295,8 +298,8 @@ function FacebookPage({ tab }: { tab: FbTab }) {
             ))}
           </div>
           <div className="fb-left-box">
-            <div className="fb-left-box-title">Amis en ligne <span className="fb-online-count">3</span></div>
-            {[{ n: "Jean-Pierre M.", s: 1 }, { n: "Sophie L.", s: 2 }, { n: "Thomas B.", s: 3 }].map(f => (
+            <div className="fb-left-box-title">Amis en ligne <span className="fb-online-count">{EQUIPE.length}</span></div>
+            {EQUIPE.map((n, i) => ({ n, s: i })).map(f => (
               <div key={f.n} className="fb-online-friend">
                 <span className="fb-online-dot" />
                 <FbAvatar seed={f.s} size={16} />
