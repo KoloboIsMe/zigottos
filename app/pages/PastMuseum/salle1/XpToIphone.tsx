@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./XpToIphone.css";
 import type { MuseumObjectData } from "./museum";
 import { XpBoot, XpWelcome, XpWorkspace, type DesktopIcon, type WorkspaceState } from "./screens";
-import { sleep } from "./sim";
+import { SimCursor, sleep, useSimCursor } from "./sim";
 import { WiiArt } from "./wii";
 
-/* Salle 1 : un vrai bureau Windows XP, que le visiteur utilise avec sa
-   propre souris. Il démarre tout seul, puis :
-     - Internet Explorer ouvre Facebook en 2006 (onglets Histoire, Impact…) ;
-     - l'iPhone ouvre une fenêtre avec le téléphone et son cartel ;
-     - la Nintendo Wii se lance comme un jeu, et le jeu mène au musée du
-       Passé (onComplete) : pas de bouton, pas de touche Espace. */
+/* Salle 1 : un bureau Windows XP qui se joue tout seul, comme une vidéo
+   (pas de bouton, pas de touche Espace). Le PC démarre, puis une souris
+   ouvre Internet Explorer et Facebook en 2006 (Histoire, Impact, chiffres),
+   puis l'iPhone et son cartel, et double-clique enfin sur la Nintendo Wii :
+   elle se lance comme un jeu, et le jeu mène au musée du Passé (onComplete).
+   Pour changer l'ordre ou le rythme, il suffit de modifier SCENARIO. */
 
 export type Phase = "xp-boot" | "xp-welcome" | "xp-desktop" | "wii";
 
@@ -27,6 +27,7 @@ const TYPE_MS = 75;
 const IE_LOAD_MS = 1600; // pause après la saisie, avant que Facebook s'affiche
 const SETTLE_MS = 400;
 const WII_MS = 6200; // écran de lancement du jeu Wii, jusqu'au fondu au blanc
+const LECTURE = { court: 1200, onglet: 3800, iphone: 6500 }; // temps laissé pour lire
 const URL = "www.facebook.com";
 
 const START: WorkspaceState = {
@@ -45,109 +46,110 @@ const ASTUCES = [
   "Plus de 100 millions de consoles : toute la famille joue sur le canapé.",
 ];
 
+// Le scénario de la « vidéo » : la souris va sur une cible (data-sim),
+// clique (deux fois pour une icône), l'écran change, puis on laisse lire
+type Etape = { cible: string; double?: boolean; lire: number; action: (api: Api) => void | Promise<void> };
+type Api = { set: (f: (s: WorkspaceState) => WorkspaceState) => void; signal: AbortSignal };
+
+const ouvrirFacebook = async ({ set, signal }: Api) => {
+  set((s) => ({ ...s, selected: null, ie: "loading", typed: "", fbTab: "feed", front: "ie" }));
+  await sleep(SETTLE_MS, signal);
+  for (let i = 1; i <= URL.length; i++) {
+    set((s) => ({ ...s, typed: URL.slice(0, i) }));
+    await sleep(TYPE_MS, signal);
+  }
+  await sleep(IE_LOAD_MS, signal);
+  set((s) => ({ ...s, ie: "facebook" }));
+};
+const onglet = (tab: WorkspaceState["fbTab"]): Etape => ({
+  cible: `fb-tab-${tab}`,
+  lire: LECTURE.onglet,
+  action: ({ set }) => set((s) => ({ ...s, fbTab: tab })),
+});
+
+const SCENARIO: Etape[] = [
+  { cible: "icon-ie", double: true, lire: LECTURE.onglet, action: ouvrirFacebook },
+  onglet("histoire"),
+  onglet("impact"),
+  onglet("chiffres"),
+  { cible: "ie-close", lire: LECTURE.court, action: ({ set }) => set((s) => ({ ...s, ie: "closed" })) },
+  {
+    cible: "icon-iphone",
+    double: true,
+    lire: LECTURE.iphone,
+    action: ({ set }) => set((s) => ({ ...s, selected: null, iphone: true, front: "iphone" })),
+  },
+  { cible: "iphone-close", lire: LECTURE.court, action: ({ set }) => set((s) => ({ ...s, iphone: false })) },
+  // Le dernier geste : la Wii se lance comme un jeu (voir plus bas)
+  { cible: "icon-wii", double: true, lire: 0, action: () => {} },
+];
+
 export default function XpToIphone({ iphonePlaque, onComplete }: Props) {
   const [phase, setPhase] = useState<Phase>("xp-boot");
   const [desk, setDesk] = useState<WorkspaceState>(START);
   const [astuce, setAstuce] = useState(0);
-  const ieRun = useRef<AbortController | null>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const cursor = useSimCursor(sceneRef);
+  const cursorRef = useRef(cursor);
+  cursorRef.current = cursor;
   const completeRef = useRef(onComplete);
   completeRef.current = onComplete;
 
-  /* ── Démarrage, ouverture de session, puis le jeu Wii : tout seuls ── */
+  /* ── Démarrage et ouverture de session ── */
   useEffect(() => {
     let id: number | undefined;
     if (phase === "xp-boot") id = window.setTimeout(() => setPhase("xp-welcome"), BOOT_MS);
     if (phase === "xp-welcome") id = window.setTimeout(() => setPhase("xp-desktop"), WELCOME_MS);
-    if (phase === "wii") {
-      const t = window.setInterval(() => setAstuce((a) => (a + 1) % ASTUCES.length), 2000);
-      id = window.setTimeout(() => completeRef.current?.(), WII_MS);
-      return () => {
-        window.clearTimeout(id);
-        window.clearInterval(t);
-      };
-    }
     return () => window.clearTimeout(id);
   }, [phase]);
 
-  useEffect(() => () => ieRun.current?.abort(), []);
-
-  /* ── Internet Explorer : on tape l'adresse, puis Facebook s'affiche ── */
-  async function ouvrirIE() {
-    if (desk.ie !== "closed") return setDesk((s) => ({ ...s, front: "ie" }));
-    ieRun.current?.abort();
+  /* ── Sur le bureau, la vidéo se joue toute seule ── */
+  useEffect(() => {
+    if (phase !== "xp-desktop") return;
     const controller = new AbortController();
-    ieRun.current = controller;
     const { signal } = controller;
-    setDesk((s) => ({ ...s, selected: null, ie: "loading", typed: "", fbTab: "feed", front: "ie" }));
-    try {
-      await sleep(SETTLE_MS, signal);
-      for (let i = 1; i <= URL.length; i++) {
-        setDesk((s) => ({ ...s, typed: URL.slice(0, i) }));
-        await sleep(TYPE_MS, signal);
+    const souris = cursorRef.current;
+    (async () => {
+      await sleep(1400, signal); // le temps de voir le bureau
+      for (const etape of SCENARIO) {
+        await souris.moveTo(etape.cible, signal);
+        await sleep(180, signal);
+        await souris.click(etape.cible, signal);
+        if (etape.double) {
+          const icone = etape.cible.slice(5) as DesktopIcon;
+          setDesk((s) => ({ ...s, selected: icone }));
+          await sleep(110, signal);
+          await souris.click(etape.cible, signal);
+        }
+        await etape.action({ set: setDesk, signal });
+        await sleep(etape.lire, signal);
       }
-      await sleep(IE_LOAD_MS, signal);
-      setDesk((s) => ({ ...s, ie: "facebook" }));
-    } catch {
-      /* fenêtre fermée pendant le chargement */
-    }
-  }
+      setPhase("wii");
+    })().catch(() => {
+      /* scène quittée en cours de route */
+    });
+    return () => controller.abort();
+  }, [phase]);
 
-  function ouvrir(icone: DesktopIcon) {
-    if (icone === "ie") void ouvrirIE();
-    if (icone === "iphone") setDesk((s) => ({ ...s, selected: null, iphone: true, front: "iphone" }));
-    if (icone === "wii") setPhase("wii");
-  }
-
-  /* ── Les clics du visiteur : on regarde ce qu'il a touché (data-sim) ── */
-  function cible(e: MouseEvent) {
-    return (e.target as HTMLElement).closest<HTMLElement>("[data-sim]")?.dataset.sim ?? "";
-  }
-
-  function clic(e: MouseEvent) {
-    if (phase !== "xp-desktop") return;
-    const sim = cible(e);
-    if (sim.startsWith("icon-")) {
-      setDesk((s) => ({ ...s, selected: sim.slice(5) as DesktopIcon }));
-    } else if (sim.startsWith("fb-tab-")) {
-      setDesk((s) => ({ ...s, fbTab: sim.slice(7) as WorkspaceState["fbTab"] }));
-    } else if (sim === "ie-close") {
-      ieRun.current?.abort();
-      setDesk((s) => ({ ...s, ie: "closed" }));
-    } else if (sim === "iphone-close") {
-      setDesk((s) => ({ ...s, iphone: false }));
-    } else if (sim === "ie-window") {
-      setDesk((s) => ({ ...s, front: "ie" }));
-    } else if (sim === "iphone-window") {
-      setDesk((s) => ({ ...s, front: "iphone" }));
-    } else {
-      setDesk((s) => ({ ...s, selected: null }));
-    }
-  }
-
-  function doubleClic(e: MouseEvent) {
-    if (phase !== "xp-desktop") return;
-    const sim = cible(e);
-    if (sim.startsWith("icon-")) ouvrir(sim.slice(5) as DesktopIcon);
-  }
+  /* ── Le jeu Wii se lance, puis le musée prend le relais ── */
+  useEffect(() => {
+    if (phase !== "wii") return;
+    const t = window.setInterval(() => setAstuce((a) => (a + 1) % ASTUCES.length), 2000);
+    const id = window.setTimeout(() => completeRef.current?.(), WII_MS);
+    return () => {
+      window.clearTimeout(id);
+      window.clearInterval(t);
+    };
+  }, [phase]);
 
   return (
-    <div className={`xti-scene xti-scene--${phase}`} onClick={clic} onDoubleClick={doubleClic}>
+    <div ref={sceneRef} className={`xti-scene xti-scene--${phase}`}>
       <div className="xti-pc">
         {phase === "xp-boot" && <XpBoot />}
         {phase === "xp-welcome" && <XpWelcome />}
-        {phase === "xp-desktop" && (
-          <>
-            <XpWorkspace s={desk} iphone={iphonePlaque} />
-            {/* La bulle d'aide de Windows, au-dessus de l'horloge */}
-            {desk.ie === "closed" && !desk.iphone && (
-              <div className="xp-bulle" role="status">
-                <b>Bienvenue dans le Passé</b>
-                Double-cliquez sur une icône du bureau pour l'ouvrir. La Nintendo Wii vous emmène dans le musée.
-              </div>
-            )}
-          </>
-        )}
+        {phase === "xp-desktop" && <XpWorkspace s={desk} iphone={iphonePlaque} />}
       </div>
+      {phase === "xp-desktop" && <SimCursor attach={cursor.attach} />}
 
       {/* Le jeu Wii se lance : disque qui tourne, puis fondu vers le musée */}
       {phase === "wii" && (
