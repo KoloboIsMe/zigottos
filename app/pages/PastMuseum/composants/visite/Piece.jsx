@@ -8,13 +8,16 @@ import { DIM, SOCLE, OEUVRE_MUR, OEUVRE_SOCLE, OEUVRE_PLAFOND } from "./plan3d.j
 
 const { L, P, H, EP, PORTE_L, PORTE_H } = DIM;
 const RAPPORT = 330 / 240; // proportions des dessins (viewBox 240 × 330)
-const PAS_TRANCHE = 3; // cm entre deux copies qui forment l'épaisseur d'un objet
+// Les copies qui forment l'épaisseur d'un objet coûtent cher (chacune est un
+// dessin complet) : on en met au plus TRANCHES_MAX, espacées d'au moins PAS_TRANCHE.
+const PAS_TRANCHE = 8; // cm
+const TRANCHES_MAX = 6;
 const EPAISSEUR = 40; // cm, épaisseur par défaut des objets posés ou suspendus
 
 // Le navigateur dessine un plan 3D à sa taille d'origine puis l'agrandit quand
 // on s'approche : le texte et les dessins deviennent flous. Les plans « nets »
 // sont donc dessinés NETTETE fois plus grands, puis réduits en 3D.
-const NETTETE = 3;
+const NETTETE = 2; // chaque cran coûte cher au GPU (pixels × NETTETE²)
 
 // Un plan de w × h, centré en (x, y, z), tourné de ry (autour de la verticale)
 // puis de rx. Sans rotation, sa face visible regarde vers +z.
@@ -212,7 +215,7 @@ function OeuvreAuCentre({ item }) {
 // « e » cm, et des copies assombries, serrées entre elles, forment la tranche
 // qu'on voit de biais. « enrober » met le dessin dans son cadre.
 function ObjetEpais({ oeuvre, w, h, x, y, z, e, className, enrober = (d) => d }) {
-  const n = Math.max(0, Math.ceil(e / PAS_TRANCHE) - 1);
+  const n = Math.min(TRANCHES_MAX, Math.max(0, Math.ceil(e / PAS_TRANCHE) - 1));
   const tranches = Array.from({ length: n }, (_, i) => -e / 2 + ((i + 1) * e) / (n + 1));
   return (
     <>
@@ -222,7 +225,8 @@ function ObjetEpais({ oeuvre, w, h, x, y, z, e, className, enrober = (d) => d })
         </Plan>
       ))}
       {tranches.map((dz) => (
-        <Plan key={dz} w={w} h={h} x={x} y={y} z={z + dz} net vectoriel deuxFaces className={`${className} v-oeuvre-tranche`}>
+        // Copies sombres vues de biais : inutile de les dessiner en haute résolution
+        <Plan key={dz} w={w} h={h} x={x} y={y} z={z + dz} className={`${className} v-oeuvre-tranche v-deux-faces`}>
           {enrober(<Oeuvre oeuvre={oeuvre} />)}
         </Plan>
       ))}
@@ -259,8 +263,17 @@ function OeuvreSurSocle({ oeuvre, x, z }) {
   const [bas, setBas] = useState(330);
   useEffect(() => {
     const svg = groupe.current?.parentElement?.querySelector(`svg[data-oeuvre="${oeuvre.id}"]`);
-    const b = svg && basDuDessin(svg);
-    if (b) setBas(Math.min(330, b));
+    if (!svg) return;
+    const mesurer = () => {
+      const b = basDuDessin(svg);
+      if (b) setBas(Math.min(330, b));
+      return !!b;
+    };
+    // Une salle lointaine n'est pas affichée : on mesure quand elle apparaît
+    if (mesurer()) return;
+    const obs = new ResizeObserver(() => mesurer() && obs.disconnect());
+    obs.observe(svg);
+    return () => obs.disconnect();
   }, [oeuvre.id]);
 
   const w = OEUVRE_SOCLE.l;

@@ -7,7 +7,7 @@
 // (donc les hauteurs sont négatives), et la face avant regarde vers +z.
 import { Plan } from "../PastMuseum/composants/visite/Piece.jsx";
 
-const NETTETE = 4;
+const NETTETE = 2;
 
 // Un pavé : y est le bas, et chaque face peut recevoir un contenu HTML.
 // « fond » colore toutes les faces, « fonds » une face en particulier.
@@ -28,7 +28,8 @@ export function Pave({ x = 0, y = 0, z = 0, w, h, d, nettete = NETTETE, fond, fo
       <Plan w={d} h={h} x={x - w / 2} y={cy} z={z} ry={-90} {...face("cote", gauche)} />
       <Plan w={d} h={h} x={x + w / 2} y={cy} z={z} ry={90} {...face("cote", droite)} />
       <Plan w={w} h={d} x={x} y={y - h} z={z} rx={90} {...face("dessus", dessus)} />
-      <Plan w={w} h={d} x={x} y={y} z={z} rx={-90} {...face("dessous")} />
+      {/* Posé sur quelque chose (y = 0) : le dessous ne se voit jamais */}
+      {y !== 0 && <Plan w={w} h={d} x={x} y={y} z={z} rx={-90} {...face("dessous")} />}
     </>
   );
 }
@@ -175,7 +176,7 @@ function BaieServeurs() {
         dessus={<div className="o-grille-aeration" />}
       />
       {/* La boule de neige, posée sur la baie */}
-      <Plan w={46} h={46} y={-150 - 23} z={4} net nettete={6} className="o-boule" deuxFaces />
+      <Plan w={46} h={46} y={-150 - 23} z={4} net nettete={3} className="o-boule" deuxFaces />
     </>
   );
 }
@@ -304,7 +305,7 @@ function CarteGraphiqueBulle() {
         fonds={{ dessous: "linear-gradient(90deg, #c9a45a 0 70%, transparent 70%)" }}
       />
       {/* La bulle, posée sur le socle, autour de la carte */}
-      <Plan w={130} h={130} y={-62} z={20} net nettete={4} className="o-bulle-savon" deuxFaces />
+      <Plan w={130} h={130} y={-62} z={20} net nettete={2} className="o-bulle-savon" deuxFaces />
     </>
   );
 }
