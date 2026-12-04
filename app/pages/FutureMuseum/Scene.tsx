@@ -9,6 +9,7 @@ import { createNeonThemeMaterials } from "./neonTheme";
 import { InfiniteWorld } from "./InfiniteWorld";
 import { MUSEUM_COLLIDERS, MuseumStructure } from "./MuseumStructure";
 import { MUSEUM_DETAIL_COLLIDERS, MuseumDetails } from "./MuseumDetails";
+import { CyberDecor } from "./cyber/CyberDecor";
 import { STATION_SPAWN_POINT } from "./station/stationConstants";
 import { STATION_COLLIDERS, Station } from "./station/Station";
 import { PEDESTAL_COLLIDERS, Pedestals } from "./Pedestals";
@@ -129,6 +130,8 @@ export function Scene({
         <MuseumStructure theme={theme} />
         {/* Facade panels, fins, pyramid ribs and crown */}
         <MuseumDetails theme={theme} />
+        {/* Cyberpunk interior and exterior decor */}
+        <CyberDecor theme={theme} />
 
         {/* 6 brutalist exhibit pedestals (2 each in Futur proche, Futur lointain, Futur moyen) */}
         <Pedestals theme={theme} exhibits={mountedExhibits} />
