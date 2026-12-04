@@ -14,6 +14,7 @@ import {
 import { PEDESTAL_COLLIDERS, Pedestals } from "./Pedestals";
 import { PlayerController } from "./PlayerController";
 import { RoomSigns } from "./RoomSigns";
+import { Skybox } from "./Skybox";
 import { useExhibitPlaceholders } from "./ExhibitPlaceholders";
 import type { ExhibitMetadata } from "./exhibitsData";
 import type {
@@ -70,6 +71,9 @@ export function Scene({
       {/* Blue-black void & light exponential fog blending the horizon into it */}
       <color attach="background" args={[BACKGROUND_COLOR]} />
       <fogExp2 attach="fog" args={[BACKGROUND_COLOR, FOG_DENSITY]} />
+
+      {/* Optional Milky Way sky dome (auto-loaded from public/textures/future-museum/milky-way.webp) */}
+      <Skybox />
 
       {/* Slowly drifting dust motes suspended in the museum air */}
       <DustParticles />
