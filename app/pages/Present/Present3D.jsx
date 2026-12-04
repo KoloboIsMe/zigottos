@@ -14,7 +14,7 @@ import { Compteur, Plan as Chapitre } from "../../routes/Chapitre";
 import "../../routes/frise.css";
 import Visite3D from "../PastMuseum/composants/visite/Visite3D.jsx";
 import { Plan } from "../PastMuseum/composants/visite/Piece.jsx";
-import { construirePlan, DIM, EXPO, PARTITION_PRESENT } from "./planPresent.js";
+import { ACCUEIL, construirePlan, DIM, EXPO, PARTITION_PRESENT } from "./planPresent.js";
 import { OBJETS, Groupe, Pave, Socle, SOCLE } from "./objets.jsx";
 import "./present3d.css";
 
@@ -146,6 +146,66 @@ function Porte({ z, ry, petit, grand, futur }) {
   );
 }
 
+// L'accueil, comme le hall du musée du Passé : bienvenue à gauche, plan de
+// la visite à droite (chaque zone, son numéro et sa date)
+function Accueil({ z }) {
+  const panneau = (cote, contenu) => (
+    <>
+      {/* Mis en page en grand, puis réduit : le panneau entier tient dans la vue */}
+      <Groupe x={cote * ACCUEIL.x} z={z} ry={-cote * ACCUEIL.angle} echelle={ACCUEIL.echelle}>
+        <Plan w={ACCUEIL.l} h={ACCUEIL.h} y={-30 / ACCUEIL.echelle - ACCUEIL.h / 2} net zoom className="p3-accueil p3-holo">
+          {contenu}
+        </Plan>
+      </Groupe>
+      <Pave
+        x={cote * ACCUEIL.x}
+        z={z}
+        y={0}
+        w={ACCUEIL.l * ACCUEIL.echelle * 0.5}
+        h={8}
+        d={30}
+        fond="linear-gradient(#2a3150, #10142a)"
+        dessus={<div className="p3-emetteur" />}
+      />
+    </>
+  );
+  return (
+    <>
+      {panneau(
+        -1,
+        <>
+          <small>Section II · 2020 → 2026</small>
+          <h2>Bienvenue dans le Présent</h2>
+          <p>
+            De la pandémie aux algorithmes, six années où le numérique s'est emballé, comme une boule de neige qui
+            grossit en roulant.
+          </p>
+          <p>
+            Remontez l'avenue : chaque chapitre est un objet exposé. Approchez-vous et appuyez sur <kbd>E</kbd> pour
+            le lire en entier.
+          </p>
+          <p className="p3-accueil-fin">Au bout de l'avenue, une porte mène au Futur.</p>
+        </>,
+      )}
+      {panneau(
+        1,
+        <>
+          <small>Plan de la visite</small>
+          <ol className="p3-accueil-plan">
+            {PLAN.pieces.slice(1).map((p, i) => (
+              <li key={p.id} className={p.section.genre === "alerte" || p.section.genre === "rupture" ? "faille" : ""}>
+                <b>{i + 1}</b>
+                <span>{p.section.titre}</span>
+                <i>{p.section.annee ?? ""}</i>
+              </li>
+            ))}
+          </ol>
+        </>,
+      )}
+    </>
+  );
+}
+
 function Zone({ piece, actif }) {
   const { section: s, z0, z1 } = piece;
   const zc = (z0 + z1) / 2;
@@ -181,6 +241,7 @@ function Zone({ piece, actif }) {
       ))}
 
       {piece.expo && <Exposition s={s} expo={piece.expo} actif={actif} />}
+      {piece.accueil && <Accueil z={piece.accueil.z} />}
 
       {piece.arche && (
         <>
@@ -303,6 +364,7 @@ export default function Present3D() {
       <Visite3D
         plan={PLAN}
         className="p3"
+        focale={0.32} // un peu dézoomé : on voit les objets et leurs cartels en entier
         label="Le Présent en vue à la première personne, avec Octet, la mascotte"
         // Un cartel s'anime (compteur) dès qu'il est en vue : dans la
         // zone du visiteur ou dans les deux suivantes

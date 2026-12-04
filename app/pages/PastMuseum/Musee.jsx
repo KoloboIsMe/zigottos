@@ -4,7 +4,8 @@
 // un bureau Windows XP : lancer la Wii fait entrer dans le musée) ; les
 // autres se visitent en marchant dans le musée (vue 3D). La visite commence
 // par la salle 1, qu'il faut terminer pour déverrouiller la suite.
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { MenuPause } from "../../components/menu-pause/MenuPause";
 import { toutesLesEpoques, sallesDeEpoque, oeuvresDeSalle } from "./catalogue.js";
 import { SALLES_INTERACTIVES } from "./donnees/salles-interactives.js";
 import Visite from "./composants/visite/Visite.jsx";
@@ -79,7 +80,17 @@ export default function Musee({ salleDeDepart = "salle-1" }) {
   // Elle ne s'ouvre que sur demande : traverser la salle en 3D ne l'ouvre pas.
   const [experience, setExperience] = useState(SALLES_INTERACTIVES.includes(salleDeDepart) ? salleDeDepart : null);
 
+  // Échap ouvre le menu aussi dans les salles interactives (comme dans la 3D)
+  const [pause, setPause] = useState(false);
+  useEffect(() => {
+    if (!experience) return;
+    const touche = (e) => e.key === "Escape" && setPause((p) => !p);
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, [experience]);
+
   function allerA(id) {
+    setPause(false);
     setSalleId(id);
     if (SALLES_INTERACTIVES.includes(id)) {
       setExperience(id);
@@ -90,7 +101,17 @@ export default function Musee({ salleDeDepart = "salle-1" }) {
   }
 
   return (
-    <div style={experience === "salle-3" ? undefined : styles.cadreVisite}>
+    <div style={{ position: "relative", ...(experience === "salle-3" ? undefined : styles.cadreVisite) }}>
+      {experience && pause && (
+        <MenuPause
+          theme="passe"
+          section="Section I"
+          titre="Le Passé"
+          enPause
+          onReprendre={() => setPause(false)}
+          enPlus={[["1 à 6", "Changer de salle"]]}
+        />
+      )}
       <nav style={styles.plan} aria-label="Plan du musée">
         {toutesLesEpoques().map((epoque) => {
           const salles = sallesDeEpoque(epoque.id);

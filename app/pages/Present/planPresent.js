@@ -27,6 +27,10 @@ export const EXPO = {
   rayon: 170, // emprise au sol du socle et de son cartel
 };
 
+// Les deux panneaux d'accueil (zone d'introduction) : écart au milieu, angle,
+// taille de la mise en page, et réduction (pour les voir en entier en entrant)
+export const ACCUEIL = { x: 370, angle: 40, l: 440, h: 330, echelle: 0.55 };
+
 const AVEC_OBJET = new Set(["chapitre", "alerte"]);
 
 export function construirePlan(sections) {
@@ -53,8 +57,14 @@ export function construirePlan(sections) {
       cibles.push({ type: "chapitre", section: s, libelle: s.titre, x, z: zc - 110, portee: 950, angle: 42 });
       cote = -cote;
     } else {
+      if (s.genre === "intro") {
+        // L'accueil, comme le hall du Passé : un panneau de chaque côté
+        piece.accueil = { z: zc - 145 };
+        for (const c of [-1, 1]) for (const dz of [-70, 70]) obstacles.push([c * ACCUEIL.x, piece.accueil.z + dz]);
+      }
       // Le titre de la fin est à l'entrée de la zone, pour laisser voir la porte du Futur
-      piece.arche = { z: s.genre === "final" ? z0 - 60 : zc - 120 };
+      // celui de l'introduction est loin derrière l'accueil, pour le voir en entier en entrant
+      piece.arche = { z: s.genre === "final" ? z0 - 60 : s.genre === "intro" ? zc - 210 : zc - 120 };
     }
     pieces.push(piece);
   });
@@ -71,8 +81,8 @@ export function construirePlan(sections) {
     return !procheSocle(x, zz);
   }
 
-  // On arrive au début de l'avenue, dos à la porte du Passé
-  const depart = (p, initial) => (initial ? { x: 0, z: -150, yaw: 0 } : { x: 0, z: p.z0 - 40, yaw: 0 });
+  // On arrive au tout début de l'avenue, dos à la porte du Passé, avec du recul
+  const depart = (p, initial) => (initial ? { x: 0, z: -r - 4, yaw: 0 } : { x: 0, z: p.z0 - 40, yaw: 0 });
 
   return { pieces, cibles, libre, pieceEn, depart, longueur: -fin, largeur: L, OEIL: DIM.OEIL };
 }

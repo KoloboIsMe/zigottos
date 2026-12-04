@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useExit } from "./sim";
 import type { MuseumObjectData } from "./museum";
+import { WiiWindows, type WiiState } from "./wii";
 
 /* ── Shared types ──────────────────────────────────────────── */
 export type FbTab = "feed" | "histoire" | "impact" | "chiffres";
@@ -12,6 +13,7 @@ export interface WorkspaceState {
   fbTab: FbTab;
   iphone: "closed" | "loading" | "page"; // the iPhone page, in its own IE window
   front: "ie" | "iphone";        // which window is on top
+  wii: WiiState;                 // the Wii console windows (explorer, properties)
 }
 
 /* ── Clock ─────────────────────────────────────────────────── */
@@ -148,7 +150,16 @@ export function XpWorkspace({ s, iphone }: { s: WorkspaceState; iphone: MuseumOb
         </IeWindow>
       )}
 
-      <XpTaskbar tasks={[s.ie !== "closed" && "Internet Explorer", s.iphone !== "closed" && "Apple - iPhone"]} />
+      <WiiWindows s={s.wii} />
+
+      <XpTaskbar
+        tasks={[
+          s.ie !== "closed" && "Internet Explorer",
+          s.iphone !== "closed" && "Apple - iPhone",
+          s.wii.explorer && "Nintendo Wii",
+          s.wii.props && "Propriétés de Nintendo Wii",
+        ]}
+      />
     </div>
   );
 }

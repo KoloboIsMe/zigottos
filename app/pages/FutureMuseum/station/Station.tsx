@@ -7,6 +7,7 @@ import { MaglevTrain } from "./MaglevTrain";
 import { STATION } from "./stationConstants";
 import { STATION_TEXT } from "./stationText";
 import { ROUTE_COLLIDERS } from "./trainRoute";
+import { PLAN_DE_VISITE_COLLIDER, PlanDeVisite } from "./PlanDeVisite";
 
 const FONT_SANS = '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif';
 
@@ -33,7 +34,7 @@ export const STATION_COLLIDERS: AABB[] = (() => {
     minZ: position[2] - poleRadius * 3,
     maxZ: position[2] + poleRadius * 3,
   });
-  return [...boxes, ...ROUTE_COLLIDERS];
+  return [...boxes, PLAN_DE_VISITE_COLLIDER, ...ROUTE_COLLIDERS];
 })();
 
 /** White text and an "ahead" arrow on transparency; tinted by the neon theme at runtime */
@@ -272,6 +273,8 @@ export function Station({ theme, departed }: StationProps) {
       <Shelter theme={theme} />
       <MuseumPath theme={theme} />
       <MuseumSign theme={theme} />
+      {/* Introduction: welcome and visit plan (rooms and their exhibits) */}
+      <PlanDeVisite theme={theme} />
       <MaglevTrain theme={theme} departed={departed} />
     </group>
   );
