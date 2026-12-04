@@ -52,19 +52,28 @@ export const STATION = {
 } as const;
 
 /**
- * Guideway route (XZ, y = 0): from the far west, along the platform, curving north past the
- * east gallery (which ends at x ≈ 30.6), then away to the east. Both ends lie deep in the fog.
+ * Guideway route: a closed loop around the museum (which spans x ±31, z -46.5..21), seen from
+ * above as a rectangle with rounded corners. It starts at the middle of the platform, heads east
+ * (+X), turns north up the east side, west along the north side, south down the west side and
+ * back. Level with the ground along the station, it climbs onto a viaduct elsewhere so the
+ * visitor can walk underneath instead of being fenced in by the loop.
  */
 export const ROUTE = {
-  trackZ: 75,
-  northX: 44,
-  start: [-160, 0, 75] as Vec3,
-  firstCornerIn: [30, 0, 75] as Vec3,
-  firstCornerOut: [44, 0, 61] as Vec3,
-  secondCornerIn: [44, 0, -70] as Vec3,
-  secondCornerOut: [58, 0, -84] as Vec3,
-  end: [180, 0, -84] as Vec3,
-  /** Corridor half-width blocked for the player (train is 2.8 m wide) */
+  minX: -44,
+  maxX: 44,
+  minZ: -70,
+  /** The station side (the platform edge is at z = 73) */
+  maxZ: 75,
+  cornerRadius: 14,
+  /** Viaduct height (top of the pillars) */
+  elevation: 7,
+  /** Arc length on each side of the platform center where the track stays on the ground */
+  flatHalfLength: 30,
+  /** Length of the slope between the ground and the viaduct */
+  rampLength: 50,
+  pillarSpacing: 16,
+  pillarWidth: 0.7,
+  /** Corridor half-width blocked for the player where the track is low (train is 2.8 m wide) */
   colliderHalfWidth: 2,
   colliderStep: 4,
 } as const;
@@ -72,6 +81,8 @@ export const ROUTE = {
 export const GUIDEWAY = { width: 1.6, height: 0.5, color: "#0d0d18", sampleStep: 1 } as const;
 
 export const TRAIN = {
+  /** Trains running on the loop, evenly spaced on a shared timetable */
+  count: 3,
   carCount: 3,
   carLength: 13.6,
   carGap: 0.6,
@@ -84,11 +95,13 @@ export const TRAIN = {
   /** Window band brightness (x theme color): slightly above the bloom threshold, soft glow */
   windowGlow: 1.5,
   windowHeight: 0.45,
-  /** Departure: accelerates from the platform up to cruise speed */
-  acceleration: 1.6,
-  cruiseSpeed: 20,
-  /** Regular passes through the station (constant speed) */
-  passSpeed: 16,
-  /** Pause between two passes (seconds) */
-  passIntervalS: 30,
+  /** Stop at the station (seconds). With the speeds below, a train leaves the platform well
+   * before the next one brakes into it (checked: never closer than ~20 m) */
+  dwellS: 8,
+  acceleration: 2.5,
+  /** Slow enough to enjoy the view of the museum from the train (36 km/h, ~1 min per lap) */
+  cruiseSpeed: 10,
+  /** View while riding, from above: camera local to the lead car (behind its center, high up),
+   * looking forward and down over the front of the train and the track ahead */
+  rideView: { position: [-20, 10, 0] as Vec3, pitchDeg: -28 },
 } as const;
