@@ -1,6 +1,7 @@
 // <Musee /> : point d'entrée. Un plan en haut pour passer d'une salle à
 // l'autre, généré à partir des données (époques et salles).
-// Les salles 1 et 3 sont des expériences interactives en plein écran ; les
+// Les salles 1 et 3 sont des expériences interactives en plein écran (la 1 est
+// un bureau Windows XP : lancer la Wii fait entrer dans le musée) ; les
 // autres se visitent en marchant dans le musée (vue 3D). La visite commence
 // par la salle 1, qu'il faut terminer pour déverrouiller la suite.
 import { useState } from "react";
@@ -89,7 +90,7 @@ export default function Musee({ salleDeDepart = "salle-1" }) {
   }
 
   return (
-    <div style={experience ? undefined : styles.cadreVisite}>
+    <div style={experience === "salle-3" ? undefined : styles.cadreVisite}>
       <nav style={styles.plan} aria-label="Plan du musée">
         {toutesLesEpoques().map((epoque) => {
           const salles = sallesDeEpoque(epoque.id);
@@ -126,14 +127,15 @@ export default function Musee({ salleDeDepart = "salle-1" }) {
       </nav>
 
       {experience === "salle-1" ? (
-        <Experience
-          Salle={Salle1}
-          terminee={salle1Terminee}
-          onComplete={() => setSalle1Terminee(true)}
-          suivante="salle-2"
-          numeroSuivante={2}
-          allerA={allerA}
-        />
+        // Lancer la Wii sur le bureau Windows XP mène tout seul au musée, salle 2
+        <div style={{ flex: 1, minHeight: 0 }}>
+          <Salle1
+            onComplete={() => {
+              setSalle1Terminee(true);
+              allerA("salle-2");
+            }}
+          />
+        </div>
       ) : experience === "salle-3" ? (
         <Experience
           Salle={Salle3}

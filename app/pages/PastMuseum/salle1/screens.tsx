@@ -1,15 +1,17 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { WiiWindows, type WiiState } from "./wii";
 import { useExit } from "./sim";
+import type { MuseumObjectData } from "./museum";
 
 /* ── Shared types ──────────────────────────────────────────── */
 export type FbTab = "feed" | "histoire" | "impact" | "chiffres";
+export type DesktopIcon = "ie" | "iphone" | "wii";
 export interface WorkspaceState {
-  selected: "ie" | "wii" | null; // highlighted desktop icon
+  selected: DesktopIcon | null;  // highlighted desktop icon
   ie: "closed" | "loading" | "facebook";
   typed: string;                 // address bar while loading
   fbTab: FbTab;
-  wii: WiiState;
+  iphone: "closed" | "loading" | "page"; // the iPhone page, in its own IE window
+  front: "ie" | "iphone";        // which window is on top
 }
 
 /* ── Clock ─────────────────────────────────────────────────── */
@@ -84,12 +86,13 @@ export function XpWelcome() {
   );
 }
 
-/* ── 3. Workspace: desktop, IE/Facebook and the Wii windows ── */
-/* Purely presentational: the tour director (XpToIphone.tsx) owns the state.
-   Elements carry data-sim="…" so the fake cursor can find them. */
-export function XpWorkspace({ s }: { s: WorkspaceState }) {
+/* ── 3. Workspace: desktop, IE/Facebook and the iPhone window ── */
+/* Purely presentational: XpToIphone.tsx owns the state. The visitor uses
+   the desktop with their own mouse: elements carry data-sim="…", which
+   XpToIphone.tsx reads to know what was clicked. */
+export function XpWorkspace({ s, iphone }: { s: WorkspaceState; iphone: MuseumObjectData }) {
   const ie = useExit(s.ie === "closed" ? null : s.ie);
-  const wiiOpen = s.wii.explorer || s.wii.props;
+  const phone = useExit(s.iphone === "closed" ? null : s.iphone);
 
   return (
     <div className="xp-desktop">
@@ -100,12 +103,14 @@ export function XpWorkspace({ s }: { s: WorkspaceState }) {
         <XpIcon label="Mes documents" cls="xp-ico-docs" />
         <XpIcon label="Corbeille" cls="xp-ico-trash" />
         <XpIcon label="Internet Explorer" cls="xp-ico-ie" sim="icon-ie" selected={s.selected === "ie"} />
+        <XpIcon label="iPhone" cls="xp-ico-iphone" sim="icon-iphone" selected={s.selected === "iphone"} />
         <XpIcon label="Nintendo Wii" cls="xp-ico-wii" sim="icon-wii" selected={s.selected === "wii"} />
       </div>
 
       {ie.shown && (
         <IeWindow
           leaving={ie.leaving}
+          front={s.front === "ie"}
           title={ie.shown === "facebook" ? "facebook — Microsoft Internet Explorer" : "Microsoft Internet Explorer"}
           address={ie.shown === "facebook" ? "http://www.facebook.com" : s.typed}
           typing={ie.shown === "loading"}
@@ -122,9 +127,28 @@ export function XpWorkspace({ s }: { s: WorkspaceState }) {
         </IeWindow>
       )}
 
-      <WiiWindows s={s.wii} />
+      {phone.shown && (
+        <IeWindow
+          leaving={phone.leaving}
+          front={s.front === "iphone"}
+          fermer="iphone-close"
+          title={phone.shown === "page" ? "Apple - iPhone — Microsoft Internet Explorer" : "Microsoft Internet Explorer"}
+          address={phone.shown === "page" ? "http://www.apple.com/fr/iphone/" : s.typed}
+          typing={phone.shown === "loading"}
+          status={phone.shown === "page" ? "Terminé" : "Chargement de la page…"}
+          loading={phone.shown === "loading"}
+        >
+          {phone.shown === "loading" ? (
+            <div className="ie-content">
+              <div className="ie-loading">Connexion à www.apple.com…</div>
+            </div>
+          ) : (
+            <IphonePage plaque={iphone} />
+          )}
+        </IeWindow>
+      )}
 
-      <XpTaskbar tasks={[s.ie !== "closed" && "Internet Explorer", wiiOpen && "Nintendo Wii"]} />
+      <XpTaskbar tasks={[s.ie !== "closed" && "Internet Explorer", s.iphone !== "closed" && "Apple - iPhone"]} />
     </div>
   );
 }
@@ -167,18 +191,18 @@ function XpTaskbar({ tasks }: { tasks: (string | false)[] }) {
 
 /* ── IE6 window ────────────────────────────────────────────── */
 function IeWindow({
-  title, address, typing, status, loading, leaving, children,
+  title, address, typing, status, loading, leaving, front, fermer = "ie-close", children,
 }: {
-  leaving: boolean; title: string; address: string; typing: boolean; status: string; loading: boolean; children: ReactNode;
+  leaving: boolean; front: boolean; fermer?: string; title: string; address: string; typing: boolean; status: string; loading: boolean; children: ReactNode;
 }) {
   return (
-    <div className={`ie-window${leaving ? " win-leaving" : ""}`}>
+    <div className={`ie-window${leaving ? " win-leaving" : ""}`} style={{ zIndex: front ? 12 : 11 }}>
       <div className="ie-titlebar">
         <span className="ie-title">{title}</span>
         <div className="ie-winbtns">
           <span className="ie-btn ie-min">_</span>
           <span className="ie-btn ie-max">□</span>
-          <span className="ie-btn ie-close" data-sim="ie-close">✕</span>
+          <span className="ie-btn ie-close" data-sim={fermer}>✕</span>
         </div>
       </div>
       <div className="ie-menubar">
@@ -389,6 +413,58 @@ function FbPost({ seed, name, time, text, likes, comments }:
           <span className="fb-action">Partager</span>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ── The iPhone page, as it looked on the web in 2007 ─────────
+   Brushed-silver navigation bar, a big white product page, the phone on
+   the left, and the museum label in the right-hand column. */
+const APPLE_NAV = ["Store", "Mac", "iPod + iTunes", "iPhone", "Téléchargements", "Assistance"];
+
+function IphonePage({ plaque }: { plaque: MuseumObjectData }) {
+  return (
+    <div className="ap-page">
+      <div className="ap-nav">
+        <span className="ap-nav-logo" aria-hidden="true" />
+        {APPLE_NAV.map(l => (
+          <span key={l} className={`ap-nav-item${l === "iPhone" ? " ap-nav-item--on" : ""}`}>{l}</span>
+        ))}
+        <span className="ap-nav-search">Rechercher</span>
+      </div>
+
+      <div className="ap-hero">
+        <div className="ap-hero-phone">
+          <div className="xpi-phone">
+            <span className="xpi-speaker" />
+            <div className="xpi-screen">
+              <IphoneScreen baseDelay={0.3} />
+            </div>
+            <span className="xpi-home" />
+          </div>
+        </div>
+
+        <div className="ap-hero-text">
+          <h2>iPhone</h2>
+          <p className="ap-tagline">Apple réinvente le téléphone.</p>
+          <div className="ap-features">
+            <div><b>Un téléphone révolutionnaire</b><span>Appeler en touchant un nom ou une photo.</span></div>
+            <div><b>Un iPod à écran large</b><span>Musique et vidéos sur un écran de 3,5 pouces.</span></div>
+            <div><b>Internet dans la poche</b><span>Le vrai web, le courrier et les plans, du bout des doigts.</span></div>
+          </div>
+
+          <aside className="ap-cartel" aria-label={`Cartel : ${plaque.name}`}>
+            <div className="ap-cartel-head">
+              <span>{plaque.inventoryNumber}</span>
+              <span>{plaque.year}</span>
+            </div>
+            <p>{plaque.plaque.descriptionHistorique}</p>
+            <p><em>{plaque.plaque.pourquoiCestImportant}</em></p>
+          </aside>
+        </div>
+      </div>
+
+      <div className="ap-footer">Copyright © 2007 · Tous droits réservés · Plan du site</div>
     </div>
   );
 }
