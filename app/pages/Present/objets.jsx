@@ -28,7 +28,8 @@ export function Pave({ x = 0, y = 0, z = 0, w, h, d, nettete = NETTETE, fond, fo
       <Plan w={d} h={h} x={x - w / 2} y={cy} z={z} ry={-90} {...face("cote", gauche)} />
       <Plan w={d} h={h} x={x + w / 2} y={cy} z={z} ry={90} {...face("cote", droite)} />
       <Plan w={w} h={d} x={x} y={y - h} z={z} rx={90} {...face("dessus", dessus)} />
-      <Plan w={w} h={d} x={x} y={y} z={z} rx={-90} {...face("dessous")} />
+      {/* Posé sur quelque chose (y = 0) : le dessous ne se voit jamais */}
+      {y !== 0 && <Plan w={w} h={d} x={x} y={y} z={z} rx={-90} {...face("dessous")} />}
     </>
   );
 }

@@ -22,7 +22,8 @@ const PLAN = construirePlan(sections);
 const { L, P } = DIM;
 
 // Flocons qui tombent dans une zone : positions tirées une fois pour toutes
-const FLOCONS = Array.from({ length: 22 }, (_, i) => ({
+// (chaque flocon animé est un calque à part : on en garde peu par zone)
+const FLOCONS = Array.from({ length: 10 }, (_, i) => ({
   x: ((i * 397) % L) - L / 2,
   dz: ((i * 613) % P) - P / 2,
   y: -260 - ((i * 131) % 380),
