@@ -1,87 +1,25 @@
-# Welcome to React Router!
-test
-A modern, production-ready template for building full-stack React applications using React Router.
+# NDI 2026 par les Zigottos² 
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+## Défis
 
-## Features
+### CGI: All in sur l’expérience utilisateur
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+Un casino se cache dans un bug du musée du futur. Multipliez ou perdez votre capital de départ avec une implémentation 3D de la roulette et du black-jack.  
+Aussi ludique soit un musée, on a parfois besoin de **vraies** distractions pour ne pas mourir d'ennui.
 
-## Getting Started
+### CESI de Saint-Nazaire
 
-### Installation
+Un bug aparaît parfois dans une salle du musée du futur qui les emmènes "ailleurs", pour les visiteurs lassés de l'exposition.
 
-Install the dependencies:
+## Technique
+
+### Installer et lancer
 
 ```bash
 npm install
-```
-
-### Development
-
-Start the development server with HMR:
-
-```bash
 npm run dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+### Déployer
 
-## Building for Production
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+Automatique à l'url `https://zigottos-default-zigottos.ndi.doit-mtp.fr`

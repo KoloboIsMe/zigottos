@@ -3,20 +3,46 @@ name: Publier l'image Docker
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+    tags: ["v*.*.*"]
   workflow_dispatch:
 
 jobs:
   image:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
-      actions: write 
+      actions: write
+    concurrency:
+      group: deploy-${{ github.ref }}
 
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Générer la prochaine version
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          git fetch --tags origin
+
+          LATEST_TAG=$(git tag --list | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+
+          if [ -z "$LATEST_TAG" ]; then
+            NEXT_TAG="v1.0.0"
+          else
+            VERSION="${LATEST_TAG#v}"
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
+            NEXT_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+          fi
+
+          echo "Nouvelle version : $NEXT_TAG"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git tag -a "$NEXT_TAG" "$GITHUB_SHA" -m "Release $NEXT_TAG"
+          git push origin "$NEXT_TAG"
 
       - uses: docker/setup-buildx-action@v4
 
@@ -41,6 +67,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build et push
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -49,3 +76,19 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Mettre à jour hyperfluid.toml
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          sed -i '/^digest[[:space:]]*=/d' hyperfluid.toml
+          sed -i "/^tag[[:space:]]*=/a digest     = \"$DIGEST\"" hyperfluid.toml
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git diff --quiet && exit 0
+          git commit -am "chore: déploie $DIGEST [skip ci]"
+          git pull --rebase origin main
+          git push
