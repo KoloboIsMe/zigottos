@@ -1,0 +1,175 @@
+/* Menu de pause commun (MenuPause.tsx) : une structure, trois habillages */
+
+.menu-pause {
+  --mp-fond: rgba(0, 0, 0, 0.6);
+  --mp-texte: #f5f5f5;
+  --mp-doux: rgba(255, 255, 255, 0.55);
+  --mp-accent: #ffffff;
+  --mp-bord: rgba(255, 255, 255, 0.25);
+  --mp-police: Inter, system-ui, sans-serif;
+  --mp-police-titre: var(--mp-police);
+  --mp-carte: rgba(0, 0, 0, 0.72);
+
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--mp-fond);
+  color: var(--mp-texte);
+  font-family: var(--mp-police);
+  text-align: center;
+  cursor: pointer;
+  animation: menu-pause-entree 0.2s ease-out;
+}
+@keyframes menu-pause-entree {
+  from {
+    opacity: 0;
+  }
+}
+.menu-pause-carte {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  max-width: 820px;
+  padding: 30px 36px 28px;
+  background: var(--mp-carte);
+  border: 1px solid var(--mp-bord);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+}
+.menu-pause-section {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--mp-doux);
+}
+.menu-pause-titre {
+  margin: -8px 0 0;
+  font: 400 clamp(30px, 5vw, 44px) / 1.1 var(--mp-police-titre);
+  letter-spacing: 0.06em;
+  color: var(--mp-texte);
+}
+.menu-pause-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.menu-pause-bouton {
+  padding: 10px 24px;
+  border: 1px solid var(--mp-bord);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--mp-doux);
+  font: 12px var(--mp-police);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.menu-pause-bouton:hover,
+.menu-pause-bouton:focus-visible {
+  border-color: var(--mp-accent);
+  color: var(--mp-texte);
+}
+.menu-pause-bouton--principal {
+  border-color: var(--mp-accent);
+  color: var(--mp-texte);
+}
+.menu-pause-touches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--mp-doux);
+}
+.menu-pause-touches kbd {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--mp-bord);
+  border-radius: 3px;
+  font: inherit;
+  color: var(--mp-texte);
+}
+.menu-pause-nav {
+  position: absolute;
+  bottom: 22px;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+.menu-pause-nav a {
+  color: var(--mp-doux);
+  text-decoration: none;
+}
+.menu-pause-nav a:hover {
+  color: var(--mp-texte);
+}
+
+/* Le Passé : bois sombre, or et police à l'ancienne */
+.menu-pause--passe {
+  --mp-fond: rgba(11, 13, 11, 0.55);
+  --mp-carte: rgba(21, 26, 22, 0.92);
+  --mp-texte: #f4f1ea;
+  --mp-doux: #b4b2a9;
+  --mp-accent: #c9a35b;
+  --mp-bord: #5a5a50;
+  --mp-police: "IM Fell English", Georgia, serif;
+}
+.menu-pause--passe .menu-pause-touches,
+.menu-pause--passe .menu-pause-bouton {
+  letter-spacing: 0.06em;
+  text-transform: none;
+  font-size: 14px;
+}
+.menu-pause--passe .menu-pause-touches kbd {
+  border-color: #c9a35b;
+}
+
+/* Le Présent : nuit, bleu et violet, Space Grotesk */
+.menu-pause--present {
+  --mp-fond: rgba(5, 6, 15, 0.55);
+  --mp-carte: rgba(11, 16, 48, 0.88);
+  --mp-texte: #f5f7ff;
+  --mp-doux: #aab2d0;
+  --mp-accent: #7cc4ff;
+  --mp-bord: #2c3352;
+  --mp-police-titre: "Space Grotesk", Inter, system-ui, sans-serif;
+}
+.menu-pause--present .menu-pause-carte {
+  border-radius: 24px;
+}
+.menu-pause--present .menu-pause-bouton,
+.menu-pause--present .menu-pause-touches kbd {
+  border-radius: 99px;
+}
+.menu-pause--present .menu-pause-bouton--principal {
+  border-color: transparent;
+  background: linear-gradient(135deg, #7cc4ff, #c59bff);
+  color: #05060f;
+  font-weight: 600;
+}
+
+/* Le Futur : noir, néon cyan, capitales espacées */
+.menu-pause--futur {
+  position: fixed;
+  --mp-accent: #00f6ff;
+}
+.menu-pause--futur .menu-pause-titre {
+  font-weight: 300;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+.menu-pause--futur .menu-pause-touches {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+}

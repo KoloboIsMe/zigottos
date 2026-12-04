@@ -11,15 +11,15 @@ import type { RoomSignContent, RoomSignId, RoomSignsState } from "./types";
 export const DEFAULT_ROOM_SIGNS: RoomSignsState = {
   left: {
     title: "FUTUR PROCHE",
-    subtitle: "HORIZON 2030 — 2050",
+    subtitle: "HORIZON 2027 — 2035",
   },
   back: {
     title: "FUTUR LOINTAIN",
-    subtitle: "HORIZON 2100+",
+    subtitle: "HORIZON 2042 ET PLUS",
   },
   right: {
-    title: "FUTUR MOYEN",
-    subtitle: "HORIZON 2050 — 2100",
+    title: "FUTUR A MOYEN TERME",
+    subtitle: "HORIZON 2036 — 2042",
   },
 };
 

@@ -5,6 +5,7 @@ import type { PointerLockControls as PointerLockControlsImpl } from "three-stdli
 import * as THREE from "three";
 import { RAYCAST } from "./constants";
 import type { AABB, InteractableData, PlayerApi } from "./types";
+import type { RideState } from "./station/rideState";
 
 interface PlayerControllerProps {
   spawnPoint: [number, number, number];
@@ -14,6 +15,8 @@ interface PlayerControllerProps {
   onInteract?: (target: InteractableData, object: THREE.Object3D) => void;
   onRegisterLockTrigger: (trigger: (() => void) | null) => void;
   onRegisterPlayerApi?: (api: PlayerApi | null) => void;
+  /** Train ride: while riding, the train moves the camera and walking is suspended */
+  ride?: RideState;
 }
 
 const STAND_EYE_HEIGHT = 1.7;
@@ -103,6 +106,7 @@ export function PlayerController({
   onInteract,
   onRegisterLockTrigger,
   onRegisterPlayerApi,
+  ride,
 }: PlayerControllerProps) {
   const { camera, scene } = useThree();
   const controlsRef = useRef<PointerLockControlsImpl | null>(null);
@@ -199,6 +203,12 @@ export function PlayerController({
           jumpBufferRef.current = JUMP_BUFFER_TIME;
         }
       } else if (event.code === "KeyE" && !event.repeat) {
+        // Boarding / alighting takes priority (handled by the train on the next frame)
+        if (ride?.available) {
+          ride.requested = true;
+          return;
+        }
+        if (ride && ride.trainIndex >= 0) return;
         const hovered = hoveredRef.current;
         if (hovered) {
           hovered.data.onInteract?.(hovered.object);
@@ -237,13 +247,29 @@ export function PlayerController({
       window.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("blur", handleBlur);
     };
-  }, [onInteract]);
+  }, [onInteract, ride]);
 
   useFrame((_, rawDelta) => {
     // Clamp delta to prevent large physics jumps after tab switching
     const delta = Math.min(rawDelta, 0.05);
     const vel = velocityRef.current;
     const pos = playerPosRef.current;
+
+    // 0. Train ride: just got off → feet on the platform; riding → the train drives the camera
+    if (ride?.alight) {
+      pos.set(ride.alight.x, 0, ride.alight.z);
+      vel.set(0, 0, 0);
+      isGroundedRef.current = true;
+      camera.position.set(pos.x, currentEyeHeightRef.current, pos.z);
+      ride.alight = null;
+    } else if (ride && ride.trainIndex >= 0) {
+      vel.set(0, 0, 0);
+      if (hoveredRef.current) {
+        hoveredRef.current = null;
+        onHoverChange(null);
+      }
+      return;
+    }
 
     const keys = pressedKeysRef.current;
     const codes = pressedCodesRef.current;

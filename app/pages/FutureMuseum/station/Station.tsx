@@ -4,9 +4,11 @@ import * as THREE from "three";
 import type { NeonThemeMaterials } from "../neonTheme";
 import type { AABB } from "../types";
 import { MaglevTrain } from "./MaglevTrain";
+import type { RideState, TrainPrompt } from "./rideState";
 import { STATION } from "./stationConstants";
 import { STATION_TEXT } from "./stationText";
 import { ROUTE_COLLIDERS } from "./trainRoute";
+import { PLAN_DE_VISITE_COLLIDER, PlanDeVisite } from "./PlanDeVisite";
 
 const FONT_SANS = '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif';
 
@@ -33,7 +35,7 @@ export const STATION_COLLIDERS: AABB[] = (() => {
     minZ: position[2] - poleRadius * 3,
     maxZ: position[2] + poleRadius * 3,
   });
-  return [...boxes, ...ROUTE_COLLIDERS];
+  return [...boxes, PLAN_DE_VISITE_COLLIDER, ...ROUTE_COLLIDERS];
 })();
 
 /** White text and an "ahead" arrow on transparency; tinted by the neon theme at runtime */
@@ -262,17 +264,21 @@ interface StationProps {
   theme: NeonThemeMaterials;
   /** The visitor started exploring: the arrival train leaves */
   departed: boolean;
+  ride: RideState;
+  onTrainPromptChange: (prompt: TrainPrompt | null) => void;
 }
 
-/** Arrival station south of the museum (all unlit, nothing interactive: skipped by the raycast) */
-export function Station({ theme, departed }: StationProps) {
+/** Arrival station south of the museum (all unlit; the trains handle E by proximity, not by raycast) */
+export function Station({ theme, departed, ride, onTrainPromptChange }: StationProps) {
   return (
     <group name="arrival-station" userData={{ skipRaycast: true }}>
       <Platform theme={theme} />
       <Shelter theme={theme} />
       <MuseumPath theme={theme} />
       <MuseumSign theme={theme} />
-      <MaglevTrain theme={theme} departed={departed} />
+      {/* Introduction: welcome and visit plan (rooms and their exhibits) */}
+      <PlanDeVisite theme={theme} />
+      <MaglevTrain theme={theme} departed={departed} ride={ride} onPromptChange={onTrainPromptChange} />
     </group>
   );
 }
