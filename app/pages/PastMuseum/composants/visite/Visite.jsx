@@ -9,6 +9,7 @@ import Oeuvre from "../Oeuvre.jsx";
 import Cartel from "../Cartel.jsx";
 import Piece from "./Piece.jsx";
 import Visite3D from "./Visite3D.jsx";
+import SiriWidget from "./SiriWidget.jsx";
 import { construirePlan } from "./plan3d.js";
 
 const SALLES = sallesDeEpoque("passe");
@@ -45,6 +46,7 @@ function Loupe(ci) {
           <Oeuvre oeuvre={oeuvre} />
         </figure>
         <Cartel oeuvre={oeuvre} />
+        {oeuvre.id === "siri" && <SiriWidget />}
       </>
     ),
   };

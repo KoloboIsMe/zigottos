@@ -139,7 +139,7 @@ export function construirePlan(salles, oeuvresDeSalle, interactives = []) {
         return { x, z: zc, ...BANC };
       });
 
-    for (const m of murs) cibles.push({ type: "oeuvre", oeuvre: m.oeuvre, x: m.x, z: m.z });
+    for (const m of murs) cibles.push({ type: "oeuvre", oeuvre: m.oeuvre, x: m.x, z: m.z, angle: 90 });
     for (const c of centre) if (c.oeuvre) cibles.push({ type: "oeuvre", oeuvre: c.oeuvre, x: c.x, z: c.z });
     if (derniere) {
       cibles.push({ type: "porte", id: "porte-present", libelle: "Entrer dans le Présent", vers: "/is", x: 0, z: z1 + EP / 2 });
