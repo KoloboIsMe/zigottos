@@ -52,10 +52,10 @@ export default function CarteInstagram() {
       <g fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif" fill={BRUN}>
         <text x="120" y="44" textAnchor="middle" fontSize="9" letterSpacing="3" fill={OR}>✦ MAISON FONDÉE EN 2010 ✦</text>
         <text x="120" y="68" textAnchor="middle" fontSize="22" fontStyle="italic" fontWeight="bold">Instagram</text>
-        <text x="120" y="74" textAnchor="middle" fontSize="8" letterSpacing="1.5">PHOTOGRAPHIE &amp; PARTAGE</text>
-        <text x="120" y="84" textAnchor="middle" fontSize="8" letterSpacing="1.5">D'IMAGES</text>
+        <text x="120" y="78" textAnchor="middle" fontSize="8" letterSpacing="1.5">PHOTOGRAPHIE &amp; PARTAGE</text>
+        <text x="120" y="88" textAnchor="middle" fontSize="8" letterSpacing="1.5">D'IMAGES</text>
       </g>
-      <line x1="30" y1="90" x2="210" y2="90" stroke={OR} strokeWidth="0.8" />
+      <line x1="30" y1="94" x2="210" y2="94" stroke={OR} strokeWidth="0.8" />
 
       {/* Illustration centrale : appareil photo stylisé */}
       <g fill="none" stroke={BRUN} strokeWidth="1.2">
