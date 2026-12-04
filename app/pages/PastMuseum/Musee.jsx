@@ -1,6 +1,6 @@
 // <Musee /> : point d'entrée. Un plan en haut pour passer d'une salle à
 // l'autre, généré à partir des données (époques et salles).
-// Les salles 1 et 3 sont des expériences interactives en plein écran ; les
+// La salle 1 est une expérience interactive en plein écran ; les
 // autres se visitent en marchant dans le musée (vue 3D). La visite commence
 // par la salle 1, qu'il faut terminer pour déverrouiller la suite.
 import { useState } from "react";
@@ -8,7 +8,6 @@ import { toutesLesEpoques, sallesDeEpoque, oeuvresDeSalle } from "./catalogue.js
 import { SALLES_INTERACTIVES } from "./donnees/salles-interactives.js";
 import Visite from "./composants/visite/Visite.jsx";
 import Salle1 from "./salle1/Salle1.jsx";
-import Salle3 from "./salle3/Salle3.jsx";
 
 const POLICE = "'IM Fell English', Georgia, 'Times New Roman', serif";
 
@@ -71,7 +70,6 @@ function Experience({ Salle, terminee, onComplete, suivante, numeroSuivante, all
 export default function Musee({ salleDeDepart = "salle-1" }) {
   const [salleId, setSalleId] = useState(salleDeDepart);
   const [salle1Terminee, setSalle1Terminee] = useState(salleDeDepart !== "salle-1");
-  const [salle3Terminee, setSalle3Terminee] = useState(false);
   // Demande de déplacement dans la visite 3D (un nouvel objet à chaque fois)
   const [demande, setDemande] = useState(() => ({ id: salleDeDepart }));
   // Salle interactive ouverte en plein écran (null : on est dans la visite 3D).
@@ -132,15 +130,6 @@ export default function Musee({ salleDeDepart = "salle-1" }) {
           onComplete={() => setSalle1Terminee(true)}
           suivante="salle-2"
           numeroSuivante={2}
-          allerA={allerA}
-        />
-      ) : experience === "salle-3" ? (
-        <Experience
-          Salle={Salle3}
-          terminee={salle3Terminee}
-          onComplete={() => setSalle3Terminee(true)}
-          suivante="salle-4"
-          numeroSuivante={4}
           allerA={allerA}
         />
       ) : (

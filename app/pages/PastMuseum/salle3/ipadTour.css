@@ -7,17 +7,53 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 28px;
+  gap: 52px;
   user-select: none;
-  background: radial-gradient(ellipse at 40% 38%, rgba(255, 244, 210, 0.55), transparent 62%), #e8dfc8;
+  /* same warm plaster wall as the rest of the museum */
+  background-color: #e8dfc8;
+  background-image:
+    radial-gradient(ellipse at 50% 38%, rgba(255, 244, 210, 0.55), transparent 62%),
+    repeating-linear-gradient(90deg, transparent 0 3px, rgba(160, 140, 100, 0.03) 3px 6px);
   font-family: 'Helvetica Neue', Arial, sans-serif;
 }
 .ipt-scene *, .ipt-scene *::before, .ipt-scene *::after { box-sizing: border-box; }
 .ipt-scene--ready { cursor: pointer; }
-.ipt-scene--busy { cursor: progress; }
+.ipt-scene--busy  { cursor: progress; }
 
 /* ── Device ─────────────────────────────────────────────── */
-.ipt-stage { flex-shrink: 0; animation: ipt-rise 0.8s cubic-bezier(.22, 1, .36, 1) both; }
+.ipt-stage {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  animation: ipt-rise 0.8s cubic-bezier(.22, 1, .36, 1) both;
+}
+/* warm spotlight cone */
+.ipt-stage::before {
+  content: '';
+  position: absolute;
+  top: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 500px;
+  height: 220px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 220, 120, 0.2) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+/* plinth under the device */
+.ipt-stage::after {
+  content: '';
+  display: block;
+  width: 420px;
+  height: 20px;
+  background: linear-gradient(to bottom, #d4b15a 0 3px, #6b4a28 3px, #3e2914);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  margin-top: 2px;
+  position: relative;
+  z-index: 1;
+}
 @keyframes ipt-rise { from { opacity: 0; translate: 0 40px; } }
 .ipt-device {
   position: relative;
@@ -120,16 +156,93 @@
 .siri-mic--on { box-shadow: 0 0 0 5px rgba(74, 122, 232, 0.3), 0 0 22px #4a7ae8; }
 
 /* ── Side column: card + next step ──────────────────────── */
-.ipt-side { width: 280px; height: 536px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-.ipt-card { padding: 16px 18px; background: linear-gradient(160deg, #f5edd8, #ede0c0); border: 1px solid #c8a860; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22); font-family: Georgia, serif; color: #2a1e0a; animation: ipt-fade 0.5s ease both; }
-.ipt-card-year { font-style: italic; font-size: 12px; color: #8a6a30; }
-.ipt-card-name { font: 700 19px 'Playfair Display', Georgia, serif; }
-.ipt-card hr { border: none; border-top: 1px solid #c8a860; margin: 9px 0; }
-.ipt-card p { margin: 0 0 8px; font-size: 12px; line-height: 1.6; }
-.ipt-next { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; padding: 7px 12px; font: 12px Georgia, serif; color: #2a1c00; background: linear-gradient(#ecd28a, #b98a24); border: 1px solid #7a5a10; border-radius: 2px; cursor: pointer; }
-.ipt-next span { font-size: 10px; font-style: italic; }
+.ipt-side {
+  width: 300px;
+  height: 536px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+/* Museum plaque — matches xti-plaque exactly */
+.ipt-card {
+  padding: 16px 18px 14px;
+  background: linear-gradient(160deg, #f5edd8, #ede0c0);
+  border: 1px solid #c8a860;
+  border-radius: 2px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(255, 240, 180, 0.3);
+  position: relative;
+  animation: ipt-fade 0.5s ease both;
+}
+.ipt-card::before, .ipt-card::after {
+  content: '✦';
+  position: absolute;
+  color: #b8960a;
+  font-size: 8px;
+  opacity: 0.6;
+}
+.ipt-card::before { top: 5px; left: 7px; }
+.ipt-card::after  { bottom: 5px; right: 7px; }
+
+.ipt-card-year {
+  font: italic 12px/1 'Playfair Display', Georgia, serif;
+  letter-spacing: 1px;
+  color: #8a6a30;
+  margin-bottom: 3px;
+}
+.ipt-card-name {
+  font: 700 18px/1.2 'Playfair Display', Georgia, serif;
+  color: #1a1000;
+  margin-bottom: 4px;
+}
+.ipt-card hr {
+  border: none;
+  border-top: 1px solid #c8a860;
+  margin: 8px 0;
+}
+.ipt-card p {
+  margin: 0 0 8px;
+  font: 12px/1.65 Georgia, 'Times New Roman', serif;
+  color: #2a1e0a;
+}
+.ipt-card p:last-child { margin-bottom: 0; color: #4a3820; }
+
+/* Next step button — matches xti-next */
+.ipt-next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 8px 14px;
+  font: 12px/1.2 Georgia, serif;
+  color: #2a1c00;
+  background: linear-gradient(to bottom, #ecd28a, #b98a24);
+  border: 1px solid #7a5a10;
+  border-radius: 2px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  text-align: center;
+}
+.ipt-next b { font-size: 13px; }
+.ipt-next span { font-size: 10px; font-style: italic; opacity: 0.8; }
 .ipt-next[aria-disabled="true"] { opacity: 0.55; cursor: default; }
-.ipt-skip { align-self: flex-end; padding: 5px 10px; font: 11px Georgia, serif; color: #ddd; background: rgba(0, 0, 0, 0.6); border: 0; cursor: pointer; }
+
+.ipt-skip {
+  align-self: flex-end;
+  padding: 5px 10px;
+  font: 11px Georgia, serif;
+  color: #888;
+  background: rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 2px;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+}
+.ipt-skip:hover { background: rgba(0, 0, 0, 0.15); color: #444; }
 .ipt-next:focus-visible, .ipt-skip:focus-visible { outline: 2px solid #1a4fc4; outline-offset: 2px; }
 
 /* ── Simulated finger (positioned by sim.tsx) ───────────── */
@@ -144,6 +257,7 @@
 @media (max-width: 720px) {
   .ipt-scene { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 8px; }
   .ipt-stage { width: 273px; height: 375px; }
+  .ipt-stage::after { width: 273px; }
   .ipt-device { scale: 0.7; transform-origin: 0 0; translate: 0; }
   .ipt-side { width: 100%; height: auto; min-height: 0; gap: 6px; justify-content: flex-start; }
   .ipt-card { padding: 7px 10px; }

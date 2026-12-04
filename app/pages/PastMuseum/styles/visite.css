@@ -801,3 +801,68 @@
     animation: none !important;
   }
 }
+
+/* ── Siri widget (v-loupe) ───────────────────────────────── */
+.siri-cartel {
+  width: min(340px, 90vw);
+  padding: 12px 16px 10px;
+  background: var(--cartel-fond, #f4eedc);
+  color: var(--cartel-texte, #2c2c2a);
+  border: 1px solid #c8a860;
+  border-top: 3px solid #c8a860;
+  font-family: "IM Fell English", Georgia, "Times New Roman", serif;
+  font-size: 13px;
+}
+.siri-cartel-titre {
+  margin: 0 0 8px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #8a5a1a;
+}
+.siri-ecran {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  background: rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 2px;
+  margin-bottom: 8px;
+  font-style: italic;
+  font-size: 13px;
+  color: #3a2a10;
+}
+.siri-invite { opacity: 0.7; }
+.siri-reponse strong { font-style: normal; font-size: 15px; }
+.siri-ecoute {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #5a3a10;
+}
+.siri-onde {
+  display: inline-block;
+  width: 3px;
+  height: 12px;
+  background: #8a5a1a;
+  border-radius: 2px;
+  animation: siri-pulse 0.7s ease-in-out infinite alternate;
+}
+.siri-onde:nth-child(2) { animation-delay: 0.15s; height: 18px; }
+.siri-onde:nth-child(3) { animation-delay: 0.3s;  height: 10px; }
+@keyframes siri-pulse { to { opacity: 0.25; transform: scaleY(0.4); } }
+
+.siri-btn {
+  padding: 5px 14px;
+  border: 1px solid #8a5a1a;
+  background: transparent;
+  color: #5a3a10;
+  font-family: "IM Fell English", Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+}
+.siri-btn:hover:not(:disabled) { background: rgba(0,0,0,0.06); }
+.siri-btn:disabled { opacity: 0.45; cursor: default; }
+.siri-btn--reset { color: #8a7a5a; border-color: #c8b890; }

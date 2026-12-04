@@ -23,6 +23,7 @@ import Oeuvre from "../Oeuvre.jsx";
 import Cartel from "../Cartel.jsx";
 import Piece from "./Piece.jsx";
 import Mascotte from "./Mascotte.jsx";
+import SiriWidget from "./SiriWidget.jsx";
 import { creerMusique } from "./musique.js";
 import { SALLES_INTERACTIVES } from "../../donnees/salles-interactives.js";
 import { construirePlan, DIM } from "./plan3d.js";
@@ -37,7 +38,7 @@ const ROTATION_CLAVIER = 110; // degrés par seconde
 const SENSIBILITE_SOURIS = 0.14;
 const SENSIBILITE_DOIGT = 0.28;
 const PORTEE = 600; // distance max pour viser une œuvre (le milieu de la salle est à 4,5 m des murs)
-const ANGLE_VISEE = 28; // degrés
+const ANGLE_VISEE = 42; // degrés
 const DEPART = { x: 0, z: -150, yaw: 0, pitch: 0 };
 const TOUCHES_MOUVEMENT = new Set([
   "KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight",
@@ -272,7 +273,7 @@ export default function Visite({ allerA, onSalle, onExperience }) {
         const d = Math.hypot(vx, vz);
         if (d > dMin || d < 1) return;
         const cos = (vx * fx + vz * fz) / d;
-        if (cos < Math.cos((ANGLE_VISEE * Math.PI) / 180)) return;
+        if (!ci.mur && cos < Math.cos((ANGLE_VISEE * Math.PI) / 180)) return;
         meilleure = i;
         dMin = d;
       });
@@ -580,7 +581,8 @@ export default function Visite({ allerA, onSalle, onExperience }) {
             <Oeuvre oeuvre={ouverte} />
           </figure>
           <Cartel oeuvre={ouverte} />
-          <button type="button" className="v-loupe-fermer" onClick={() => setOuverte(null)} autoFocus>
+          {ouverte.id === "siri" && <SiriWidget />}
+          <button type="button" className="v-loupe-fermer" onClick={() => setOuverte(null)}>
             Retour à la visite
           </button>
         </div>
