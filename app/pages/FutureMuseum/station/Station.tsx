@@ -4,6 +4,7 @@ import * as THREE from "three";
 import type { NeonThemeMaterials } from "../neonTheme";
 import type { AABB } from "../types";
 import { MaglevTrain } from "./MaglevTrain";
+import type { RideState, TrainPrompt } from "./rideState";
 import { STATION } from "./stationConstants";
 import { STATION_TEXT } from "./stationText";
 import { ROUTE_COLLIDERS } from "./trainRoute";
@@ -262,17 +263,19 @@ interface StationProps {
   theme: NeonThemeMaterials;
   /** The visitor started exploring: the arrival train leaves */
   departed: boolean;
+  ride: RideState;
+  onTrainPromptChange: (prompt: TrainPrompt | null) => void;
 }
 
-/** Arrival station south of the museum (all unlit, nothing interactive: skipped by the raycast) */
-export function Station({ theme, departed }: StationProps) {
+/** Arrival station south of the museum (all unlit; the trains handle E by proximity, not by raycast) */
+export function Station({ theme, departed, ride, onTrainPromptChange }: StationProps) {
   return (
     <group name="arrival-station" userData={{ skipRaycast: true }}>
       <Platform theme={theme} />
       <Shelter theme={theme} />
       <MuseumPath theme={theme} />
       <MuseumSign theme={theme} />
-      <MaglevTrain theme={theme} departed={departed} />
+      <MaglevTrain theme={theme} departed={departed} ride={ride} onPromptChange={onTrainPromptChange} />
     </group>
   );
 }

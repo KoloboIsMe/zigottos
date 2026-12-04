@@ -13,6 +13,7 @@ import { UI_TEXT } from "./uiText";
 import { useMuseumMusic } from "./useMuseumMusic";
 import "./future-museum.css";
 import type { InteractableData, PlayerApi } from "./types";
+import type { TrainPrompt } from "./station/rideState";
 
 export function FutureMuseumPage() {
   const [isClient, setIsClient] = useState(false);
@@ -21,6 +22,8 @@ export function FutureMuseumPage() {
   const [selectedExhibit, setSelectedExhibit] = useState<ExhibitMetadata | null>(null);
   // Set on the first "explore" click: the arrival train leaves at that moment
   const [hasStarted, setHasStarted] = useState(false);
+  // Board / alight / riding line from the trains (takes the place of the exhibit prompt)
+  const [trainPrompt, setTrainPrompt] = useState<TrainPrompt | null>(null);
 
   const lockTriggerRef = useRef<(() => void) | null>(null);
   const playerApiRef = useRef<PlayerApi | null>(null);
@@ -131,6 +134,7 @@ export function FutureMuseumPage() {
             zone={casino.zone}
             casino={casino.sceneProps}
             hasStarted={hasStarted}
+            onTrainPromptChange={setTrainPrompt}
           />
         </Canvas>
       )}
@@ -159,10 +163,12 @@ export function FutureMuseumPage() {
       )}
 
       {/* Interaction prompt */}
-      {isLocked && hoveredTarget && (
+      {isLocked && (trainPrompt || hoveredTarget) && (
         <div className="pointer-events-none fixed bottom-12 left-1/2 z-10 -translate-x-1/2">
           <div className="border border-white/20 bg-black/75 px-4 py-1.5 text-xs tracking-[0.2em] uppercase text-white/90 backdrop-blur-xs">
-            [E] {hoveredTarget.actionHint ?? hoveredTarget.label}
+            {trainPrompt
+              ? `${trainPrompt.withKey ? "[E] " : ""}${trainPrompt.text}`
+              : `[E] ${hoveredTarget?.actionHint ?? hoveredTarget?.label}`}
           </div>
         </div>
       )}

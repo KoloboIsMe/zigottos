@@ -12,6 +12,7 @@ import { MUSEUM_DETAIL_COLLIDERS, MuseumDetails } from "./MuseumDetails";
 import { CyberDecor } from "./cyber/CyberDecor";
 import { STATION_SPAWN_POINT } from "./station/stationConstants";
 import { STATION_COLLIDERS, Station } from "./station/Station";
+import { createRideState, type TrainPrompt } from "./station/rideState";
 import { PEDESTAL_COLLIDERS, Pedestals } from "./Pedestals";
 import { PlayerController } from "./PlayerController";
 import { RoomSigns } from "./RoomSigns";
@@ -64,6 +65,8 @@ interface SceneProps {
   casino: CasinoSceneProps;
   /** The visitor started exploring (the arrival train leaves the station) */
   hasStarted: boolean;
+  /** Board / alight / riding line for the HUD */
+  onTrainPromptChange: (prompt: TrainPrompt | null) => void;
 }
 
 export function Scene({
@@ -77,9 +80,12 @@ export function Scene({
   zone,
   casino,
   hasStarted,
+  onTrainPromptChange,
 }: SceneProps) {
   const setDpr = useThree((state) => state.setDpr);
   const theme = useMemo(() => createNeonThemeMaterials(), []);
+  // Shared between the trains and the player controller (mutated every frame, never re-rendered)
+  const ride = useMemo(() => createRideState(), []);
   const placeholderExhibits = useExhibitPlaceholders(theme, onSelectExhibit);
   const mountedExhibits = useMemo(
     () => ({ ...placeholderExhibits, ...exhibits }),
@@ -140,7 +146,7 @@ export function Scene({
         <RoomSigns theme={theme} />
 
         {/* Arrival station: platform, path and sign to the museum, maglev line */}
-        <Station theme={theme} departed={hasStarted} />
+        <Station theme={theme} departed={hasStarted} ride={ride} onTrainPromptChange={onTrainPromptChange} />
 
         {/* Portal to the sky casino: Apex Sanctum far wall, right of the Mars pedestal */}
         <CasinoPortal
@@ -180,6 +186,7 @@ export function Scene({
         onInteract={onInteract}
         onRegisterLockTrigger={onRegisterLockTrigger}
         onRegisterPlayerApi={onRegisterPlayerApi}
+        ride={ride}
       />
 
       {/* Selective Bloom targeting only the HDR neon edges */}
