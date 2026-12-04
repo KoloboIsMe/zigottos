@@ -6,7 +6,7 @@ export const VIEWBOX = "0 0 240 330";
 // en laiton se soulève et trace la pulsation sur le papier qui défile.
 // Le cadre <svg>, le titre et les métadonnées sont ajoutés par <Oeuvre />.
 
-const SERIF = "Georgia, 'Times New Roman', serif";
+const SERIF = "'IM Fell English', Georgia, 'Times New Roman', serif";
 const SANS = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
 // Un battement de cœur dure PERIODE secondes et fait défiler LONGUEUR px de papier.

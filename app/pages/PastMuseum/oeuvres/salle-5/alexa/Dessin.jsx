@@ -6,7 +6,7 @@ export const VIEWBOX = "0 0 240 330";
 // Alexa écoute, et quelques notes s'échappent du pavillon.
 // Le cadre <svg>, le titre et les métadonnées sont ajoutés par <Oeuvre />.
 
-const SERIF = "Georgia, 'Times New Roman', serif";
+const SERIF = "'IM Fell English', Georgia, 'Times New Roman', serif";
 
 const ANIMATION = `
   .alexa-anneau { animation: alexa-ecoute 2.4s linear infinite; }

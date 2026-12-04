@@ -10,7 +10,7 @@ export const VIEWBOX = "0 0 240 330";
 // machine.
 // Le cadre <svg>, le titre et les métadonnées sont ajoutés par <Oeuvre />.
 
-const SERIF = "Georgia, 'Times New Roman', serif";
+const SERIF = "'IM Fell English', Georgia, 'Times New Roman', serif";
 const MACHINE = "'Courier New', Courier, monospace";
 const ENCRE = "#2A1E14";
 const ROUGE = "#A02A22";

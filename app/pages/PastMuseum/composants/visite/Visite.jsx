@@ -4,8 +4,13 @@
 // Commandes :
 //   ordinateur : clic pour prendre la souris, ZQSD / WASD ou flèches pour marcher,
 //                souris pour regarder, Maj pour presser le pas, E pour voir de près,
-//                1 à 6 pour aller directement à une salle, Échap pour libérer la souris
+//                1 à 6 pour aller directement à une salle, V pour cacher ou rappeler Octet,
+//                M pour couper ou remettre la musique,
+//                Échap pour libérer la souris
 //   téléphone  : manette en bas à gauche pour marcher, glisser pour regarder
+//
+// Octet, la mascotte du musée, flotte à côté du visiteur et le suit d'une
+// salle à l'autre en le regardant ; V le cache ou le fait revenir.
 //
 // Tout est en CSS 3D (aucune bibliothèque) : la scène est construite une fois
 // par React, puis seule la transformation de la caméra change à chaque image.
@@ -17,6 +22,8 @@ import { sallesDeEpoque, oeuvresDeSalle, toutesLesSalles } from "../../catalogue
 import Oeuvre from "../Oeuvre.jsx";
 import Cartel from "../Cartel.jsx";
 import Piece from "./Piece.jsx";
+import Mascotte from "./Mascotte.jsx";
+import { creerMusique } from "./musique.js";
 import { construirePlan, DIM } from "./plan3d.js";
 
 const SALLES = sallesDeEpoque("passe");
@@ -35,12 +42,28 @@ const TOUCHES_MOUVEMENT = new Set([
   "KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight",
 ]);
 
+// Octet flotte devant le visiteur, sur le côté, et le suit en douceur
+const OCTET = {
+  avant: 165, // cm devant le visiteur
+  cote: 85, // cm sur le côté (à droite, ou à gauche si un mur gêne)
+  vol: 125, // cm entre le sol et le bas de l'écran
+  taille: 0.75, // l'écran d'Octet mesure 64 cm de large, on le réduit
+  souplesse: 2.8, // plus c'est grand, plus il rattrape vite sa place
+  virage: 360, // degrés par seconde
+};
+
 const ECHELLE_PLAN = 0.03; // mini-plan : 1 cm → 0,03 px
 
 export default function Visite({ allerA, onSalle }) {
   const navigate = useNavigate();
   const sceneRef = useRef(null);
   const mondeRef = useRef(null);
+  const avatarRef = useRef(null);
+  const octet = useRef({ x: 0, z: 0, cap: 180, pret: false, visible: true });
+  const marche = useRef(null);
+  const musique = useRef(null);
+  const sonRef = useRef(true);
+  const [son, setSon] = useState(true);
   const pointRef = useRef(null);
   const manetteRef = useRef(null);
   const camera = useRef({ ...DEPART });
@@ -68,6 +91,14 @@ export default function Visite({ allerA, onSalle }) {
         `translateZ(${perspective.current}px) rotateX(${c.pitch}deg) rotateY(${c.yaw}deg) ` +
         `translate3d(${-c.x}px, ${DIM.OEIL}px, ${-c.z}px)`;
     }
+    const o = octet.current;
+    if (avatarRef.current) {
+      const t = OCTET.taille;
+      avatarRef.current.style.transform =
+        `translate3d(${o.x}px, ${-OCTET.vol}px, ${o.z}px) rotateY(${-o.cap}deg) scale3d(${t}, ${t}, ${t})`;
+      avatarRef.current.style.visibility = o.visible && o.pret ? "" : "hidden";
+      avatarRef.current.style.setProperty("--sol", `${OCTET.vol / t}px`);
+    }
     if (pointRef.current) {
       const px = (c.x + DIM.L / 2) * ECHELLE_PLAN;
       const py = (PLAN.longueur + c.z) * ECHELLE_PLAN;
@@ -75,12 +106,79 @@ export default function Visite({ allerA, onSalle }) {
     }
   };
 
+  // Octet rejoint sa place, à côté et devant le visiteur, et le regarde
+  const deplacerOctet = (dt) => {
+    const c = camera.current;
+    const o = octet.current;
+    const a = (c.yaw * Math.PI) / 180;
+    const [fx, fz, rx, rz] = [Math.sin(a), -Math.cos(a), Math.cos(a), Math.sin(a)];
+    const places = [
+      [OCTET.avant, OCTET.cote],
+      [OCTET.avant, -OCTET.cote],
+      [OCTET.avant * 0.7, 0],
+    ];
+    let tx = c.x + fx * 60;
+    let tz = c.z + fz * 60;
+    for (const [av, co] of places) {
+      const x = c.x + fx * av + rx * co;
+      const z = c.z + fz * av + rz * co;
+      if (PLAN.libre(x, z)) {
+        tx = x;
+        tz = z;
+        break;
+      }
+    }
+    if (!o.pret) {
+      Object.assign(o, { x: tx, z: tz, pret: true });
+    }
+    const k = 1 - Math.exp(-dt * OCTET.souplesse);
+    const avant = [o.x, o.z];
+    o.x += (tx - o.x) * k;
+    o.z += (tz - o.z) * k;
+    const vitesse = Math.hypot(o.x - avant[0], o.z - avant[1]) / Math.max(dt, 0.001);
+
+    const vise = (Math.atan2(c.x - o.x, -(c.z - o.z)) * 180) / Math.PI;
+    const ecart = ((vise - o.cap + 540) % 360) - 180;
+    const pas = OCTET.virage * dt;
+    o.cap += Math.max(-pas, Math.min(pas, ecart));
+
+    const etat = vitesse > 40 ? "" : null;
+    if (etat !== marche.current && avatarRef.current) {
+      marche.current = etat;
+      if (etat === null) avatarRef.current.removeAttribute("data-marche");
+      else avatarRef.current.setAttribute("data-marche", etat);
+    }
+  };
+
   const teleporter = (index) => {
     const p = PLAN.pieces[index];
     if (!p) return;
     Object.assign(camera.current, { x: 0, z: p.z0 - DIM.EP / 2 - 50, yaw: 0, pitch: 0 });
+    octet.current.pret = false;
     appliquer();
   };
+
+  // - Musique 8 bits : elle ne peut démarrer qu'après un geste du visiteur -
+  useEffect(() => {
+    musique.current = creerMusique();
+    const choix = window.localStorage?.getItem("musee-son") !== "non";
+    sonRef.current = choix;
+    setSon(choix);
+    return () => musique.current?.fermer();
+  }, []);
+  const lancerMusique = () => {
+    if (sonRef.current) musique.current?.demarrer();
+  };
+  const basculerSon = () => {
+    const actif = !sonRef.current;
+    sonRef.current = actif;
+    setSon(actif);
+    window.localStorage?.setItem("musee-son", actif ? "oui" : "non");
+    if (actif) musique.current?.demarrer();
+    else musique.current?.arreter();
+  };
+  const basculerSonRef = useRef(basculerSon);
+  basculerSonRef.current = basculerSon;
 
   // Champ de vision : la diagonale de l'écran couvre environ 100°
   useEffect(() => {
@@ -138,7 +236,8 @@ export default function Visite({ allerA, onSalle }) {
           av /= n;
           lat /= n;
         }
-        const v = (k.has("ShiftLeft") || k.has("ShiftRight") ? VITESSE_RAPIDE : VITESSE) * dt;
+        const vite = k.has("ShiftLeft") || k.has("ShiftRight");
+        const v = (vite ? VITESSE_RAPIDE : VITESSE) * dt;
         c.yaw += tour * ROTATION_CLAVIER * dt;
         const a = (c.yaw * Math.PI) / 180;
         const s = Math.sin(a);
@@ -149,6 +248,7 @@ export default function Visite({ allerA, onSalle }) {
         if (dx && PLAN.libre(c.x + dx, c.z)) c.x += dx;
         if (dz && PLAN.libre(c.x, c.z + dz)) c.z += dz;
       }
+      deplacerOctet(dt);
       appliquer();
 
       // Salle où se trouve le visiteur
@@ -209,6 +309,11 @@ export default function Visite({ allerA, onSalle }) {
         return;
       }
       if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.code === "KeyM") {
+        basculerSonRef.current();
+        return;
+      }
+      if (sonRef.current) musique.current?.demarrer();
       if (TOUCHES_MOUVEMENT.has(e.code)) {
         e.preventDefault();
         touches.current.add(e.code);
@@ -216,6 +321,10 @@ export default function Visite({ allerA, onSalle }) {
       } else if (e.code === "KeyE" || ((e.key === "Enter" || e.key === " ") && !surBouton(e))) {
         e.preventDefault();
         agirRef.current();
+      } else if (e.code === "KeyV") {
+        octet.current.visible = !octet.current.visible;
+        octet.current.pret = false;
+        appliquer();
       } else if (/^Digit[0-9]$/.test(e.code)) {
         const n = Number(e.code.slice(5));
         const i = n === 0 ? 0 : PLAN.pieces.findIndex((p) => p.salle?.numero === n);
@@ -253,6 +362,7 @@ export default function Visite({ allerA, onSalle }) {
 
   const appui = (e) => {
     setCommence(true);
+    lancerMusique();
     if (e.pointerType === "mouse" && e.button === 0 && !document.pointerLockElement) {
       try {
         const r = sceneRef.current.requestPointerLock?.();
@@ -298,6 +408,7 @@ export default function Visite({ allerA, onSalle }) {
   const manetteAppui = (e) => {
     e.stopPropagation();
     setCommence(true);
+    lancerMusique();
     manetteRef.current.setPointerCapture(e.pointerId);
     manetteBouge(e);
   };
@@ -320,7 +431,7 @@ export default function Visite({ allerA, onSalle }) {
         ref={sceneRef}
         className={`visite-scene${verrou ? " verrou" : ""}`}
         role="application"
-        aria-label="Visite du musée en vue à la première personne"
+        aria-label="Visite du musée en vue à la première personne, avec Octet, la mascotte"
         onPointerDown={appui}
         onPointerMove={mouvement}
         onPointerUp={relache}
@@ -328,10 +439,11 @@ export default function Visite({ allerA, onSalle }) {
       >
         <div ref={mondeRef} className="v-monde">
           {PLAN.pieces.map((p, i) => (
-            <div key={p.id} className="v-calque" hidden={Math.abs(i - pieceIdx) > 3}>
+            <div key={p.id} className="v-calque" data-loin={Math.abs(i - pieceIdx) > 3 || undefined}>
               <Piece piece={p} salles={SALLES} />
             </div>
           ))}
+          <Mascotte ref={avatarRef} />
         </div>
       </div>
 
@@ -345,6 +457,16 @@ export default function Visite({ allerA, onSalle }) {
           {piece.vide && <p className="v-bandeau-vide">En préparation</p>}
         </header>
       )}
+
+      <button
+        type="button"
+        className="v-son"
+        onClick={basculerSon}
+        aria-pressed={son}
+        title={son ? "Couper la musique (M)" : "Remettre la musique (M)"}
+      >
+        {son ? "♪ Musique" : "♪ Silence"}
+      </button>
 
       <svg
         className="v-miniplan"
@@ -405,6 +527,7 @@ export default function Visite({ allerA, onSalle }) {
               </p>
               <p>
                 <kbd>E</kbd> pour voir une œuvre de près · <kbd>1</kbd> à <kbd>6</kbd> pour changer de salle ·{" "}
+                <kbd>V</kbd> pour cacher Octet · <kbd>M</kbd> pour la musique ·{" "}
                 <kbd>Échap</kbd> pour libérer la souris
               </p>
             </>

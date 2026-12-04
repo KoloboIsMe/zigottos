@@ -14,6 +14,7 @@ export default {
     genre: "Bibliothèque de volumes enchaînés",
     technique: "Cuir, laiton, fer forgé et acajou",
     accroche: "socle",
+    epaisseur: 50, // cm, épaisseur de l'objet dans la visite 3D
   },
 
   description:

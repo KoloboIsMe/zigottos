@@ -8,7 +8,7 @@
   overflow: hidden;
   background: #0b0d0b;
   color: #f4f1ea;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "IM Fell English", Georgia, "Times New Roman", serif;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -43,8 +43,9 @@
   left: 50%;
   top: 50%;
 }
-.v-calque[hidden] {
-  display: none;
+/* Pièces trop loin pour être vues : pas dessinées, mais toujours mesurables */
+.v-calque[data-loin] {
+  visibility: hidden;
 }
 .v-piece {
   --liseret: color-mix(in srgb, var(--lambris), white 18%);
@@ -161,6 +162,44 @@
   justify-content: center;
   padding: 16px 12px 0;
   border-top: 6px solid #f8f5ee;
+}
+/* Les dessins « sur socle » peignent leur propre faisceau de projecteur depuis
+   le haut de l'image : en 3D il flotterait dans le vide au-dessus de l'objet. */
+.v-oeuvre-posee [fill="url(#s4-lumiere)"] {
+  display: none;
+}
+/* Leur filtre de patine est calculé en basse résolution puis agrandi par la
+   3D : vus de près, les objets étaient pixellisés. Sans lui, ils restent nets. */
+.v-oeuvre-posee [filter*="patine"] {
+  filter: none;
+}
+.v-oeuvre-posee {
+  overflow: hidden;
+}
+/* Lustre : un peu plus lumineux, ses bougies éclairent */
+.v-oeuvre-suspendue:not(.v-oeuvre-tranche) {
+  filter: brightness(1.18) saturate(1.1);
+}
+/* Copies intérieures qui donnent son épaisseur à un objet : sombres et figées */
+.v-oeuvre-tranche {
+  filter: brightness(0.42) saturate(0.8);
+}
+.v-oeuvre-tranche * {
+  animation: none !important;
+}
+/* Socle de pierre noire veinée, inscription dorée (statues de bronze) */
+.v-socle.v-socle-pierre-noire {
+  background:
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.07) 40%, transparent 43%),
+    linear-gradient(70deg, transparent 62%, rgba(255, 255, 255, 0.05) 64%, transparent 66%),
+    linear-gradient(#34332f, #1c1b19);
+}
+.v-socle.v-socle-pierre-noire.v-face {
+  border-top-color: #4a4843;
+}
+.v-socle-pierre-noire .v-socle-texte,
+.v-socle-pierre-noire .v-socle-texte strong {
+  color: #d9b25c;
 }
 .v-socle-texte {
   text-align: center;
@@ -366,6 +405,24 @@
   }
 }
 
+/* Bouton de la musique, en haut à gauche */
+.v-son {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  min-height: 32px;
+  padding: 4px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #f4f1ea;
+  background: rgba(11, 13, 11, 0.6);
+  border: 1px solid #5a5a50;
+  cursor: pointer;
+}
+.v-son[aria-pressed="true"] {
+  border-color: #c9a35b;
+  color: #e8cf94;
+}
 .v-miniplan {
   position: absolute;
   top: 14px;
@@ -406,7 +463,7 @@
   left: 50%;
   bottom: 22px;
   transform: translateX(-50%);
-  max-width: calc(100% - 28px);
+  max-width: min(420px, calc(100% - 28px));
   padding: 10px 18px 12px;
   text-align: center;
   background: #f4eedc;
@@ -570,5 +627,177 @@
   .v-bandeau {
     animation: none;
     opacity: 1;
+  }
+}
+
+/* - Octet, la tête-mascotte qui flotte à côté du visiteur (composants/visite/Mascotte.jsx) - */
+.v-avatar,
+.m-corps,
+.m-tete {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.m-face {
+  --m-beige: #ddd5bd;
+  --m-beige-fonce: #bdb498;
+}
+.m-cote {
+  filter: brightness(0.82);
+}
+.m-dessus {
+  filter: brightness(1.08);
+}
+.m-dessous {
+  filter: brightness(0.6);
+}
+.m-ombre {
+  position: absolute;
+  width: 90px;
+  height: 70px;
+  left: -45px;
+  top: -35px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.35), transparent);
+  /* Au sol, loin sous Octet qui vole (--sol est réglé par Visite.jsx) */
+  transform: translateY(calc(var(--sol, 0px) - 0.5px)) rotateX(90deg);
+}
+
+/* Matières */
+.m-etiquette {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  text-align: center;
+  font: bold 3.2px/1 "Courier New", monospace;
+  color: #3a3628;
+}
+.m-ecran {
+  background: var(--m-beige);
+}
+.m-ecran-avant {
+  background: var(--m-beige);
+  border: 1px solid #a9a085;
+}
+/* L'écran bombé et son visage en phosphore vert */
+.m-ecran-avant::before {
+  content: "";
+  position: absolute;
+  inset: 5px 6px 8px;
+  border-radius: 6px / 8px;
+  background: radial-gradient(ellipse at 45% 40%, #17402a, #06140b 75%);
+  box-shadow: inset 0 0 4px #000;
+}
+.m-visage {
+  position: absolute;
+  inset: 5px 6px 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: 7px 12px 6px;
+}
+.m-oeil {
+  width: 6px;
+  height: 8px;
+  background: #7dff8c;
+  box-shadow: 0 0 3px #7dff8c;
+  animation: m-cligne 4s steps(1) infinite;
+}
+.m-bouche {
+  grid-column: 1 / 3;
+  width: 16px;
+  height: 5px;
+  border: 2px solid #7dff8c;
+  border-top: 0;
+  box-shadow: 0 2px 3px -1px #7dff8c;
+}
+.m-curseur {
+  position: absolute;
+  right: 11px;
+  bottom: 11px;
+  width: 4px;
+  height: 1.5px;
+  background: #7dff8c;
+  animation: m-cligne-curseur 1s steps(1) infinite;
+}
+.m-ecran-arriere {
+  background: linear-gradient(#cfc7ae, #aca386);
+  border: 1px solid #9d9478;
+}
+.m-grille {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 8px;
+  height: 20px;
+  background: repeating-linear-gradient(90deg, #5d5746 0 1.5px, transparent 1.5px 4px);
+  opacity: 0.8;
+}
+.m-antenne {
+  background: #333;
+}
+.m-diode {
+  background: #ff4d3a;
+  box-shadow: 0 0 6px #ff4d3a;
+  animation: m-diode 1.2s steps(1) infinite;
+}
+
+/* Octet flotte : il ondule et dodeline doucement, et penche la tête en
+   avant quand il file rejoindre le visiteur */
+.m-corps {
+  animation: m-flotte 2.6s ease-in-out infinite alternate;
+}
+.m-tete {
+  animation: m-hoche 3.2s ease-in-out infinite alternate;
+  transition: transform 0.3s;
+}
+.v-avatar[data-marche] .m-tete {
+  animation: none;
+  transform: rotateX(-14deg);
+}
+@keyframes m-flotte {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: translateY(-10px);
+  }
+}
+@keyframes m-hoche {
+  from {
+    transform: rotateZ(-3deg);
+  }
+  to {
+    transform: rotateZ(3deg);
+  }
+}
+@keyframes m-cligne {
+  0%, 94% {
+    transform: none;
+  }
+  95%, 100% {
+    transform: scaleY(0.15);
+  }
+}
+@keyframes m-cligne-curseur {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes m-diode {
+  50% {
+    background: #5aff6a;
+    box-shadow: 0 0 6px #5aff6a;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-avatar *,
+  .v-avatar[data-marche] * {
+    animation: none !important;
   }
 }

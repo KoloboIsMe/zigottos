@@ -2,11 +2,14 @@
 // faite de plans HTML placés avec des transformations CSS 3D :
 // sol, plafond, murs, portes, œuvres, socles et bancs.
 // Les couleurs viennent du décor de la salle (donnees/salles.js).
+import { useEffect, useRef, useState } from "react";
 import Oeuvre from "../Oeuvre.jsx";
 import { DIM, SOCLE, OEUVRE_MUR, OEUVRE_SOCLE, OEUVRE_PLAFOND } from "./plan3d.js";
 
 const { L, P, H, EP, PORTE_L, PORTE_H } = DIM;
 const RAPPORT = 330 / 240; // proportions des dessins (viewBox 240 × 330)
+const PAS_TRANCHE = 3; // cm entre deux copies qui forment l'épaisseur d'un objet
+const EPAISSEUR = 40; // cm, épaisseur par défaut des objets posés ou suspendus
 
 // Le navigateur dessine un plan 3D à sa taille d'origine puis l'agrandit quand
 // on s'approche : le texte et les dessins deviennent flous. Les plans « nets »
@@ -15,7 +18,15 @@ const NETTETE = 3;
 
 // Un plan de w × h, centré en (x, y, z), tourné de ry (autour de la verticale)
 // puis de rx. Sans rotation, sa face visible regarde vers +z.
-export function Plan({ w, h, x = 0, y = 0, z = 0, ry = 0, rx = 0, net = false, className = "", style, children }) {
+// Avec « vectoriel », le contenu (un dessin SVG) est directement mis en page à la
+// grande taille au lieu d'être agrandi par CSS : ses filtres (patine, grain)
+// sont alors calculés en pleine résolution, sinon ils restent pixellisés.
+// « deuxFaces » : le plan reste visible de dos (sinon seule sa face avant l'est).
+// « nettete » remplace NETTETE pour un plan qu'on voit de très près, et
+// « zoom » agrandit son contenu HTML avec la propriété CSS zoom au lieu d'un
+// transform : le navigateur le met en page en grand et le dessine vraiment
+// en haute résolution (bords arrondis, dégradés et ombres compris).
+export function Plan({ w, h, x = 0, y = 0, z = 0, ry = 0, rx = 0, net = false, nettete = NETTETE, zoom = false, vectoriel = false, deuxFaces = false, className = "", style, children }) {
   const rotation = `rotateY(${ry}deg) rotateX(${rx}deg)`;
   if (!net) {
     return (
@@ -27,7 +38,7 @@ export function Plan({ w, h, x = 0, y = 0, z = 0, ry = 0, rx = 0, net = false, c
       </div>
     );
   }
-  const k = NETTETE;
+  const k = nettete;
   return (
     <div
       className="v-plan"
@@ -35,9 +46,19 @@ export function Plan({ w, h, x = 0, y = 0, z = 0, ry = 0, rx = 0, net = false, c
         width: w * k,
         height: h * k,
         transform: `translate3d(${x - (w * k) / 2}px, ${y - (h * k) / 2}px, ${z}px) ${rotation} scale(${1 / k})`,
+        ...(deuxFaces && { backfaceVisibility: "visible", WebkitBackfaceVisibility: "visible" }),
       }}
     >
-      <div className={`v-plan-contenu ${className}`} style={{ width: w, height: h, transform: `scale(${k})`, ...style }}>
+      <div
+        className={`v-plan-contenu ${className}`}
+        style={
+          vectoriel
+            ? { width: w * k, height: h * k, ...style }
+            : zoom
+              ? { width: w, height: h, zoom: k, ...style }
+              : { width: w, height: h, transform: `scale(${k})`, ...style }
+        }
+      >
         {children}
       </div>
     </div>
@@ -130,7 +151,7 @@ function OeuvreMurale({ item }) {
   return (
     <>
       <Plan w={440} h={500} x={x - cote} y={-200} z={z} ry={ry} className="v-halo" />
-      <Plan w={w} h={h} x={x - 4 * cote} y={OEUVRE_MUR.y} z={z} ry={ry} net className="v-oeuvre">
+      <Plan w={w} h={h} x={x - 4 * cote} y={OEUVRE_MUR.y} z={z} ry={ry} net vectoriel className="v-oeuvre">
         <Oeuvre oeuvre={oeuvre} />
       </Plan>
       <Plan w={112} h={84} x={x - 2 * cote} y={-150} z={z + droite * (w / 2 + 76)} ry={ry} net className="v-etiquette">
@@ -161,18 +182,86 @@ function OeuvreAuCentre({ item }) {
   if (type === "plafond") {
     const w = OEUVRE_PLAFOND.l;
     const h = w * RAPPORT;
-    return [0, 180].map((ry) => (
-      <Plan key={ry} w={w} h={h} x={x} y={-H + h / 2} z={z} ry={ry} net className="v-oeuvre">
-        <Oeuvre oeuvre={oeuvre} />
-      </Plan>
-    ));
+    return (
+      <ObjetEpais
+        oeuvre={oeuvre}
+        w={w}
+        h={h}
+        x={x}
+        y={-H + h / 2}
+        z={z}
+        e={oeuvre.presentation?.epaisseur ?? EPAISSEUR}
+        className="v-oeuvre v-oeuvre-posee v-oeuvre-suspendue"
+      />
+    );
   }
 
-  // Socle : l'objet est visible des deux côtés
-  const w = OEUVRE_SOCLE.l;
-  const h = w * RAPPORT;
+  return <OeuvreSurSocle oeuvre={oeuvre} x={x} z={z} />;
+}
+
+// Un objet en volume : la face avant et la face arrière du dessin s'écartent de
+// « e » cm, et des copies assombries, serrées entre elles, forment la tranche
+// qu'on voit de biais. « enrober » met le dessin dans son cadre.
+function ObjetEpais({ oeuvre, w, h, x, y, z, e, className, enrober = (d) => d }) {
+  const n = Math.max(0, Math.ceil(e / PAS_TRANCHE) - 1);
+  const tranches = Array.from({ length: n }, (_, i) => -e / 2 + ((i + 1) * e) / (n + 1));
   return (
     <>
+      {[0, 180].map((ry) => (
+        <Plan key={ry} w={w} h={h} x={x} y={y} z={z + (ry ? -e / 2 : e / 2)} ry={ry} net vectoriel className={className}>
+          {enrober(<Oeuvre oeuvre={oeuvre} />)}
+        </Plan>
+      ))}
+      {tranches.map((dz) => (
+        <Plan key={dz} w={w} h={h} x={x} y={y} z={z + dz} net vectoriel deuxFaces className={`${className} v-oeuvre-tranche`}>
+          {enrober(<Oeuvre oeuvre={oeuvre} />)}
+        </Plan>
+      ))}
+    </>
+  );
+}
+
+// Le bas réel de l'objet dans son dessin (unités du viewBox), sans compter
+// le faisceau du projecteur ni l'ombre floue portée au sol, qui dépassent.
+const IGNORES = '[fill="url(#s4-lumiere)"], [filter="url(#s4-flou)"], defs, style, title, desc, metadata';
+function basDuDessin(svg) {
+  const echelle = svg.clientWidth / 240;
+  if (!echelle) return null;
+  let bas = 0;
+  for (const el of svg.querySelectorAll("path, rect, circle, ellipse, polygon, polyline, line, text, image, use")) {
+    if (el.closest(IGNORES)) continue;
+    const bb = el.getBBox();
+    const m = el.getCTM();
+    if (!bb.width && !bb.height) continue;
+    if (!m) continue;
+    // Les quatre coins de la boîte, ramenés dans le repère du viewBox
+    for (const [px, py] of [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]]) {
+      bas = Math.max(bas, (m.b * px + m.d * py + m.f) / echelle);
+    }
+  }
+  return bas || null;
+}
+
+// Socle : l'objet est visible des deux côtés. Les dessins laissent souvent un
+// peu de vide sous l'objet (viewBox 240 × 330) : on mesure où il s'arrête
+// vraiment pour le poser pile sur le socle, au lieu de le laisser flotter.
+function OeuvreSurSocle({ oeuvre, x, z }) {
+  const groupe = useRef(null);
+  const [bas, setBas] = useState(330);
+  useEffect(() => {
+    const svg = groupe.current?.parentElement?.querySelector(`svg[data-oeuvre="${oeuvre.id}"]`);
+    const b = svg && basDuDessin(svg);
+    if (b) setBas(Math.min(330, b));
+  }, [oeuvre.id]);
+
+  const w = OEUVRE_SOCLE.l;
+  const h = w * RAPPORT;
+  // Le plan s'arrête au bas de l'objet (le vide du dessin en dessous est
+  // rogné) : il ne traverse pas le dessus du socle, ce que Chrome trie mal.
+  const hv = (h * bas) / 330;
+  return (
+    <>
+      <span ref={groupe} hidden />
       <Plan w={420} h={420} x={x} y={-1} z={z} rx={90} className="v-halo v-halo-sol" />
       <Boite
         x={x}
@@ -180,7 +269,7 @@ function OeuvreAuCentre({ item }) {
         w={SOCLE.l}
         d={SOCLE.p}
         h={SOCLE.h}
-        className="v-socle"
+        className={`v-socle v-socle-${oeuvre.presentation?.socle ?? "marbre"}`}
         face={
           <span className="v-socle-texte">
             <strong>{oeuvre.nom}</strong>
@@ -188,11 +277,17 @@ function OeuvreAuCentre({ item }) {
           </span>
         }
       />
-      {[0, 180].map((ry) => (
-        <Plan key={ry} w={w} h={h} x={x} y={-SOCLE.h - h / 2} z={z} ry={ry} net className="v-oeuvre">
-          <Oeuvre oeuvre={oeuvre} />
-        </Plan>
-      ))}
+      <ObjetEpais
+        oeuvre={oeuvre}
+        w={w}
+        h={hv}
+        x={x}
+        y={-SOCLE.h - hv / 2}
+        z={z}
+        e={oeuvre.presentation?.epaisseur ?? EPAISSEUR}
+        className="v-oeuvre v-oeuvre-posee"
+        enrober={(dessin) => <div style={{ height: `${(330 / bas) * 100}%` }}>{dessin}</div>}
+      />
     </>
   );
 }

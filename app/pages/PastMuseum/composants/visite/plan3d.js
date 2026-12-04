@@ -24,7 +24,7 @@ export const DIM = {
 export const SOCLE = { l: 180, p: 120, h: 95 };
 export const OEUVRE_MUR = { l: 190, y: -185 };
 export const OEUVRE_SOCLE = { l: 170 };
-export const OEUVRE_PLAFOND = { l: 150 };
+export const OEUVRE_PLAFOND = { l: 165 };
 const BANC = { l: 56, p: 200 };
 const CHEVALET = { l: 210, p: 60 };
 
@@ -36,7 +36,7 @@ const DECOR_HALL = {
   accent: "#C9A35B",
   cartelFond: "#F4EEDC",
   cartelTexte: "#2C2C2A",
-  policeTitre: "Georgia, 'Times New Roman', serif",
+  policeTitre: "'IM Fell English', Georgia, 'Times New Roman', serif",
   elements: [],
 };
 
@@ -88,9 +88,28 @@ export function construirePlan(salles, oeuvresDeSalle) {
     // Milieu de la salle : socles et lustres, alignés dans l'axe des portes
     const centre = [];
     const socles = oeuvres.filter((o) => accroche(o) === "socle");
-    repartir(socles.length, zi0, zi1).forEach((zo, j) => {
-      centre.push({ oeuvre: socles[j], type: "socle", x: 0, z: zo });
-      obstacles.push({ x0: -SOCLE.l / 2, x1: SOCLE.l / 2, z0: zo - SOCLE.p / 2, z1: zo + SOCLE.p / 2 });
+    let places;
+    if (socles.length === 3) {
+      // Trois socles : la première œuvre trône au fond, dans l'axe, et les deux
+      // autres l'encadrent plus près de l'entrée. Tout se voit en arrivant,
+      // et l'allée du milieu mène droit à la pièce maîtresse.
+      places = [
+        { x: 0, z: zc - 210 },
+        { x: -215, z: zc + 30 },
+        { x: 215, z: zc + 30 },
+      ];
+    } else {
+      // Sinon, dans l'axe ; à partir de quatre, en quinconce pour que chacun
+      // reste visible depuis l'entrée. On garde un espace libre à l'entrée.
+      const quinconce = socles.length > 3;
+      places = repartir(socles.length, zi0 - 120, zi1).map((zo, j) => ({
+        x: quinconce ? (j % 2 === 0 ? -1 : 1) * 165 : 0,
+        z: zo,
+      }));
+    }
+    places.forEach(({ x, z: zo }, j) => {
+      centre.push({ oeuvre: socles[j], type: "socle", x, z: zo });
+      obstacles.push({ x0: x - SOCLE.l / 2, x1: x + SOCLE.l / 2, z0: zo - SOCLE.p / 2, z1: zo + SOCLE.p / 2 });
     });
     const suspendues = oeuvres.filter((o) => accroche(o) === "plafond");
     repartir(suspendues.length, zi0, zi1).forEach((zo, j) => {
