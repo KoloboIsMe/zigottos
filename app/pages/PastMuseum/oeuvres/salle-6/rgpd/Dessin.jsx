@@ -7,7 +7,7 @@ export const VIEWBOX = "0 0 240 330";
 // l'accès, la rectification, l'oubli. Le cartel du socle résume le règlement.
 // Le cadre <svg>, le titre et les métadonnées sont ajoutés par <Oeuvre />.
 
-const SERIF = "Georgia, 'Times New Roman', serif";
+const SERIF = "'IM Fell English', Georgia, 'Times New Roman', serif";
 const FER = "#2E2E2C";
 const OR = "#D9B25C";
 

@@ -16,7 +16,7 @@ const DECOR_ANCIEN = {
   accent: "#C9A35B",
   cartelFond: "#F4EEDC",
   cartelTexte: "#2C2C2A",
-  policeTitre: "Georgia, 'Times New Roman', serif",
+  policeTitre: "'IM Fell English', Georgia, 'Times New Roman', serif",
   elements: [], // éléments d'arrière-plan : voir composants/decor/elements.jsx
 };
 
@@ -29,7 +29,7 @@ const DECOR_BELLE_EPOQUE = {
   texte: "#EFE4C8",
   accent: "#C29A45",
   cartelFond: "#F4ECD6",
-  policeTitre: "Futura, 'Century Gothic', 'Avenir Next', 'Trebuchet MS', sans-serif",
+  policeTitre: "'IM Fell English', Georgia, 'Times New Roman', serif",
 };
 
 export const SALLES = [

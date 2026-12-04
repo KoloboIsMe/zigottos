@@ -11,7 +11,9 @@ export default {
   presentation: {
     genre: "Sculpture en bronze",
     technique: "Bronze à patine verte, socle de pierre gravé",
-    accroche: "mur",
+    accroche: "socle",
+    epaisseur: 40, // cm, épaisseur de l'objet dans la visite 3D
+    socle: "pierre-noire", // socle de la visite 3D : "marbre" (par défaut) | "pierre-noire"
   },
 
   description:
