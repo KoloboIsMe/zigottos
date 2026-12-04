@@ -46,8 +46,8 @@ export const MUSEUM_EXHIBITS: readonly ExhibitMetadata[] = [
     primitive: "overboard",
     tagline: "Mobilité personnelle par lévitation magnétique à haute efficacité.",
     description: [
-      "[Placeholder] Description de l'Overboard Magnétique à rédiger ultérieurement. Cet objet présente une vision de la micro-mobilité sans friction reposant sur la supraconductivité et le guidage électromagnétique.",
-      "[Placeholder] Ajoutez ici les principes physiques, les matériaux envisagés, les défis énergétiques et l'impact potentiel sur les infrastructures urbaines de demain.",
+      "Cet objet présente une vision de la micro-mobilité sans friction reposant sur la supraconductivité et le guidage électromagnétique. Ce dispositif n'est cependant disponible que dans un milieu très urbain, dû à la nécessité d'avoir un sol complet pour le repousser.",
+      "Matériaux utilisés: Neodyme-fer-bore, Fer doux, Cuivre, Fibres de carbones, Lithium-ion, Aluminium, Silicium.",
     ],
     specs: [
       { label: "Salle", value: "Futur proche" },
@@ -67,8 +67,8 @@ export const MUSEUM_EXHIBITS: readonly ExhibitMetadata[] = [
     primitive: "household-robot",
     tagline: "Assistant autonome dédié à l'entretien et à l'organisation du foyer.",
     description: [
-      "[Placeholder] Description de l'IA Tâches ménagères à rédiger ultérieurement. Cet objet illustre l'intégration d'intelligences artificielles incarnées capables d'assister les tâches quotidiennes domestiques.",
-      "[Placeholder] Ajoutez ici les usages concrets, les enjeux d'autonomie, de vie privée et d'évolution de la vie quotidienne au foyer.",
+      "Cet objet illustre l'intégration d'intelligences artificielles incarnées capables d'assister les tâches quotidiennes domestiques. Vous pouvez également lui apprendre à cuisiner vos plats, il peut prévoir les futures courses à faire, ou encore plier le linge comme vous l'entendez.",
+      "Matériaux utilisés: Aluminium, Acier inoxydable, Polymère ABS, Silicone, Cuivre, Silicium, Lithium-ion.",
     ],
     specs: [
       { label: "Salle", value: "Futur proche" },
@@ -91,8 +91,8 @@ export const MUSEUM_EXHIBITS: readonly ExhibitMetadata[] = [
     modelUrl: `${MODEL_BASE_PATH}/transhumanisme.glb`,
     tagline: "Augmentation cognitive, sensorielle et biologique de l'être humain.",
     description: [
-      "[Placeholder] Description du Transhumanisme à rédiger ultérieurement. Cet objet explore l'hybridation entre le vivant et la technologie : implants neuronaux, prothèses avancées et réparation cellulaire.",
-      "[Placeholder] Ajoutez ici les perspectives médicales, les questions éthiques, sociétales et philosophiques liées à l'humain augmenté.",
+      "Cet objet explore l'hybridation entre le vivant et la technologie : implants neuronaux, prothèses avancées et réparation cellulaire. Le but va être de remplacer un membre amputé, afin de faciliter la vie de la personne souffrante.",
+      "Matériaux utilisés: Titane, Fibre de carbone, Acier inoxydable, Cuivre, Silicone, Silicium, Platine.",
     ],
     specs: [
       { label: "Salle", value: "Futur moyen" },
@@ -111,8 +111,8 @@ export const MUSEUM_EXHIBITS: readonly ExhibitMetadata[] = [
     modelUrl: `${MODEL_BASE_PATH}/voitures-a-hydrogene.glb`,
     tagline: "Véhicules longue autonomie à pile à combustible ne rejetant que de l'eau.",
     description: [
-      "[Placeholder] Description des Voitures à Hydrogène à rédiger ultérieurement. Cet objet met en lumière la mobilité propre à hydrogène vert et son rôle dans la transition énergétique mondiale.",
-      "[Placeholder] Ajoutez ici le fonctionnement de la pile à combustible, le stockage sécurisé, le réseau de recharge et les bénéfices environnementaux.",
+      "Cet objet met en lumière la mobilité propre à hydrogène vert et son rôle dans la transition énergétique mondiale. Ce moyen de transport, qui nous paraissait absurde lors de sa création, fonctionne suffisament bien pour très peu polluer, et avoir pour seul déchet, de l'eau.",
+      "Matériaux utilisés: Fibre de carbone, Aluminium, Acier à haute resistance, Platine, Naphion, Graphite, Lithium-ion.",
     ],
     specs: [
       { label: "Salle", value: "Futur moyen" },
@@ -135,8 +135,8 @@ export const MUSEUM_EXHIBITS: readonly ExhibitMetadata[] = [
     modelUrl: `${MODEL_BASE_PATH}/centrale-a-photosynthese.glb`,
     tagline: "Production d'énergie propre par photosynthèse artificielle à grande échelle.",
     description: [
-      "[Placeholder] Description de la Centrale à Photosynthèse à rédiger ultérieurement. Cet objet imagine des infrastructures énergétiques capables de convertir lumière solaire, eau et CO₂ en carburant propre et oxygène.",
-      "[Placeholder] Ajoutez ici le principe biomimétique, le rendement énergétique visé et l'impact sur la régénération atmosphérique.",
+      "Cet objet présente des infrastructures énergétiques capables de convertir lumière solaire, eau et CO₂ en carburant propre et oxygène. Il se baserait sur le même principe que les plante: la photosynthèse, afin de créer du dioxygène dans un monde où les arbres se font rares",
+      "Matériaux utilisés: Verre borosilicaté, Dioxyde de titane, Silicium, Nickel, Cobalt, Acier inoxydable, Polymères fluorés.",
     ],
     specs: [
       { label: "Salle", value: "Futur lointain" },
@@ -155,8 +155,8 @@ export const MUSEUM_EXHIBITS: readonly ExhibitMetadata[] = [
     modelUrl: `${MODEL_BASE_PATH}/colonie-sur-mars.glb`,
     tagline: "Habitat autonome et durable établi sur la planète rouge.",
     description: [
-      "[Placeholder] Description de la Colonie sur Mars à rédiger ultérieurement. Cet objet représente une base martienne autosuffisante intégrant dômes pressurisés, agriculture en circuit fermé et extraction de ressources locales.",
-      "[Placeholder] Ajoutez ici les défis de survie, la protection contre les radiations, l'architecture martienne et le futur multi-planétaire de l'humanité.",
+      "Cet objet représente une base martienne autosuffisante intégrant dômes pressurisés, agriculture en circuit fermé et extraction de ressources locales. Une colonie, telle que Elon Musk l'avait imaginé, auto-suffisante, et qui commence à s'étendre",
+      "Matériaux utilisés: Alliage d'aluminium, Fibre de Carbone, Titane, Polyéthilène, Verre borosilicaté, Régolithe martien fritté, Acier inoxydable.",
     ],
     specs: [
       { label: "Salle", value: "Futur lointain" },
