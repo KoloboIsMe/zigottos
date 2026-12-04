@@ -11,7 +11,8 @@ export default {
   presentation: {
     genre: "Coffre de la Renaissance",
     technique: "Bois cerclé de fer, couvercle peint, clés de laiton",
-    accroche: "mur",
+    accroche: "socle",
+    epaisseur: 56, // cm, épaisseur de l'objet dans la visite 3D
   },
 
   description:

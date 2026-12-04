@@ -106,7 +106,7 @@ export default function TapisserieMinecraft() {
 
         {/* Titre tissé */}
         <rect x="40" y="214" width="160" height="22" fill={LAINE} />
-        <text x="120" y="229" textAnchor="middle" fontSize="12" letterSpacing="4" fill={ROUGE} fontFamily="Georgia, serif">
+        <text x="120" y="229" textAnchor="middle" fontSize="12" letterSpacing="4" fill={ROUGE} fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif">
           MINECRAFT
         </text>
 
@@ -114,7 +114,7 @@ export default function TapisserieMinecraft() {
         <rect x="40" y="240" width="160" height="28" fill={PASTEL} />
         <polygon points={losange(47)} fill={OCRE} />
         <polygon points={losange(193)} fill={OCRE} />
-        <text x="120" y="258" textAnchor="middle" fontSize="9" letterSpacing="0.5" fill={OCRE} fontFamily="Georgia, serif">
+        <text x="120" y="258" textAnchor="middle" fontSize="9" letterSpacing="0.5" fill={OCRE} fontFamily="'IM Fell English', Georgia, 'Times New Roman', serif">
           CONSTRUIS TON MONDE
         </text>
 

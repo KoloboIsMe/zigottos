@@ -9,7 +9,7 @@ export const VIEWBOX = "0 0 240 330";
 // c'est l'exemple célèbre où l'attention comprend que « il » désigne l'animal.
 // Le cadre <svg>, le titre et les métadonnées sont ajoutés par <Oeuvre />.
 
-const SERIF = "Georgia, 'Times New Roman', serif";
+const SERIF = "'IM Fell English', Georgia, 'Times New Roman', serif";
 
 // La phrase du socle, mot par mot : [mot, centre x, ligne]
 const MOTS = [
