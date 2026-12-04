@@ -22,8 +22,21 @@ export const CASINO = {
   invisibleWallHeight: 6,
   roulette: {
     kiosk: { position: [-5, 0, -1.5] as Vec3, size: [0.9, 1.15, 0.5] as Vec3 },
-    /** Giant wheel floating above the kiosk, tilted towards the player */
-    wheel: { position: [-5, 5.2, -6.5] as Vec3, radius: 3.2, tilt: 0.75 },
+    /**
+     * Giant wheel filling the sky behind the platform, tilted towards the player.
+     * Its lowest edge stays ~3 m high and ~17 m beyond the platform, so it never hides
+     * the table, the croupier or the player; its farthest point (~95 m) stays inside the
+     * camera far plane.
+     */
+    wheel: { position: [0, 26, -55] as Vec3, radius: 34, tilt: 0.75 },
+    /** Face texture resolution (numbers must stay readable from the platform) */
+    wheelTextureSize: 2048,
+    /** Ball diameter as a fraction of the wheel radius */
+    ballSize: 0.035,
+    /** Ball color above 1 so only a soft bloom halo appears around it */
+    ballGlow: 1.25,
+    /** When the bet panel opens, the camera aims right of the wheel so the panel does not cover it */
+    panelLookOffsetX: 12,
     /** Spin length and turns (slow, eased: no flashing) */
     spinDurationS: 7,
     wheelTurns: 3,
@@ -56,6 +69,31 @@ export const CASINO = {
     /** Radians per second: very slow drift */
     driftSpeed: 0.006,
   },
+  /** Floating-island rock under the platform: faceted inverted cone */
+  underside: {
+    radius: 18.6,
+    depth: 24,
+    radialSegments: 8,
+    heightSegments: 4,
+    /** Random vertex offset (m) that breaks the cone into low-poly facets */
+    jitter: 1.6,
+    seed: 7,
+    /** Per-face shades (dark violet) so facets read even without lighting */
+    shades: ["#0c0a16", "#120e22", "#17112b", "#0a0812"],
+  },
+  /** Tapered prismatic obelisks at the four platform corners */
+  obelisks: {
+    inset: 11.5,
+    height: 6.5,
+    baseRadius: 0.6,
+    topRadius: 0.18,
+    /** Floating octahedron above each tip */
+    capSize: 0.45,
+    capGap: 0.9,
+    capSpinSpeed: 0.25,
+  },
+  /** Polygonal arch framing the return portal */
+  arch: { radius: 2.3, tube: 0.16, pillarHeight: 3.1, pillarSize: 0.32 },
   /** Unlit surface brightness cap: keeps cards, felt and screens below the bloom threshold */
   surfaceBrightness: 0.85,
   feltColor: "#0d3b2a",

@@ -58,26 +58,43 @@ export function RouletteWheel({ theme, spin, onSpinComplete }: RouletteWheelProp
   const animation = useRef<SpinAnimation | null>(null);
   const pendingSpin = useRef<RouletteSpin | null>(null);
 
+  const ballRadius = radius * CASINO.roulette.ballSize;
+
+  // The wheel is far away: every material ignores the museum fog, which would grey it out
   const built = useMemo(() => {
-    const faceTexture = createWheelFaceTexture();
-    const face = new THREE.CircleGeometry(radius, 96);
+    const faceTexture = createWheelFaceTexture(CASINO.roulette.wheelTextureSize);
+    // Seen at a grazing angle: anisotropic filtering keeps the numbers sharp
+    faceTexture.anisotropy = 8;
+    const face = new THREE.CircleGeometry(radius, 128);
     const faceMaterial = new THREE.MeshBasicMaterial({
       map: faceTexture,
       color: new THREE.Color(1, 1, 1).multiplyScalar(CASINO.surfaceBrightness),
+      fog: false,
     });
-    const rimInner = circleGeometry(radius);
-    const rimOuter = circleGeometry(radius * 1.1);
-    const hub = new THREE.ConeGeometry(radius * 0.16, radius * 0.28, 24);
+    const rimInner = circleGeometry(radius, 192);
+    // Static ball track between the spinning face and the neon ring
+    const track = new THREE.RingGeometry(radius, radius * 1.1, 192, 1);
+    track.translate(0, 0, -0.02);
+    // Thick neon ring: a 1 px line would vanish at this scale
+    const rimOuter = new THREE.TorusGeometry(radius * 1.1, radius * 0.012, 6, 192);
+    const neonMaterial = new THREE.MeshBasicMaterial({ toneMapped: false, fog: false });
+    const lineMaterial = new THREE.LineBasicMaterial({ toneMapped: false, fog: false });
+    const hub = new THREE.ConeGeometry(radius * 0.16, radius * 0.28, 8);
     hub.rotateX(Math.PI / 2);
     hub.translate(0, 0, radius * 0.14);
     const hubEdges = new THREE.EdgesGeometry(hub, 30);
-    const hubMaterial = new THREE.MeshBasicMaterial({ color: "#1a1626" });
-    const ball = new THREE.SphereGeometry(radius * 0.035, 16, 12);
+    const hubMaterial = new THREE.MeshBasicMaterial({ color: "#1a1626", fog: false });
+    const ball = new THREE.SphereGeometry(ballRadius, 24, 16);
     const ballMaterial = new THREE.MeshBasicMaterial({
-      color: new THREE.Color("#ececec").multiplyScalar(CASINO.surfaceBrightness),
+      color: new THREE.Color("#ececec").multiplyScalar(CASINO.roulette.ballGlow),
+      toneMapped: false,
+      fog: false,
     });
-    return { faceTexture, face, faceMaterial, rimInner, rimOuter, hub, hubEdges, hubMaterial, ball, ballMaterial };
-  }, [radius]);
+    return {
+      faceTexture, face, faceMaterial, rimInner, track, rimOuter, neonMaterial, lineMaterial,
+      hub, hubEdges, hubMaterial, ball, ballMaterial,
+    };
+  }, [radius, ballRadius]);
 
   useEffect(() => {
     return () => {
@@ -93,6 +110,9 @@ export function RouletteWheel({ theme, spin, onSpinComplete }: RouletteWheelProp
   useFrame(({ clock }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     const now = clock.getElapsedTime();
+    // Neon follows the shared theme color and breathing
+    built.neonMaterial.color.copy(theme.primaryEdge.color);
+    built.lineMaterial.color.copy(theme.primaryEdge.color);
 
     const pending = pendingSpin.current;
     if (pending && animation.current?.id !== pending.id) {
@@ -115,7 +135,7 @@ export function RouletteWheel({ theme, spin, onSpinComplete }: RouletteWheelProp
       restingPocket.current = pending.pocketIndex;
     }
 
-    let ballRadius = BALL_POCKET;
+    let ballTrack = BALL_POCKET;
     const anim = animation.current;
     if (anim && !anim.done) {
       const t = Math.min(1, (now - anim.startS) / CASINO.roulette.spinDurationS);
@@ -123,7 +143,7 @@ export function RouletteWheel({ theme, spin, onSpinComplete }: RouletteWheelProp
       wheelAngle.current = THREE.MathUtils.lerp(anim.wheelFrom, anim.wheelTo, e);
       ballAngle.current = THREE.MathUtils.lerp(anim.ballFrom, anim.ballTo, e);
       // The ball rides the outer track, then drops into the pocket during the last third
-      ballRadius = THREE.MathUtils.lerp(BALL_TRACK, BALL_POCKET, THREE.MathUtils.smoothstep(t, 0.65, 0.95));
+      ballTrack = THREE.MathUtils.lerp(BALL_TRACK, BALL_POCKET, THREE.MathUtils.smoothstep(t, 0.65, 0.95));
       if (t >= 1) {
         anim.done = true;
         onSpinComplete(anim.id);
@@ -136,8 +156,9 @@ export function RouletteWheel({ theme, spin, onSpinComplete }: RouletteWheelProp
 
     if (spinnerRef.current) spinnerRef.current.rotation.z = wheelAngle.current;
     if (ballRef.current) {
-      const r = ballRadius * radius;
-      ballRef.current.position.set(Math.cos(ballAngle.current) * r, Math.sin(ballAngle.current) * r, radius * 0.05);
+      const r = ballTrack * radius;
+      // Resting on the face (the ball sits on the wheel plane, not floating above it)
+      ballRef.current.position.set(Math.cos(ballAngle.current) * r, Math.sin(ballAngle.current) * r, ballRadius);
     }
   });
 
@@ -146,10 +167,11 @@ export function RouletteWheel({ theme, spin, onSpinComplete }: RouletteWheelProp
       <group ref={spinnerRef}>
         <mesh geometry={built.face} material={built.faceMaterial} />
         <mesh geometry={built.hub} material={built.hubMaterial} />
-        <lineSegments geometry={built.hubEdges} material={theme.primaryEdge} />
+        <lineSegments geometry={built.hubEdges} material={built.lineMaterial} />
       </group>
-      <lineLoop geometry={built.rimInner} material={theme.primaryEdge} />
-      <lineLoop geometry={built.rimOuter} material={theme.primaryEdge} />
+      <mesh geometry={built.track} material={built.hubMaterial} />
+      <lineLoop geometry={built.rimInner} material={built.lineMaterial} />
+      <mesh geometry={built.rimOuter} material={built.neonMaterial} />
       <mesh ref={ballRef} geometry={built.ball} material={built.ballMaterial} />
     </group>
   );

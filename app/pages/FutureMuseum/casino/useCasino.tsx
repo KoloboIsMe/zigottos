@@ -136,7 +136,7 @@ export function useCasino({ playerApiRef, lockTriggerRef, onPanelOpen }: UseCasi
       onPanelOpen();
       if (next === "roulette") {
         const [x, y, z] = casinoPos(...CASINO.roulette.wheel.position);
-        playerApiRef.current?.faceTowards(x, y, z);
+        playerApiRef.current?.faceTowards(x + CASINO.roulette.panelLookOffsetX, y, z);
       }
       setPanel(next);
     },
